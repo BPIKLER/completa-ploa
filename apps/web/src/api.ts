@@ -1,0 +1,82 @@
+import {isMoney,STAGES,type Amounts,type Money} from "./domain";
+import type {Selection} from "./selection";
+export interface Identity { id:string;jurisdiction:string;fiscal_year:number;source_uri:string }
+export interface Capture {url:string;sha256:string;bytes:number;captured_at:string}
+export interface Publication {source:"SIOP"|"SICONFI";scope:string;publication:Identity;row_count:number;period:number|null;annex:string|null;checksum_verified:boolean|null;version:string;status:"published";synthetic:boolean;reviewed_at:string;published_at:string;manifest_sha256:string;review_reference:string;active:boolean;last_activated_at:string|null;captures:Capture[]}
+export interface PublicationPage {total:number;limit:number;offset:number;items:Publication[]}
+interface Result {status:"published";version:string;publication:Identity;scope:string;synthetic:boolean;published_at:string;provenance:string;row_count:number}
+export interface Federal extends Result {amounts_brl:Amounts;functions:{code:string;label:string;row_count:number;amounts_brl:Amounts}[]}
+export interface Cell {anexo:string|null;rotulo:string|null;coluna:string|null;cod_conta:string|null;conta:string|null;value:Money}
+export interface State extends Result {limit:number;offset:number;cells:Cell[]}
+export interface Status {status:"ready"|"awaiting_publication"|"not_configured";active_publications:number;last_publication_at:string|null;last_activation_at:string|null}
+export class ApiError extends Error {
+  constructor(public readonly status:number, message:string){super(message);this.name="ApiError";}
+}
+type Obj=Record<string,unknown>;
+function object(v:unknown):asserts v is Obj {if(!v||typeof v!=="object"||Array.isArray(v))invalid();}
+function invalid():never {throw new ApiError(502,"Resposta incompatível com o contrato de dados.");}
+const str=(x:unknown):x is string=>typeof x==="string";
+const nullableStr=(x:unknown)=>x===null||str(x);
+const count=(x:unknown):x is number=>typeof x==="number"&&Number.isSafeInteger(x)&&x>=0;
+function fields(v:Obj,keys:string[],check:(x:unknown)=>boolean){if(!keys.every(k=>check(v[k])))invalid();}
+function identity(v:unknown){object(v);fields(v,["id","jurisdiction","source_uri"],str);if(!count(v.fiscal_year))invalid();}
+function shared(v:unknown,allowSynthetic:boolean):asserts v is Obj {
+  object(v);identity(v.publication);
+  fields(v,["version","scope","published_at"],str);
+  if(!count(v.row_count)||v.status!=="published"||typeof v.synthetic!=="boolean")invalid();
+  if(v.synthetic&&!allowSynthetic)throw new ApiError(404,"Nenhuma publicação oficial disponível para esta consulta.");
+}
+function amounts(v:unknown){object(v);fields(v,STAGES.map(x=>x.key),isMoney);}
+export function decodeFederal(v:unknown,allowSynthetic:boolean):Federal {
+  shared(v,allowSynthetic);amounts(v.amounts_brl);
+  if(!str(v.provenance)||!Array.isArray(v.functions))invalid();
+  for(const f of v.functions){object(f);fields(f,["code","label"],str);if(!count(f.row_count))invalid();amounts(f.amounts_brl);}
+  return v as unknown as Federal;
+}
+export function decodeState(v:unknown,allowSynthetic:boolean):State {
+  shared(v,allowSynthetic);
+  if(!str(v.provenance)||!count(v.limit)||v.limit<1||!count(v.offset)||!Array.isArray(v.cells))invalid();
+  for(const c of v.cells){object(c);fields(c,["anexo","rotulo","coluna","cod_conta","conta"],nullableStr);if(!isMoney(c.value))invalid();}
+  return v as unknown as State;
+}
+export function decodePublication(v:unknown,allowSynthetic:boolean):Publication {
+  shared(v,allowSynthetic);
+  fields(v,["reviewed_at","manifest_sha256","review_reference"],str);
+  if(!["SIOP","SICONFI"].includes(String(v.source))||typeof v.active!=="boolean"||!Array.isArray(v.captures)
+     ||!nullableStr(v.annex)||!nullableStr(v.last_activated_at)||v.period!==null&&!count(v.period)
+     ||v.checksum_verified!==null&&typeof v.checksum_verified!=="boolean")invalid();
+  for(const c of v.captures){object(c);fields(c,["url","sha256","captured_at"],str);if(!count(c.bytes))invalid();}
+  return v as unknown as Publication;
+}
+export function decodePublications(v:unknown,allowSynthetic:boolean):PublicationPage {
+  object(v);if(!count(v.total)||!count(v.limit)||!count(v.offset)||!Array.isArray(v.items))invalid();
+  // Nunca mostrar candidatos. Um back-end com modo sintético por engano não habilita a UI pública.
+  const items=v.items.map(item=>decodePublication(item,allowSynthetic));
+  return {total:v.total,limit:v.limit,offset:v.offset,items};
+}
+export function decodeStatus(v:unknown):Status {
+  object(v);if(!["ready","awaiting_publication","not_configured"].includes(String(v.status))||!count(v.active_publications)||
+    !nullableStr(v.last_publication_at)||!nullableStr(v.last_activation_at))invalid();
+  return v as unknown as Status;
+}
+const allowSynthetic=import.meta.env.VITE_TEST_ALLOW_SYNTHETIC==="1";
+const apiRoot=import.meta.env.BASE_URL+"api/v1/";
+function url(path:string,params:Record<string,string>={}) {
+  const p=new URLSearchParams(Object.entries(params).filter(([,v])=>v!==""));
+  return apiRoot+path+(p.size?"?"+p:"");
+}
+async function get<T>(path:string,decoder:(data:unknown)=>T,signal:AbortSignal) {
+  const response=await fetch(path,{signal,credentials:"omit",headers:{Accept:"application/json"}});
+  if(!response.ok)throw new ApiError(response.status,response.status===404?"Nenhuma publicação disponível para esta consulta.":response.status===429?"Limite temporário de consultas. Aguarde antes de tentar novamente.":response.status===503?"Dados temporariamente indisponíveis.":"Não foi possível carregar a consulta.");
+  let data:unknown;try{data=await response.json();}catch{throw new ApiError(502,"Resposta de dados inválida.");}
+  return decoder(data);
+}
+export const PAGE_SIZE=25;
+export const api={
+  status:(signal:AbortSignal)=>get(url("status"),decodeStatus,signal),
+  publications:(page:number,signal:AbortSignal)=>get(url("publications",{limit:String(PAGE_SIZE),offset:String(page*PAGE_SIZE)}),v=>decodePublications(v,allowSynthetic),signal),
+  publication:(version:string,signal:AbortSignal)=>get(url("publications/"+encodeURIComponent(version)),v=>decodePublication(v,allowSynthetic),signal),
+  federal:(s:Selection,signal:AbortSignal)=>get(url("federal/"+s.year+"/overview",{version:s.version,function:s.function}),v=>decodeFederal(v,allowSynthetic),signal),
+  state:(s:Selection,signal:AbortSignal)=>get(url("states/"+s.uf+"/"+s.year+"/rreo/"+s.period+"/cells",{version:s.version,account:s.account,limit:String(PAGE_SIZE),offset:String(s.page*PAGE_SIZE)}),v=>decodeState(v,allowSynthetic),signal),
+};
+export const testMode=allowSynthetic;

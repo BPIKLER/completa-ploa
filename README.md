@@ -2,7 +2,7 @@
 
 Plataforma aberta para entender e acompanhar o orçamento público federal e estadual brasileiro. Gratuita, sem cadastro, com dados rastreáveis e metodologia auditável.
 
-**Estado: pré-MVP, motor analítico e API pública somente leitura.** O CLI captura, valida, armazena e consulta partições SIOP e RREO. A API só expõe versões explicitamente revisadas e ativadas; nenhum candidato é publicado automaticamente. Não há publicação oficial ativa nem deploy de produção.
+**Estado: pré-MVP, interface cidadã experimental, motor analítico e API pública somente leitura.** O CLI captura, valida, armazena e consulta partições SIOP e RREO. A API só expõe versões explicitamente revisadas e ativadas; nenhum candidato é publicado automaticamente. Não há publicação oficial ativa nem deploy de produção.
 
 ## Executar
 
@@ -24,6 +24,30 @@ curl http://127.0.0.1:18080/healthz
 curl http://127.0.0.1:18080/api/v1/fixtures/overview
 docker compose down
 ```
+
+## Interface cidadã (React/TypeScript)
+
+A interface está em `apps/web`, sem login, trackers, fontes externas ou valores fictícios de fallback. Consultas federais preservam as sete fases e o universo OFSS; RREO estadual mostra células do Anexo 01, sem soma automática. A URL guarda exercício, ente, versão, filtros e paginação para reproduzir consultas. O catálogo de versões e a evidência consultam a API.
+
+Com Node.js 24, em outro terminal após iniciar o backend em 8080:
+
+```sh
+cd apps/web
+npm ci
+npm test
+npm run dev
+```
+
+Para gerar estáticos com base futura em `/ploa/` (sem implantação):
+
+```sh
+PLOA_WEB_BASE=/ploa/ npm run build
+PLOA_WEB_BASE=/ploa/ npm run preview -- --port 4173
+```
+
+A API é chamada na mesma origem, sob `/ploa/api/v1/` para esse build. Vite encaminha a API no ambiente de desenvolvimento/preview, com destino selecionável por `PLOA_API_TARGET`. Em produção é necessário configurar um servidor estático/reverse proxy para `/ploa/` e encaminhar `/ploa/api/` para `/api/` no backend, sem redirecionar erros da API ao HTML. Não use o preview Vite em produção. O bundle oficial nunca deve ser compilado com `VITE_TEST_ALLOW_SYNTHETIC=1`; a CI usa uma segunda compilação isolada para homologar fixtures, e verifica que o build público recusa dados sintéticos.
+
+Leia [ADR-0005](docs/adr/0005-citizen-web.md) para decisões e limites.
 
 ## Validar fontes oficiais (operador, não visitante)
 
@@ -81,7 +105,7 @@ Leia [ADR-0004](docs/adr/0004-public-read-api.md) para revisão, migração de c
 
 DDD e Clean Architecture: `backend/ploa/domain` possui regras e value objects; `application` possui casos de uso e portas; `adapters` possui implementações de leitura, cache e HTTP. Testes independentes do domínio e de contrato moram em `tests`. CI valida os testes e o Compose em runners efêmeros; não possui credenciais de produção.
 
-FastAPI, DuckDB/Parquet e catálogo local são a base atual; React/TypeScript, revisão de capturas oficiais, armazenamento/cache distribuídos conforme demanda permanecem no roadmap. Leia [ADR-0001](docs/adr/0001-foundation.md).
+FastAPI, DuckDB/Parquet, catálogo local e interface React/TypeScript são a base atual; revisão de capturas oficiais, novos indicadores, armazenamento/cache distribuídos conforme demanda permanecem no roadmap. Leia [ADR-0001](docs/adr/0001-foundation.md).
 
 ## Contribuição
 
