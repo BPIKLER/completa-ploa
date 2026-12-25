@@ -1,0 +1,18 @@
+# Ambiente isolado para desenvolvimento/homologação. Não representa produção.
+services:
+  api:
+    build:
+      context: .
+    ports:
+      - "127.0.0.1:18080:8080"
+    cpus: 0.50
+    mem_limit: 384m
+    pids_limit: 64
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
