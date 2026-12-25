@@ -15,3 +15,5 @@ dist/
 candidate*.json
 var/
 .ploa-catalog/
+apps/web/test-results/
+apps/web/playwright-report/
