@@ -8,7 +8,7 @@ import duckdb
 
 from ploa.adapters.analytics.catalog import Catalog, CatalogError
 from ploa.adapters.analytics.result_cache import ByteTTLCache, CacheBusy
-from ploa.adapters.sources.siop import STAGE_COLUMNS
+from ploa.adapters.sources.contracts import STAGE_COLUMNS
 
 
 def _encode(result):
