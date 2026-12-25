@@ -2,7 +2,7 @@
 
 Plataforma aberta para entender e acompanhar o orçamento público federal e estadual brasileiro. Gratuita, sem cadastro, com dados rastreáveis e metodologia auditável.
 
-**Estado: pré-MVP, ingestão candidata.** O CLI captura e valida uma partição anual do SIOP e um demonstrativo RREO estadual. A única rota HTTP de dados ainda usa fixtures declaradamente sintéticas; nenhum candidato é publicado automaticamente. Não há deploy de produção.
+**Estado: pré-MVP, motor analítico de candidatos.** O CLI captura, valida, armazena e consulta partições SIOP e RREO. A única rota HTTP de dados ainda usa fixtures declaradamente sintéticas; nenhum candidato é publicado automaticamente. Não há deploy de produção.
 
 ## Executar
 
@@ -37,11 +37,27 @@ PYTHONPATH=backend python -m ploa.ingestion rreo --year 2025 --uf PR --period 6
 
 O SIOP verifica SHA-256 publicado e concilia as etapas orçamentárias em grão de função. O RREO preserva as células e não soma subtotais automaticamente. A CI de PRs usa dados sintéticos; o workflow de fontes oficiais executa o smoke em alterações de contratos na main ou manualmente, sem deploy.
 
+## Catálogo versionado e motor DuckDB
+
+O catálogo retém originais e manifestos; as consultas usam o Parquet direto, com cache de resultados TTL/LRU, cota de bytes e single-flight. Dados de teste ou candidatos **não são publicação oficial aprovada**. Use diretório local fora do Git e mantenha acesso restrito.
+
+```sh
+python -m pip install -r requirements-analytics.txt
+PYTHONPATH=backend python -m ploa.analytics_cli --root ./var/ploa stage-siop --year 2025
+PYTHONPATH=backend python -m ploa.analytics_cli --root ./var/ploa list
+# Substitua VERSION pelo ID retornado:
+PYTHONPATH=backend python -m ploa.analytics_cli --root ./var/ploa query-siop --version VERSION
+PYTHONPATH=backend python -m ploa.analytics_cli --root ./var/ploa verify --version VERSION
+PYTHONPATH=backend python -m ploa.analytics_benchmark --source synthetic --rows 80000
+```
+
+Para o RREO: `stage-rreo --year 2025 --uf PR --period 6`; depois `query-rreo --version VERSION --limit 50`. Leia [ADR-0003](docs/adr/0003-analytical-catalog.md) para limites, integridade e benchmark.
+
 ## Arquitetura
 
 DDD e Clean Architecture: `backend/ploa/domain` possui regras e value objects; `application` possui casos de uso e portas; `adapters` possui implementações de leitura, cache e HTTP. Testes independentes do domínio e de contrato moram em `tests`. CI valida os testes e o Compose em runners efêmeros; não possui credenciais de produção.
 
-A proposta inicial de evolução é React/TypeScript, FastAPI, DuckDB/Parquet e catálogo persistente, com cache-first e processamento de ingestão remoto. Leia [ADR-0001](docs/adr/0001-foundation.md).
+FastAPI, DuckDB/Parquet e catálogo local são a base atual; React/TypeScript, publicação aprovada, armazenamento/cache distribuídos conforme demanda permanecem no roadmap. Leia [ADR-0001](docs/adr/0001-foundation.md).
 
 ## Contribuição
 

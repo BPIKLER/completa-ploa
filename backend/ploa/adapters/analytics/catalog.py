@@ -1,0 +1,214 @@
+"""Catálogo local imutável de candidatos; originais retidos, sem apagar evidências."""
+from contextlib import contextmanager
+from dataclasses import dataclass
+import fcntl
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import tempfile
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+from ploa.adapters.sources.common import Fetch, get_bytes
+from ploa.adapters.sources.siop import read_siop
+from ploa.adapters.sources.siconfi import read_rreo
+
+ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,160}")
+FILE_PATTERN = re.compile(r"(?:official\.parquet|report\.parquet|evidence-\d{3}\.bin)")
+HASH_PATTERN = re.compile(r"[a-f0-9]{64}")
+
+
+class CatalogError(ValueError):
+    """Falha de orçamento de disco, versão ou integridade."""
+
+
+@dataclass(frozen=True)
+class Version:
+    manifest: dict
+    path: Path
+    fingerprint: str
+
+
+def _file_hash(path):
+    digest = sha256()
+    with path.open("rb") as stream:
+        while block := stream.read(1024 * 1024):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _json_bytes(value):
+    return (json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+
+
+def _fsync_dir(path):
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _file_info(name, data):
+    return dict(name=name, bytes=len(data), sha256=sha256(data).hexdigest())
+
+
+class Catalog:
+    def __init__(self, root: Path, max_bytes=512 * 1024 * 1024):
+        if type(max_bytes) is not int or max_bytes < 1:
+            raise CatalogError("Orçamento de disco inválido")
+        self.root = Path(root).resolve()
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.max_bytes = max_bytes
+
+    @contextmanager
+    def _locked(self):
+        # Linux/Ubuntu e produção Linux; proteção entre processos cooperativos.
+        with (self.root / ".catalog.lock").open("a+b") as lock:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+
+    def usage_bytes(self):
+        return sum(path.stat().st_size for path in self.root.rglob("*")
+                   if path.is_file() and not path.is_symlink())
+
+    def versions(self):
+        return sorted(path.name for path in self.root.iterdir()
+                      if path.is_dir() and not path.is_symlink()
+                      and ID_PATTERN.fullmatch(path.name) and (path / "manifest.json").is_file())
+
+    def load(self, version: str, *, verify=False) -> Version:
+        if not isinstance(version, str) or not ID_PATTERN.fullmatch(version):
+            raise CatalogError("Identificador de versão inválido")
+        directory = self.root / version
+        manifest_path = directory / "manifest.json"
+        if directory.is_symlink() or manifest_path.is_symlink():
+            raise CatalogError("Links simbólicos não são permitidos no catálogo")
+        try:
+            with manifest_path.open("rb") as stream:
+                raw = stream.read(1024 * 1024 + 1)
+            if len(raw) > 1024 * 1024:
+                raise CatalogError("Manifesto excede o limite")
+            m = json.loads(raw)
+            if (m["version"] != version or m["schema_version"] != 1 or m["status"] != "candidate"
+                    or m["source"] not in {"SIOP","SICONFI"} or m["publication"]["id"] + "-a1" != version
+                    or not isinstance(m["files"], list) or not 1 <= len(m["files"]) <= 22):
+                raise CatalogError("Manifesto incompatível")
+            names = set()
+            fingerprint = sha256(raw)
+            file_records = {}
+            for record in m["files"]:
+                name = record["name"]
+                if not FILE_PATTERN.fullmatch(name) or name in names or not HASH_PATTERN.fullmatch(record["sha256"]):
+                    raise CatalogError("Arquivo inválido no manifesto")
+                names.add(name)
+                file_records[name] = record
+                path = directory / name
+                if path.is_symlink() or not path.is_file():
+                    raise CatalogError("Evidência ou partição ausente")
+                st = path.stat()
+                if st.st_size != record["bytes"]:
+                    raise CatalogError("Tamanho não confere com manifesto")
+                fingerprint.update(str((st.st_size, st.st_mtime_ns, st.st_ctime_ns)).encode())
+                if verify and _file_hash(path) != record["sha256"]:
+                    raise CatalogError("SHA-256 da evidência ou partição divergente")
+            analytical = m["analytical"]
+            if analytical != file_records.get(analytical["name"]):
+                raise CatalogError("Partição analítica não corresponde ao manifesto")
+            if analytical["name"] != ("official.parquet" if m["source"] == "SIOP" else "report.parquet"):
+                raise CatalogError("Partição analítica inválida para esta fonte")
+            for receipt in m["captures"]:
+                record = file_records.get(receipt["filename"])
+                if not record or receipt["sha256"] != record["sha256"] or receipt["bytes"] != record["bytes"]:
+                    raise CatalogError("Proveniência não corresponde a evidência")
+            return Version(m, directory / analytical["name"], fingerprint.hexdigest())
+        except CatalogError:
+            raise
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+            raise CatalogError("Versão ou manifesto ausente/inválido") from error
+
+    def _stage(self, candidate, recorded, derived=None):
+        if candidate.get("status") != "candidate":
+            raise CatalogError("Somente candidatos validados podem ser armazenados")
+        source = candidate["source"]
+        version = candidate["publication"]["id"] + "-a1"
+        if not ID_PATTERN.fullmatch(version) or len(recorded) != len(candidate["captures"]):
+            raise CatalogError("Identidade ou cobertura de captura inválida")
+        files, receipts = {}, []
+        for index, ((url, data), receipt) in enumerate(zip(recorded, candidate["captures"])):
+            name = "official.parquet" if source == "SIOP" and index == 1 else f"evidence-{index:03}.bin"
+            if url != receipt["url"] or sha256(data).hexdigest() != receipt["sha256"] or len(data) != receipt["bytes"]:
+                raise CatalogError("Captura não confere com proveniência")
+            files[name] = data
+            receipts.append({**receipt, "filename": name})
+        if source == "SIOP":
+            if not candidate.get("checksum_verified") or "official.parquet" not in files:
+                raise CatalogError("SIOP sem checksum confirmado")
+            analytical_name = "official.parquet"
+        elif source == "SICONFI" and isinstance(derived, bytes):
+            analytical_name = "report.parquet"
+            files[analytical_name] = derived
+        else:
+            raise CatalogError("Fonte ou partição não suportada")
+        manifest = {key: candidate[key] for key in
+                    ("status", "source", "scope", "publication", "row_count", "amounts_brl", "period", "annex", "checksum_verified")
+                    if key in candidate}
+        manifest.update(version=version, schema_version=1, captures=receipts,
+                        analytical=_file_info(analytical_name, files[analytical_name]),
+                        files=[_file_info(name, data) for name, data in sorted(files.items())])
+        files["manifest.json"] = _json_bytes(manifest)
+        destination = self.root / version
+        with self._locked():
+            if destination.exists():
+                self.load(version, verify=True)
+                return version
+            if self.usage_bytes() + sum(len(data) for data in files.values()) > self.max_bytes:
+                raise CatalogError("Orçamento de disco excedido; evidências anteriores foram preservadas")
+            staging = Path(tempfile.mkdtemp(prefix=".staging-", dir=self.root))
+            try:
+                for name, data in files.items():
+                    with (staging / name).open("xb") as stream:
+                        stream.write(data)
+                        stream.flush()
+                        os.fsync(stream.fileno())
+                _fsync_dir(staging)
+                staging.rename(destination)
+                _fsync_dir(self.root)
+            finally:
+                if staging.exists():
+                    shutil.rmtree(staging)
+        self.load(version, verify=True)
+        return version
+
+
+def _recording(fetch):
+    captured = []
+    def recording_fetch(url, limit):
+        data = fetch(url, limit)
+        captured.append((url, data))
+        return data
+    return captured, recording_fetch
+
+
+def stage_siop(catalog: Catalog, year: int, *, fetch: Fetch = get_bytes):
+    recorded, recording_fetch = _recording(fetch)
+    candidate = read_siop(year, fetch=recording_fetch)
+    return catalog._stage(candidate, recorded)
+
+
+def stage_rreo(catalog: Catalog, year: int, state: str, period: int, *, fetch: Fetch = get_bytes):
+    recorded, recording_fetch = _recording(fetch)
+    candidate = read_rreo(year, state, period, fetch=recording_fetch)
+    schema = pa.schema([("ordinal", pa.int64())] +
+                       [(field, pa.string()) for field in ("anexo", "rotulo", "coluna", "cod_conta", "conta", "value")])
+    table = pa.Table.from_pylist([{"ordinal": i, **cell} for i, cell in enumerate(candidate["cells"])], schema=schema)
+    out = pa.BufferOutputStream()
+    pq.write_table(table, out, compression="zstd")
+    return catalog._stage(candidate, recorded, derived=out.getvalue().to_pybytes())
