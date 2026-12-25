@@ -13,3 +13,5 @@ dist/
 *.parquet
 *.sqlite*
 candidate*.json
+var/
+.ploa-catalog/
