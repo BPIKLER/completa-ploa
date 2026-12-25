@@ -18,11 +18,8 @@ CODES = (
     "elemento_despesa_codigo", "fonte_recursos_codigo", "identificador_uso_codigo",
     "resultado_primario_codigo",
 )
-STAGE_COLUMNS = {
-    "proposed": "valor_projeto_lei", "congress_approved": "valor_autografo",
-    "approved": "valor_dotacao_inicial", "authorized": "valor_lei_mais_creditos",
-    "committed": "valor_empenhado", "liquidated": "valor_liquidado", "paid": "valor_pago",
-}
+from ploa.adapters.sources.contracts import STAGE_COLUMNS
+
 COLUMNS = ("exercicio", "funcao_descricao", *CODES, *STAGE_COLUMNS.values())
 
 

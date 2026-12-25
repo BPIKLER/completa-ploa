@@ -10,12 +10,7 @@ import re
 import shutil
 import tempfile
 
-import pyarrow as pa
-import pyarrow.parquet as pq
-
 from ploa.adapters.sources.common import Fetch, get_bytes
-from ploa.adapters.sources.siop import read_siop
-from ploa.adapters.sources.siconfi import read_rreo
 
 ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,160}")
 FILE_PATTERN = re.compile(r"(?:official\.parquet|report\.parquet|evidence-\d{3}\.bin)")
@@ -58,11 +53,14 @@ def _file_info(name, data):
 
 
 class Catalog:
-    def __init__(self, root: Path, max_bytes=512 * 1024 * 1024):
+    def __init__(self, root: Path, max_bytes=512 * 1024 * 1024, *, create=True):
         if type(max_bytes) is not int or max_bytes < 1:
             raise CatalogError("Orçamento de disco inválido")
         self.root = Path(root).resolve()
-        self.root.mkdir(parents=True, exist_ok=True)
+        if create:
+            self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        elif not self.root.is_dir():
+            raise CatalogError("Catálogo não configurado ou inacessível")
         self.max_bytes = max_bytes
 
     @contextmanager
@@ -97,8 +95,11 @@ class Catalog:
             if len(raw) > 1024 * 1024:
                 raise CatalogError("Manifesto excede o limite")
             m = json.loads(raw)
-            if (m["version"] != version or m["schema_version"] != 1 or m["status"] != "candidate"
-                    or m["source"] not in {"SIOP","SICONFI"} or m["publication"]["id"] + "-a1" != version
+            schema = m["schema_version"]
+            kind = m.get("data_kind")
+            expected = m["publication"]["id"] + ("-a1" if schema == 1 else f"-a2-{kind}")
+            if (m["version"] != version or schema not in (1, 2) or (schema == 2 and kind not in ("source", "synthetic"))
+                    or m["status"] != "candidate" or m["source"] not in {"SIOP","SICONFI"} or expected != version
                     or not isinstance(m["files"], list) or not 1 <= len(m["files"]) <= 22):
                 raise CatalogError("Manifesto incompatível")
             names = set()
@@ -134,11 +135,13 @@ class Catalog:
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
             raise CatalogError("Versão ou manifesto ausente/inválido") from error
 
-    def _stage(self, candidate, recorded, derived=None):
+    def _stage(self, candidate, recorded, derived=None, *, data_kind):
         if candidate.get("status") != "candidate":
             raise CatalogError("Somente candidatos validados podem ser armazenados")
         source = candidate["source"]
-        version = candidate["publication"]["id"] + "-a1"
+        if data_kind not in ("source", "synthetic"):
+            raise CatalogError("Natureza da captura inválida")
+        version = candidate["publication"]["id"] + f"-a2-{data_kind}"
         if not ID_PATTERN.fullmatch(version) or len(recorded) != len(candidate["captures"]):
             raise CatalogError("Identidade ou cobertura de captura inválida")
         files, receipts = {}, []
@@ -160,7 +163,7 @@ class Catalog:
         manifest = {key: candidate[key] for key in
                     ("status", "source", "scope", "publication", "row_count", "amounts_brl", "period", "annex", "checksum_verified")
                     if key in candidate}
-        manifest.update(version=version, schema_version=1, captures=receipts,
+        manifest.update(version=version, schema_version=2, data_kind=data_kind, captures=receipts,
                         analytical=_file_info(analytical_name, files[analytical_name]),
                         files=[_file_info(name, data) for name, data in sorted(files.items())])
         files["manifest.json"] = _json_bytes(manifest)
@@ -198,12 +201,16 @@ def _recording(fetch):
 
 
 def stage_siop(catalog: Catalog, year: int, *, fetch: Fetch = get_bytes):
+    from ploa.adapters.sources.siop import read_siop
     recorded, recording_fetch = _recording(fetch)
     candidate = read_siop(year, fetch=recording_fetch)
-    return catalog._stage(candidate, recorded)
+    return catalog._stage(candidate, recorded, data_kind="source" if fetch is get_bytes else "synthetic")
 
 
 def stage_rreo(catalog: Catalog, year: int, state: str, period: int, *, fetch: Fetch = get_bytes):
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    from ploa.adapters.sources.siconfi import read_rreo
     recorded, recording_fetch = _recording(fetch)
     candidate = read_rreo(year, state, period, fetch=recording_fetch)
     schema = pa.schema([("ordinal", pa.int64())] +
@@ -211,4 +218,5 @@ def stage_rreo(catalog: Catalog, year: int, state: str, period: int, *, fetch: F
     table = pa.Table.from_pylist([{"ordinal": i, **cell} for i, cell in enumerate(candidate["cells"])], schema=schema)
     out = pa.BufferOutputStream()
     pq.write_table(table, out, compression="zstd")
-    return catalog._stage(candidate, recorded, derived=out.getvalue().to_pybytes())
+    return catalog._stage(candidate, recorded, derived=out.getvalue().to_pybytes(),
+                          data_kind="source" if fetch is get_bytes else "synthetic")
