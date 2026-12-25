@@ -2,7 +2,7 @@ import {useEffect,useRef,useState,type MouseEvent,type ReactNode} from "react";
 import {api,ApiError,PAGE_SIZE,testMode,type Federal,type Publication,type PublicationPage,type State} from "./api";
 import {barWidth,formatBRL,formatCount,formatDate,parseCents,percent,STAGES,STATES,type Money,type Stage} from "./domain";
 import {useRemote,useSelection,type Remote} from "./hooks";
-import {changeSelection,selectionSearch,type Selection} from "./selection";
+import {changeSelection,selectionSearch,selectionIssue,type Selection} from "./selection";
 
 type Navigate=(patch:Partial<Selection>,replace?:boolean)=>void;
 function follow(e:MouseEvent<HTMLAnchorElement>,navigate:Navigate,patch:Partial<Selection>){
@@ -130,10 +130,11 @@ function StateAccount({account,onSubmit}:{account:string;onSubmit:(s:string)=>vo
 function Methodology(){return <details className="methodology"><summary>Metodologia e limites de cobertura</summary><div><p>O painel federal usa o SIOP, no universo dos Orçamentos Fiscal e da Seguridade Social (OFSS). Cada etapa é uma medida distinta. A razão pago/autorizado refere-se à mesma publicação, exercício e recorte; não representa avaliação de desempenho ou cumprimento de obrigação legal.</p><p>O RREO estadual vem do SICONFI (Anexo 01). As células preservam o significado de conta, rótulo e coluna; não há consolidação automática dos estados, transferências, receitas ou restos a pagar. Ausência não equivale a zero. O escopo ainda não cobre todos os anexos, detalhamentos e exercícios.</p><p><ExternalLink url="https://orcamento.dados.gov.br/siopdoc/doku.php/acesso_publico:dados_abertos_loa">Documentação SIOP</ExternalLink> · <ExternalLink url="https://apidatalake.tesouro.gov.br/docs/siconfi/">Documentação SICONFI</ExternalLink></p></div></details>;}
 export default function App(){
   const [s,go]=useSelection(),[sourcePage,setSourcePage]=useState(0),[evidence,setEvidence]=useState<string|null>(null);
-  const [publications,retrySources]=useRemote("publications:"+ (s.view==="sources"?sourcePage:0),signal=>api.publications(s.view==="sources"?sourcePage:0,signal));
-  const [federal,retryFederal]=useRemote(s.view==="federal"?["federal",s.year,s.version,s.function].join("|"):null,signal=>api.federal(s,signal));
-  const [allFunctions]=useRemote(s.view==="federal"&&s.function&&s.version?["function-list",s.year,s.version].join("|"):null,signal=>api.federal({...s,function:""},signal));
-  const [state,retryState]=useRemote(s.view==="state"?["state",s.year,s.uf,s.period,s.version,s.account,s.page].join("|"):null,signal=>api.state(s,signal));
+  const issue=selectionIssue(location.search);
+  const [publications,retrySources]=useRemote(issue?null:"publications:"+ (s.view==="sources"?sourcePage:0),signal=>api.publications(s.view==="sources"?sourcePage:0,signal));
+  const [federal,retryFederal]=useRemote(!issue&&s.view==="federal"?["federal",s.year,s.version,s.function].join("|"):null,signal=>api.federal(s,signal));
+  const [allFunctions]=useRemote(!issue&&s.view==="federal"&&s.function&&s.version?["function-list",s.year,s.version].join("|"):null,signal=>api.federal({...s,function:""},signal));
+  const [state,retryState]=useRemote(!issue&&s.view==="state"?["state",s.year,s.uf,s.period,s.version,s.account,s.page].join("|"):null,signal=>api.state(s,signal));
   const current=s.view==="federal"&&federal.kind==="ready"?federal.data:s.view==="state"&&state.kind==="ready"?state.data:null;
   const currentVersion=current?.version;
   useEffect(()=>{if(!s.version&&currentVersion)go({version:currentVersion,page:s.page},true);},[s.version,currentVersion,go,s.page]);
@@ -150,13 +151,14 @@ export default function App(){
     {testMode&&<div className="test-banner" role="status">DADOS SINTÉTICOS — apenas homologação</div>}
     <main id="main-content" className="main">
       <section className="page-head"><div className="eyebrow">Orçamento público brasileiro</div><h1>{s.view==="federal"?"Orçamento federal":s.view==="state"?"Relatório estadual":"Fontes e publicações"}</h1><p>{s.view==="federal"?"Acompanhe o caminho dos recursos, da proposta orçamentária até o pagamento.":s.view==="state"?"Consulte os demonstrativos oficiais disponíveis de cada estado e do Distrito Federal.":"Verifique de onde vêm os dados e reproduza consultas em versões anteriores."}</p></section>
-      {s.view!=="sources"&&<section className="filters" aria-label="Filtros da consulta"><Select label="Exercício" value={s.year} onChange={value=>go({year:Number(value)})}>{selectableYears(s.year).map(y=><option key={y} value={y}>{y}</option>)}</Select>
+      {issue?<section className="message error-state" role="alert"><div><h2>Link de consulta inválido</h2><p>Um parâmetro da URL é inválido ou duplicado. Nenhum dado foi consultado. Corrija o link original ou inicie uma nova consulta com os filtros padrão.</p><button className="button primary" onClick={()=>go({view:s.view,year:2027,uf:"PR",period:6,version:"",function:"",account:"",page:0,stage:"paid"},true)}>Iniciar nova consulta</button></div></section>:null}
+      {!issue&&s.view!=="sources"&&<section className="filters" aria-label="Filtros da consulta"><Select label="Exercício" value={s.year} onChange={value=>go({year:Number(value)})}>{selectableYears(s.year).map(y=><option key={y} value={y}>{y}</option>)}</Select>
         {s.view==="state"&&<><Select label="Unidade federativa" value={s.uf} onChange={value=>go({uf:value as Selection["uf"]})}>{sortedStates.map(([code,name])=><option key={code} value={code}>{name} ({code})</option>)}</Select><Select label="Bimestre" value={s.period} onChange={value=>go({period:Number(value)})}>{[1,2,3,4,5,6].map(n=><option key={n} value={n}>{n}º bimestre</option>)}</Select><StateAccount key={[s.year,s.uf,s.period,s.account].join("|")} account={s.account} onSubmit={account=>go({account,page:0})}/></>}
         {s.version&&<div className="fixed-version"><span>Versão fixada nesta consulta</span><button className="text-button" onClick={()=>go({version:""})}>Consultar versão ativa</button></div>}
       </section>}
-      {s.view==="federal"&&<RemoteContent state={federal} retry={retryFederal} clearVersion={s.version?()=>go({version:""}):undefined}>{data=><FederalDashboard data={data} s={s} go={go} functions={allFunctions.kind==="ready"?allFunctions.data.functions:data.functions} onEvidence={()=>setEvidence(data.version)} hasNew={hasNew}/>}</RemoteContent>}
-      {s.view==="state"&&<RemoteContent state={state} retry={retryState} clearVersion={s.version?()=>go({version:""}):undefined}>{data=><StateDashboard data={data} s={s} go={go} onEvidence={()=>setEvidence(data.version)} hasNew={hasNew}/>}</RemoteContent>}
-      {s.view==="sources"&&<RemoteContent state={publications} retry={retrySources}>{data=><SourceList data={data} s={s} go={go} page={sourcePage} onPage={setSourcePage} onEvidence={setEvidence}/>}</RemoteContent>}
+      {!issue&&s.view==="federal"&&<RemoteContent state={federal} retry={retryFederal} clearVersion={s.version?()=>go({version:""}):undefined}>{data=><FederalDashboard data={data} s={s} go={go} functions={allFunctions.kind==="ready"?allFunctions.data.functions:data.functions} onEvidence={()=>setEvidence(data.version)} hasNew={hasNew}/>}</RemoteContent>}
+      {!issue&&s.view==="state"&&<RemoteContent state={state} retry={retryState} clearVersion={s.version?()=>go({version:""}):undefined}>{data=><StateDashboard data={data} s={s} go={go} onEvidence={()=>setEvidence(data.version)} hasNew={hasNew}/>}</RemoteContent>}
+      {!issue&&s.view==="sources"&&<RemoteContent state={publications} retry={retrySources}>{data=><SourceList data={data} s={s} go={go} page={sourcePage} onPage={setSourcePage} onEvidence={setEvidence}/>}</RemoteContent>}
       {s.view!=="sources"&&(s.view==="federal"?federal.kind==="error":state.kind==="error")&&<p className="catalog-link"><Internal s={s} patch={nav("sources")} go={go}>Verificar outras versões no catálogo</Internal></p>}
       <Methodology/>
     </main>

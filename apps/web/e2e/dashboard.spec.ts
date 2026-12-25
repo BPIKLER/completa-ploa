@@ -87,3 +87,15 @@ test("build público recusa dados sintéticos mesmo com API de teste",async({pag
   await expect(page.getByText("DADOS SINTÉTICOS — apenas homologação")).toHaveCount(0);
   await expect(page.getByTestId("amount-paid")).toHaveCount(0);
 });
+
+test("URL inválida não substitui a versão consultada",async({page})=>{
+  const requests:string[]=[];
+  page.on("request",request=>{if(request.url().includes("/api/v1/"))requests.push(request.url());});
+  await page.goto("?view=federal&year=2025&version=../invalida");
+  await expect(page.getByRole("heading",{name:"Link de consulta inválido"})).toBeVisible();
+  expect(requests).toEqual([]);
+  await expect(page.getByTestId("amount-paid")).toHaveCount(0);
+  await page.getByRole("button",{name:"Iniciar nova consulta"}).click();
+  await expect(page).toHaveURL(/year=2027/);
+  await expect(page.getByRole("heading",{name:"Sem publicação para esta consulta"})).toBeVisible();
+});

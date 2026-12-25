@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatBRL, parseCents, percent, barWidth, STAGES } from "../src/domain";
-import { readSelection, selectionSearch, changeSelection, type Selection } from "../src/selection";
+import { readSelection, selectionSearch, changeSelection, selectionIssue, type Selection } from "../src/selection";
 import { decodeFederal, decodePublications, ApiError } from "../src/api";
 
 describe("valores em centavos", () => {
@@ -33,6 +33,12 @@ describe("URL reproduzível", () => {
   it("rejeita parâmetros fora do contrato", () => {
     expect(readSelection("?year=9999&view=evil&uf=ZZ&period=8&version=../secret&page=-5")).toMatchObject(
       {view:"federal", year:2027, uf:"PR", period:6, version:"", page:0});
+  });
+  it("sinaliza links inválidos antes de qualquer consulta, sem substituir versão", () => {
+    expect(selectionIssue("?view=federal&year=2025&version=../private")).toBe("version");
+    expect(selectionIssue("?view=state&year=2025&uf=ZZ&period=6")).toBe("uf");
+    expect(selectionIssue("?year=2025&year=2026")).toBe("year");
+    expect(selectionIssue("?view=state&year=2025&uf=PR&period=6&account=A01&version=valid-123")).toBeNull();
   });
   it("remove versão ao trocar escopo e mantém ao mudar filtros", () => {
     const s:Selection=readSelection("?year=2025&version=siop-a&function=10");

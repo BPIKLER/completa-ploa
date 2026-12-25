@@ -26,3 +26,26 @@ export function changeSelection(s:Selection,patch:Partial<Selection>):Selection 
   if("account" in patch || "version" in patch)updated.page=patch.page??0;
   return updated;
 }
+
+// Distingue parâmetros ausentes de links explicitamente inválidos. Não
+// substituir uma versão histórica malformada pela publicação ativa.
+export function selectionIssue(search:string):string|null {
+  const p=new URLSearchParams(search);
+  const within=(v:string,min:number,max:number)=>/^\d+$/.test(v)&&Number.isSafeInteger(Number(v))&&Number(v)>=min&&Number(v)<=max;
+  const checks:Record<string,(v:string)=>boolean>={
+    view:v=>["federal","state","sources"].includes(v),
+    year:v=>within(v,2000,2200),
+    uf:isUF,
+    period:v=>within(v,1,6),
+    version:v=>/^[A-Za-z0-9_-]{1,160}$/.test(v),
+    function:v=>v===""||/^\d{2}$/.test(v),
+    account:v=>v.length<=128,
+    page:v=>within(v,0,2000),
+    stage:v=>STAGES.some(s=>s.key===v),
+  };
+  for(const [key,check] of Object.entries(checks)){
+    const values=p.getAll(key);
+    if(values.length>1||values.length===1&&!check(values[0]!))return key;
+  }
+  return null;
+}
