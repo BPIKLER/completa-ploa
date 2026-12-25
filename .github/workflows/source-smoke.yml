@@ -1,0 +1,47 @@
+name: Official sources — candidate smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/ploa/adapters/sources/**'
+      - 'backend/ploa/ingestion.py'
+      - 'backend/ploa/domain/budget.py'
+      - 'requirements-ingest.txt'
+      - '.github/workflows/source-smoke.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: official-source-smoke
+  cancel-in-progress: false
+
+jobs:
+  siop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-ingest.txt
+      - name: Verify actual annual SIOP parquet and checksum (2025)
+        env:
+          PYTHONPATH: backend
+        run: python -m ploa.ingestion siop --year 2025
+  siconfi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-ingest.txt
+      - name: Verify actual RREO PR, sixth bimester 2025
+        env:
+          PYTHONPATH: backend
+        run: python -m ploa.ingestion rreo --year 2025 --uf PR --period 6

@@ -2,7 +2,7 @@
 
 Plataforma aberta para entender e acompanhar o orçamento público federal e estadual brasileiro. Gratuita, sem cadastro, com dados rastreáveis e metodologia auditável.
 
-**Estado: fundação técnica (pré-MVP).** Nada nesta versão é dado fiscal oficial. A única rota de dados usa fixtures declaradamente sintéticas. Não há deploy de produção, acesso a servidor real nem integração de fontes nesta etapa.
+**Estado: pré-MVP, ingestão candidata.** O CLI captura e valida uma partição anual do SIOP e um demonstrativo RREO estadual. A única rota HTTP de dados ainda usa fixtures declaradamente sintéticas; nenhum candidato é publicado automaticamente. Não há deploy de produção.
 
 ## Executar
 
@@ -24,6 +24,18 @@ curl http://127.0.0.1:18080/healthz
 curl http://127.0.0.1:18080/api/v1/fixtures/overview
 docker compose down
 ```
+
+## Validar fontes oficiais (operador, não visitante)
+
+Os adaptadores estão separados do serviço HTTP. Os comandos fazem requisições públicas limitadas e imprimem um resumo de proveniência; use `--output caminho.json` somente se desejar um JSON candidato local. Confira [ADR-0002](docs/adr/0002-source-contracts.md) para escopo e limitações.
+
+```sh
+python -m pip install -r requirements-ingest.txt
+PYTHONPATH=backend python -m ploa.ingestion siop --year 2025
+PYTHONPATH=backend python -m ploa.ingestion rreo --year 2025 --uf PR --period 6
+```
+
+O SIOP verifica SHA-256 publicado e concilia as etapas orçamentárias em grão de função. O RREO preserva as células e não soma subtotais automaticamente. A CI de PRs usa dados sintéticos; o workflow de fontes oficiais executa o smoke em alterações de contratos na main ou manualmente, sem deploy.
 
 ## Arquitetura
 

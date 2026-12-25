@@ -3,10 +3,10 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Iterable
 
-STAGES = ("proposed", "approved", "authorized", "committed", "liquidated", "paid")
+STAGES = ("proposed", "congress_approved", "approved", "authorized", "committed", "liquidated", "paid")
 
 
-def _minor_units(amount: Decimal) -> int:
+def to_minor_units(amount: Decimal) -> int:
     if not isinstance(amount, Decimal) or not amount.is_finite():
         raise ValueError("Valores monetários devem ser Decimal finito")
     numerator, denominator = amount.as_integer_ratio()
@@ -16,7 +16,7 @@ def _minor_units(amount: Decimal) -> int:
     return numerator // denominator
 
 
-def _from_minor_units(amount: int) -> Decimal:
+def from_minor_units(amount: int) -> Decimal:
     sign = "-" if amount < 0 else ""
     amount = abs(amount)
     return Decimal(f"{sign}{amount // 100}.{amount % 100:02d}")
@@ -46,6 +46,7 @@ class BudgetLine:
     committed: Decimal | None = None
     liquidated: Decimal | None = None
     paid: Decimal | None = None
+    congress_approved: Decimal | None = None
 
     def __post_init__(self) -> None:
         if not self.key:
@@ -53,7 +54,7 @@ class BudgetLine:
         for stage in STAGES:
             amount = getattr(self, stage)
             if amount is not None:
-                _minor_units(amount)
+                to_minor_units(amount)
 
 
 def summarize(publication: Publication, rows: Iterable[BudgetLine]) -> dict[str, Decimal | None]:
@@ -77,8 +78,8 @@ def summarize(publication: Publication, rows: Iterable[BudgetLine]) -> dict[str,
             if amount is None:
                 missing.add(stage)
             else:
-                sums[stage] += _minor_units(amount)
+                sums[stage] += to_minor_units(amount)
     return {
-        stage: _from_minor_units(sums[stage]) if seen and stage not in missing else None
+        stage: from_minor_units(sums[stage]) if seen and stage not in missing else None
         for stage in STAGES
     }
