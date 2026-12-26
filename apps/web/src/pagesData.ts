@@ -19,6 +19,15 @@ const cents=(v:bigint|null):Money=>{if(v===null)return null;const a=v<0n?-v:v;re
 const amounts=(a:Acc):Amounts=>Object.fromEntries(stages.map((s,i)=>[s,a.count?cents(a.sums[i]??null):null])) as Amounts;
 const lexical=(a:string,b:string)=>a<b?-1:a>b?1:0;
 const normalize=(s:string)=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+// Some CDNs serve gzip as transfer encoding; fetch already decodes that.
+export async function decodeSnapshotPayload(response:Response,compressed:boolean):Promise<unknown>{
+  if(!compressed)return response.json();
+  const raw=await response.arrayBuffer(),bytes=new Uint8Array(raw);
+  if(bytes[0]===0x1f&&bytes[1]===0x8b){
+    return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+  }
+  return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+}
 export class SnapshotError extends Error {constructor(public status:number,message:string){super(message);}}
 function missing():never {throw new SnapshotError(404,"Nenhuma publicação disponível para esta consulta.");}
 function invalid():never {throw new SnapshotError(422,"Recorte ou classificação inválida.");}
