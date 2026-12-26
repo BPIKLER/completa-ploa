@@ -41,9 +41,9 @@ export function FederalComparison(){
         <button className={"button "+(stage==="proposed"?"primary":"secondary")} onClick={()=>setBase("proposed")} aria-pressed={stage==="proposed"}>PLOA 2026 × PLOA 2027</button>
       </div>
       <div className="year-comparison-grid">
-        <label className="field"><span>Base · 2026</span><select value={stage} onChange={e=>setBase(e.target.value as Stage)}>{STAGES.map(s=><option key={s.key} value={s.key}>{s.label}</option>)}</select></label>
-        <label className="field"><span>Comparação · 2027</span><select value="proposed" disabled><option value="proposed">Proposta original (PLOA)</option></select></label>
-        <label className="field"><span>Agrupar por</span><select value={group} onChange={e=>{setGroup(e.target.value as Dimension);setPage(0)}}>{DIMENSIONS.map(d=><option value={d.key} key={d.key}>{d.label}</option>)}</select></label>
+        <label className="field"><span>Base · 2026</span><select aria-label="Base · 2026" value={stage} onChange={e=>setBase(e.target.value as Stage)}>{STAGES.map(s=><option key={s.key} value={s.key}>{s.label}</option>)}</select></label>
+        <label className="field"><span>Comparação · 2027</span><select aria-label="Comparação · 2027" value="proposed" disabled><option value="proposed">Proposta original (PLOA)</option></select></label>
+        <label className="field"><span>Agrupar por</span><select aria-label="Agrupar por" value={group} onChange={e=>{setGroup(e.target.value as Dimension);setPage(0)}}>{DIMENSIONS.map(d=><option value={d.key} key={d.key}>{d.label}</option>)}</select></label>
       </div>
       {isProposal&&<div className="year-ipca"><div className="comparison-actions" role="group" aria-label="Base monetária">
         <button className={"button "+(real?"primary":"secondary")} onClick={()=>{setReal(true);setPage(0)}} aria-pressed={real}>Valores reais · IPCA</button>
@@ -66,7 +66,7 @@ export function FederalComparison(){
         <div className="metric"><h3>Diferença {adjusted?"real":"nominal"} (2027 − 2026)</h3><div className={"amount "+color(deltaValue(result.data.total))}>{signed(deltaValue(result.data.total))}</div><p>{rateValue(result.data.total)??"Variação percentual não calculável"}</p>{isProposal&&<p>{adjusted?"Nominal: "+signed(result.data.total.delta)+" ("+result.data.total.percent+")":"Real: "+signed(result.data.total.realDelta)+" ("+result.data.total.realPercent+")"}</p>}</div>
       </section>
       <section className="panel comparison-panel">
-        <div className="section-heading"><div><h2>Detalhamento por {DIMENSIONS.find(d=>d.key===group)!.label.toLowerCase()}</h2><p>{formatCount(groups.length)} códigos · comparação pelo código oficial</p></div><label className="field"><span>Ordenar por</span><select value={sort} onChange={e=>{setSort(e.target.value);setPage(0)}}><option value="target">Maior valor 2027</option><option value="base">Maior valor 2026</option><option value="delta">Maior diferença</option></select></label></div>
+        <div className="section-heading"><div><h2>Detalhamento por {DIMENSIONS.find(d=>d.key===group)!.label.toLowerCase()}</h2><p>{formatCount(groups.length)} códigos · comparação pelo código oficial</p></div><label className="field"><span>Ordenar por</span><select aria-label="Ordenar por" value={sort} onChange={e=>{setSort(e.target.value);setPage(0)}}><option value="target">Maior valor 2027</option><option value="base">Maior valor 2026</option><option value="delta">Maior diferença</option></select></label></div>
         <div className="year-legend"><span><i/>2026{adjusted?" corrigida":""}</span><span><i/>2027</span></div>
         <div className="table-wrap"><table className="responsive-table comparison-table year-comparison-table"><thead><tr><th scope="col">Classificação</th><th scope="col">{baseLabel}</th><th scope="col">{targetLabel}</th><th scope="col">Diferença</th><th scope="col">Variação</th></tr></thead><tbody>{groups.slice(page*25,(page+1)*25).map(row=><tr key={row.code}>
           <th scope="row"><div>{row.code} · {row.targetLabel||row.baseLabel||"Sem descrição"}</div>{row.baseLabel&&row.targetLabel&&row.baseLabel!==row.targetLabel&&<small>2026: {row.baseLabel}</small>}<div className="year-bars" aria-hidden="true"><div style={{width:barWidth(baseValue(row),max)+"%"}}/><div style={{width:barWidth(row.target,max)+"%"}}/></div></th>
