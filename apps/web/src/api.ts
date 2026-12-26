@@ -161,6 +161,15 @@ function url(path:string,params:Record<string,string>={}) {
   return apiRoot+path+(p.size?"?"+p:"");
 }
 async function get<T>(path:string,decoder:(data:unknown)=>T,signal:AbortSignal) {
+  if(import.meta.env.VITE_STATIC_SNAPSHOT==="1"){
+    const {staticRequest}=await import("./pagesTransport");
+    let data:unknown;
+    try{data=await staticRequest(path,signal);}
+    catch(error){if(error instanceof DOMException&&error.name==="AbortError")throw error;
+      if(error instanceof Error&&"status" in error&&typeof error.status==="number")throw new ApiError(error.status,error.message);
+      throw new ApiError(502,"Não foi possível consultar o snapshot.");}
+    return decoder(data);
+  }
   const response=await fetch(path,{signal,credentials:"omit",headers:{Accept:"application/json"}});
   if(!response.ok)throw new ApiError(response.status,response.status===404?"Nenhuma publicação disponível para esta consulta.":response.status===429?"Limite temporário de consultas. Aguarde antes de tentar novamente.":response.status===503?"Dados temporariamente indisponíveis.":"Não foi possível carregar a consulta.");
   let data:unknown;try{data=await response.json();}catch{throw new ApiError(502,"Resposta de dados inválida.");}
