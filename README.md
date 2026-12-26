@@ -27,7 +27,7 @@ docker compose down
 
 ## Interface cidadã (React/TypeScript)
 
-A interface está em `apps/web`, sem login, trackers, fontes externas ou valores fictícios de fallback. Consultas federais preservam as sete fases e o universo OFSS; RREO estadual mostra células do Anexo 01, sem soma automática. O diretório Estados e DF agrupa as 27 UFs por região, permite busca por nome/sigla e indica cobertura por exercício e bimestre com uma consulta compacta. Cada UF abre seu painel próprio; falta de publicação e falha técnica são estados distintos. Veja [ADR-0007](docs/adr/0007-state-directory.md). A URL guarda exercício, ente, versão, filtros e paginação para reproduzir consultas. O catálogo de versões e a evidência consultam a API.
+A interface está em `apps/web`, sem login, trackers, fontes externas ou valores fictícios de fallback. Consultas federais preservam as sete fases e o universo OFSS; RREO estadual mostra células do Anexo 01, sem soma automática. O diretório Estados e DF agrupa as 27 UFs por região, permite busca por nome/sigla e indica cobertura por exercício e bimestre com uma consulta compacta (cache local de metadados 15 s, invalidado na alteração do registro). Cada UF abre seu painel próprio; falta de publicação e falha técnica são estados distintos. Veja [ADR-0007](docs/adr/0007-state-directory.md). A URL guarda exercício, ente, versão, filtros e paginação para reproduzir consultas. O catálogo de versões e a evidência consultam a API.
 
 Com Node.js 24, em outro terminal após iniciar o backend em 8080:
 

@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 import json
 import os
+import stat
 from pathlib import Path
 import tempfile
 
@@ -36,9 +37,13 @@ def _valid_text(text, limit):
 
 class PublicationRegistry:
     MAX_REGISTRY_BYTES = 2 * 1024 * 1024
-    def __init__(self, catalog: Catalog):
+    def __init__(self, catalog: Catalog, *, coverage_cache=None):
         self.catalog = catalog
         self.path = catalog.root / "publication-registry.json"
+        from ploa.adapters.analytics.result_cache import ByteTTLCache
+        self._coverage_cache=coverage_cache if coverage_cache is not None else ByteTTLCache(
+            max_bytes=512*1024,max_entries=32,ttl_seconds=15,max_inflight=4)
+
 
     def _read(self):
         if self.path.is_symlink():
@@ -173,7 +178,33 @@ class PublicationRegistry:
         return {"total":len(versions),"limit":limit,"offset":offset,
                 "items":[self._view(v,data,allow_synthetic) for v in versions[offset:offset+limit]]}
 
+    def _coverage_revision(self):
+        """Identidade do arquivo trocado por rename atômico a cada gravação."""
+        try:
+            st=self.path.lstat()
+        except FileNotFoundError:
+            return None
+        except OSError as exc:
+            raise CatalogError("Registro indisponível") from exc
+        if not stat.S_ISREG(st.st_mode):
+            raise CatalogError("Registro de publicação não regular")
+        return (st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+
     def state_coverage(self, year, period, *, allow_synthetic=False):
+        """Metadados descartáveis 15s, invalidação imediata por revisão do registro."""
+        revision=self._coverage_revision()
+        key=(revision,year,period,allow_synthetic)
+        def load():
+            data=self._build_state_coverage(year,period,allow_synthetic=allow_synthetic)
+            if self._coverage_revision()!=revision:
+                raise CatalogError("Registro mudou durante consulta de cobertura")
+            return _json_bytes(data)
+        payload=self._coverage_cache.get_or_load(key,load)
+        if self._coverage_revision()!=revision:
+            raise CatalogError("Registro mudou durante consulta de cobertura")
+        return json.loads(payload)
+
+    def _build_state_coverage(self, year, period, *, allow_synthetic=False):
         """Um snapshot do registro, nunca uma consulta por UF ao motor ou à fonte."""
         from ploa.adapters.sources.siconfi import ANNEX, STATES
         data=self._read()

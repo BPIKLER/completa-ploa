@@ -135,6 +135,32 @@ class PublicAPIContractTests(unittest.TestCase):
         etag=response.headers["etag"]
         self.assertEqual(production.get("/api/v1/states/2025/rreo/6/coverage",headers={"If-None-Match":etag}).status_code,304)
 
+    def test_state_coverage_cache_bounded_revision_and_expiry(self):
+        from unittest.mock import patch
+        from ploa.adapters.analytics.result_cache import ByteTTLCache
+        from ploa.adapters.analytics.catalog import CatalogError
+        now=[0.0]
+        reader=PublicationRegistry(self.catalog,coverage_cache=ByteTTLCache(max_bytes=512*1024,max_entries=32,ttl_seconds=15,clock=lambda:now[0]))
+        first=stage_rreo(self.catalog,2025,"PR",6,fetch=lambda *_:page([report_item(valor="1.00")]))
+        self.review(first)
+        with patch.object(reader,"_manifest",wraps=reader._manifest) as read:
+            a=reader.state_coverage(2025,6,allow_synthetic=True)
+            b=reader.state_coverage(2025,6,allow_synthetic=True)
+            self.assertEqual(a,b)
+            self.assertEqual(read.call_count,1)
+            b["states"].clear()
+            self.assertEqual(len(reader.state_coverage(2025,6,allow_synthetic=True)["states"]),27)
+            second=stage_rreo(self.catalog,2025,"PR",6,fetch=lambda *_:page([report_item(valor="2.00")]))
+            self.review(second)
+            updated=reader.state_coverage(2025,6,allow_synthetic=True)
+            self.assertEqual(next(item for item in updated["states"] if item["uf"]=="PR")["version"],second)
+            self.assertEqual(read.call_count,2)
+            self.catalog.load(second).path.unlink()  # somente fixture temporária
+            now[0]=16.0
+            with self.assertRaises(CatalogError):
+                reader.state_coverage(2025,6,allow_synthetic=True)
+            self.assertEqual(read.call_count,3)
+
     def test_state_coverage_rejects_invalid_or_unconfigured(self):
         self.assertEqual(self.client.get("/api/v1/states/2025/rreo/7/coverage").status_code,422)
         response=TestClient(create_app()).get("/api/v1/states/2025/rreo/6/coverage")
