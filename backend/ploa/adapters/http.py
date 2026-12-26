@@ -17,10 +17,11 @@ from ploa.adapters.analytics.publications import PublicationNotFound, Publicatio
 from ploa.adapters.analytics.result_cache import CacheBusy
 from ploa.adapters.cache import BoundedTTLCache
 from ploa.adapters.fixtures import FIXTURE, SyntheticBudgetReader
-from ploa.adapters.http_models import (FederalOverview, PublicationList, PublicPublication, RreoCells, StateCoverage, Status)
+from ploa.adapters.http_models import (FederalOverview, PublicationList, PublicPublication, RreoCells, StateCoverage, StateComparisonResult, StateHistoryResult, Status)
 from ploa.adapters.rate_limit import RateLimiter
 from ploa.adapters.sources.siconfi import ANNEX, STATES
 from ploa.application.overview import Overview, budget_overview
+from ploa.application.state_comparison import StateComparison
 
 Year = Annotated[int, Path(ge=2000,le=2200)]
 Version = Annotated[str | None, Query(pattern=r"^[A-Za-z0-9_-]{1,160}$")]
@@ -50,12 +51,13 @@ def create_app(*,catalog_root=None,allow_synthetic=False,limiter=None):
     app=FastAPI(title="Completa/PLOA",version="0.3.0")
     fixture_cache=BoundedTTLCache[Overview](max_entries=16,ttl_seconds=300)
     limiter=limiter if limiter is not None else RateLimiter()
-    registry=engine=None
+    registry=engine=comparisons=None
     if catalog_root is not None:
         try:
             catalog=Catalog(catalog_root,create=False)
             registry=PublicationRegistry(catalog)
             engine=AnalyticsEngine(catalog)
+            comparisons=StateComparison(registry,engine)
         except CatalogError:
             pass  # healthz permanece disponível; dados falham de forma fechada.
 
@@ -146,6 +148,19 @@ def create_app(*,catalog_root=None,allow_synthetic=False,limiter=None):
     def state_coverage(request:Request,year:Year,period:Annotated[int,Path(ge=1,le=6)]):
         data=require_registry().state_coverage(year,period,allow_synthetic=allow_synthetic)
         return _render(request,StateCoverage,data,cacheable=not allow_synthetic)
+
+    @app.get("/api/v1/states/{year}/rreo/{period}/comparison",response_model=StateComparisonResult)
+    def comparison(request:Request,year:Year,period:Annotated[int,Path(ge=1,le=6)]):
+        require_registry()
+        data=comparisons.comparison(year,period,allow_synthetic=allow_synthetic)
+        return _render(request,StateComparisonResult,data,cacheable=not allow_synthetic)
+
+    @app.get("/api/v1/states/{uf}/{year}/rreo/{period}/history",response_model=StateHistoryResult)
+    def history(request:Request,uf:Annotated[str,Path(pattern=r"^[A-Z]{2}$")],year:Year,period:Annotated[int,Path(ge=1,le=6)]):
+        if uf not in STATES:raise HTTPException(422,"UF inválida")
+        require_registry()
+        data=comparisons.history(uf,year,period,allow_synthetic=allow_synthetic)
+        return _render(request,StateHistoryResult,data,cacheable=not allow_synthetic)
 
     @app.get("/api/v1/states/{uf}/{year}/rreo/{period}/cells",response_model=RreoCells)
     def state(request:Request,uf:Annotated[str,Path(pattern=r"^[A-Z]{2}$")],year:Year,

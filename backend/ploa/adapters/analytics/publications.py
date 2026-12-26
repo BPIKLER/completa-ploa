@@ -7,7 +7,7 @@ import stat
 from pathlib import Path
 import tempfile
 
-from ploa.adapters.analytics.catalog import Catalog, CatalogError, ID_PATTERN, _fsync_dir, _json_bytes
+from ploa.adapters.analytics.catalog import Catalog, CatalogError, ID_PATTERN, _fsync_dir, _json_bytes, verify_indicator_projection
 
 
 class PublicationNotFound(LookupError):
@@ -117,6 +117,7 @@ class PublicationRegistry:
             data=self._read()
             loaded=self.catalog.load(version,verify=True)
             m=loaded.manifest
+            verify_indicator_projection(loaded)
             kind=m.get("data_kind")
             if kind not in ("source","synthetic") or (kind=="synthetic" and not allow_synthetic):
                 raise ValueError("Captura legada sem classificação ou sintética não pode ser aprovada")
@@ -204,20 +205,35 @@ class PublicationRegistry:
             raise CatalogError("Registro mudou durante consulta de cobertura")
         return json.loads(payload)
 
-    def _build_state_coverage(self, year, period, *, allow_synthetic=False):
-        """Um snapshot do registro, nunca uma consulta por UF ao motor ou à fonte."""
+    def state_slices(self, scopes, *, allow_synthetic=False):
+        """Um snapshot da revisão; scopes são definidos pelo serviço, não pelo visitante."""
         from ploa.adapters.sources.siconfi import ANNEX, STATES
+        if not 1<=len(scopes)<=27 or len(set(scopes))!=len(scopes):
+            raise ValueError("Escopo estadual excede o limite")
         data=self._read()
-        states=[]
-        for uf in sorted(STATES):
+        result=[]
+        for uf,year,period in scopes:
+            if uf not in STATES or not 2000<=year<=2200 or period not in range(1,7):
+                raise ValueError("Escopo estadual inválido")
             version=data["active"].get(scope_key("SICONFI",f"BR-{uf}",year,period,ANNEX))
+            base=dict(uf=uf,year=year,period=period)
             if not version or (data["reviews"][version]["data_kind"]=="synthetic" and not allow_synthetic):
-                states.append(dict(uf=uf,status="unavailable",version=None,row_count=None,published_at=None,synthetic=None))
+                result.append(dict(**base,status="unavailable",version=None,row_count=None,published_at=None,synthetic=None))
                 continue
             record=data["reviews"][version]
             manifest=self._manifest(version,record)
-            states.append(dict(uf=uf,status="available",version=version,row_count=manifest["row_count"],
+            result.append(dict(**base,status="available",version=version,row_count=manifest["row_count"],
                                published_at=record["published_at"],synthetic=record["data_kind"]=="synthetic"))
+        return result
+
+    def snapshot_revision(self):
+        return self._coverage_revision()
+
+    def _build_state_coverage(self, year, period, *, allow_synthetic=False):
+        from ploa.adapters.sources.siconfi import ANNEX, STATES
+        states=self.state_slices([(uf,year,period) for uf in sorted(STATES)],allow_synthetic=allow_synthetic)
+        for item in states:
+            item.pop("year");item.pop("period")
         return dict(year=year,period=period,annex=ANNEX,states=states,
                     available_count=sum(item["status"]=="available" for item in states))
 

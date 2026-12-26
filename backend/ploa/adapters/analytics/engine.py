@@ -22,11 +22,13 @@ def _amounts(values):
 
 
 class AnalyticsEngine:
-    def __init__(self, catalog: Catalog, *, cache=None, memory_limit="128MiB", threads=1, concurrent_queries=1):
+    def __init__(self, catalog: Catalog, *, cache=None, indicator_cache=None, memory_limit="128MiB", threads=1, concurrent_queries=1):
         if type(threads) is not int or not 1 <= threads <= 2 or type(concurrent_queries) is not int or not 1 <= concurrent_queries <= 2:
             raise ValueError("Orçamento de concorrência inválido")
         self.catalog = catalog
         self.cache = cache if cache is not None else ByteTTLCache()
+        self.indicator_cache = indicator_cache if indicator_cache is not None else ByteTTLCache(
+            max_bytes=512*1024,max_entries=128,ttl_seconds=300,max_inflight=4)
         self.memory_limit, self.threads = memory_limit, threads
         self._slots = BoundedSemaphore(concurrent_queries)
 
@@ -45,7 +47,7 @@ class AnalyticsEngine:
         finally:
             self._slots.release()
 
-    def _cached(self, version_id, source, operation, args, loader):
+    def _cached(self, version_id, source, operation, args, loader, prepare=None):
         version = self.catalog.load(version_id)
         if version.manifest["source"] != source:
             raise ValueError("Operação incompatível com a fonte")
@@ -54,8 +56,9 @@ class AnalyticsEngine:
             verified = self.catalog.load(version_id, verify=True)
             if verified.fingerprint != version.fingerprint:
                 raise CatalogError("Versão mudou durante verificação")
+            prepared=prepare(verified) if prepare is not None else None
             with self._connection(verified.path) as connection:
-                result = loader(connection, verified)
+                result = loader(connection, verified, prepared) if prepare is not None else loader(connection, verified)
             if self.catalog.load(version_id).fingerprint != verified.fingerprint:
                 raise CatalogError("Versão mudou durante consulta")
             return _encode(result)
@@ -85,12 +88,39 @@ class AnalyticsEngine:
                                    "amounts_brl": _amounts(row[4:])} for row in details]}
         return self._cached(version_id, "SIOP", "overview", (function,), query)
 
+    def _query_indicators(self, verified):
+        names=("anexo","rotulo","coluna","cod_conta","conta","value")
+        with self._connection(verified.path) as con:
+            rows=con.execute("""SELECT anexo, rotulo, coluna, cod_conta, conta, value
+                FROM read_parquet(?) WHERE cod_conta IN (?, ?)""",
+                [str(verified.path),REVENUE_CODE,EXPENSE_CODE]).fetchall()
+        return indicators(verified.manifest["publication"]["fiscal_year"],(dict(zip(names,row)) for row in rows))
+
+    def _state_summary(self, loaded, *, verified=False):
+        if loaded.manifest["source"]!="SICONFI":
+            raise ValueError("Operação incompatível com a fonte")
+        version_id=loaded.manifest["version"]
+        key=("rreo-indicators-v1",version_id,loaded.fingerprint)
+        def load():
+            checked=loaded if verified else self.catalog.load(version_id,verify=True)
+            if checked.fingerprint!=loaded.fingerprint:
+                raise CatalogError("Versão mudou durante verificação")
+            projection=checked.manifest.get("indicator_projection")
+            result=self._query_indicators(checked) if projection is None else projection
+            if self.catalog.load(version_id).fingerprint!=checked.fingerprint:
+                raise CatalogError("Versão mudou durante consulta")
+            return _encode(result)
+        return json.loads(self.indicator_cache.get_or_load(key,load))
+
+    def state_summary(self, version_id):
+        return self._state_summary(self.catalog.load(version_id))
+
     def rreo(self, version_id, *, account=None, limit=50, offset=0):
         if account is not None and (not isinstance(account, str) or not 1 <= len(account) <= 128):
             raise ValueError("Código de conta inválido")
         if type(limit) is not int or not 1 <= limit <= 200 or type(offset) is not int or not 0 <= offset <= 100000:
             raise ValueError("Limites de paginação inválidos")
-        def query(con, version):
+        def query(con, version, summary):
             path = str(version.path)
             filters = [path, account, account]
             count = con.execute("SELECT count(*) FROM read_parquet(?) WHERE (? IS NULL OR cod_conta = ?)", filters).fetchone()[0]
@@ -102,14 +132,8 @@ class AnalyticsEngine:
             if account is None and count != version.manifest["row_count"]:
                 raise CatalogError("Número de células não concilia com o manifesto")
             names = ("anexo", "rotulo", "coluna", "cod_conta", "conta", "value")
-            # Mesmo snapshot/consulta e escopo integral, independente de conta e paginação.
-            selected = con.execute("""
-                SELECT anexo, rotulo, coluna, cod_conta, conta, value
-                FROM read_parquet(?) WHERE cod_conta IN (?, ?)
-            """, [path, REVENUE_CODE, EXPENSE_CODE]).fetchall()
-            summary = indicators(version.manifest["publication"]["fiscal_year"],
-                                 (dict(zip(names, row)) for row in selected))
             return {"status": "candidate", "version": version_id, "publication": version.manifest["publication"],
                     "indicators": summary, "scope": "report_cells_not_additive", "row_count": count, "limit": limit, "offset": offset,
                     "cells": [dict(zip(names, row)) for row in rows]}
-        return self._cached(version_id, "SICONFI", "cells-indicators-v1", (account, limit, offset), query)
+        return self._cached(version_id, "SICONFI", "cells-indicators-v2", (account, limit, offset), query,
+                            prepare=lambda loaded:self._state_summary(loaded,verified=True))

@@ -294,3 +294,12 @@ tbody small {display:block;font-weight:400;color:var(--secondary);margin-top:4px
 .indicator-evidence summary {min-height:44px;display:list-item;align-content:center;font-size:.79rem;font-weight:650;cursor:pointer;}
 .indicator-evidence p {font-size:.75rem;}
 @media(max-width:700px){.state-metrics{grid-template-columns:1fr;gap:10px;}.state-metric .amount{font-size:1.4rem;}}
+.comparison-actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px;}
+.comparison-panel .comparison-table th:first-child{width:36%;}
+.comparison-panel .comparison-table th:last-child{width:27%;}
+.comparison-links{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;min-width:0;}
+.comparison-links a{overflow-wrap:anywhere;}
+.comparison-bar{margin-top:8px;}
+.comparison-table .cell-value small{display:block;color:var(--secondary);font-weight:normal;font-size:.76rem;}
+.comparison-controls .field{min-width:0;max-width:100%;}
+@media(max-width:700px){.comparison-panel .comparison-table th:first-child,.comparison-panel .comparison-table th:last-child{width:auto;}.comparison-actions .button{flex:1 1 160px;}.comparison-links{justify-content:flex-end;}.comparison-controls .field{width:100%;}}

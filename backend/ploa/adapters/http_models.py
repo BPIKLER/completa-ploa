@@ -152,3 +152,50 @@ class StateCoverage(Contract):
     annex: Literal["RREO-Anexo 01"]
     available_count: int
     states: list[StateAvailability]
+
+
+class ComparisonMetric(Contract):
+    status: Literal["available","missing","null_value","ambiguous","unexpected_identity","invalid_amount","unsupported_year"]
+    value: str | None
+
+
+class ComparisonMetrics(Contract):
+    revenue_initial: ComparisonMetric
+    revenue_updated: ComparisonMetric
+    revenue_realized: ComparisonMetric
+    expense_initial: ComparisonMetric
+    expense_updated: ComparisonMetric
+    expense_committed: ComparisonMetric
+    expense_liquidated: ComparisonMetric
+    expense_paid: ComparisonMetric
+
+
+class CompactIndicators(Contract):
+    mapping_year: int | None
+    metrics: ComparisonMetrics
+    percentages: IndicatorPercentages
+
+
+class ComparisonEntry(StateAvailability):
+    year: int
+    period: int
+    indicators: CompactIndicators | None
+
+
+class StateComparisonResult(Contract):
+    year: int
+    period: int
+    annex: Literal["RREO-Anexo 01"]
+    methodology: Literal["rreo-anexo01-excluding-intra-v1"]
+    available_count: int
+    states: list[ComparisonEntry]
+
+
+class StateHistoryResult(Contract):
+    uf: str
+    year: int
+    period: int
+    annex: Literal["RREO-Anexo 01"]
+    methodology: Literal["rreo-anexo01-excluding-intra-v1"]
+    bimesters: list[ComparisonEntry]
+    years: list[ComparisonEntry]

@@ -161,7 +161,7 @@ class Catalog:
         else:
             raise CatalogError("Fonte ou partição não suportada")
         manifest = {key: candidate[key] for key in
-                    ("status", "source", "scope", "publication", "row_count", "amounts_brl", "period", "annex", "checksum_verified")
+                    ("status", "source", "scope", "publication", "row_count", "amounts_brl", "period", "annex", "checksum_verified", "indicator_projection")
                     if key in candidate}
         manifest.update(version=version, schema_version=2, data_kind=data_kind, captures=receipts,
                         analytical=_file_info(analytical_name, files[analytical_name]),
@@ -215,8 +215,36 @@ def stage_rreo(catalog: Catalog, year: int, state: str, period: int, *, fetch: F
     candidate = read_rreo(year, state, period, fetch=recording_fetch)
     schema = pa.schema([("ordinal", pa.int64())] +
                        [(field, pa.string()) for field in ("anexo", "rotulo", "coluna", "cod_conta", "conta", "value")])
+    from ploa.domain.state_indicators import indicators
+    candidate["indicator_projection"] = indicators(year, candidate["cells"])
     table = pa.Table.from_pylist([{"ordinal": i, **cell} for i, cell in enumerate(candidate["cells"])], schema=schema)
     out = pa.BufferOutputStream()
     pq.write_table(table, out, compression="zstd")
     return catalog._stage(candidate, recorded, derived=out.getvalue().to_pybytes(),
                           data_kind="source" if fetch is get_bytes else "synthetic")
+
+
+def verify_indicator_projection(version: Version):
+    """Homologação de operador: conciliar a projeção com o JSON original retido.
+
+    Não reescreve manifestos antigos. A versão precisa ter sido carregada com
+    verify=True pelo chamador; a revisão fixa o hash do manifesto inteiro.
+    """
+    m=version.manifest
+    if "indicator_projection" not in m:
+        return  # compatibilidade legada; consulta limitada via DuckDB.
+    if m["source"]!="SICONFI":
+        raise CatalogError("Projeção estadual em fonte incompatível")
+    from decimal import Decimal
+    from ploa.adapters.sources.siconfi import FIELDS, _value
+    from ploa.domain.state_indicators import indicators
+    cells=[]
+    try:
+        for receipt in m["captures"]:
+            original=json.loads((version.path.parent/receipt["filename"]).read_bytes(),parse_float=Decimal)
+            for item in original["items"]:
+                cells.append({**{field:item[field] for field in FIELDS},"value":_value(item["valor"])})
+        if len(cells)!=m["row_count"] or indicators(m["publication"]["fiscal_year"],cells)!=m["indicator_projection"]:
+            raise CatalogError("Projeção dos indicadores não concilia com o JSON original")
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        raise CatalogError("Projeção dos indicadores não conciliada") from exc

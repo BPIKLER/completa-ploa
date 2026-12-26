@@ -56,7 +56,7 @@ class LoadModelTests(unittest.TestCase):
         self.assertEqual(requests,make_workload(index,100,seed=42))
         self.assertEqual(len(requests),100)
         self.assertTrue(all(r.path.startswith("/api/v1/") for r in requests))
-        self.assertTrue({"federal","state","catalog","coverage","provenance"} <= {r.kind for r in requests})
+        self.assertTrue({"federal","state","catalog","coverage","comparison","history","provenance"} <= {r.kind for r in requests})
         self.assertEqual(len({r.path for r in make_probes(index)}),24)
 
     def test_synthetic_response_contract_and_rate_limit_headers(self):
