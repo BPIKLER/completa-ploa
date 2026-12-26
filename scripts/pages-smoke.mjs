@@ -19,6 +19,19 @@ try{
     await page.goto(base+"?view=state&uf=PR&year=2026&period=5");
     await page.getByRole("heading",{name:"Paraná",exact:true}).waitFor();
     await page.getByText("R$ 80.032",{exact:false}).first().waitFor({timeout:60000});
+    await page.goto(base+"?view=federal-compare&year=2026");
+    await page.getByText("+R$ 1.574.619.706.102,71",{exact:true}).waitFor({timeout:60000});
+    await page.getByRole("button",{name:"PLOA 2026 × PLOA 2027",exact:true}).click();
+    await page.getByText("+R$ 640.092.556.257,63",{exact:true}).waitFor({timeout:60000});
+    await page.getByRole("button",{name:"Valores nominais",exact:true}).click();
+    await page.getByText("+R$ 907.309.537.614,00",{exact:true}).waitFor({timeout:60000});
+    await page.getByRole("button",{name:"Valores reais · IPCA",exact:true}).click();
+    await page.getByText("+R$ 640.092.556.257,63",{exact:true}).waitFor({timeout:60000});
+    await page.getByLabel("Função / área",{exact:true}).selectOption("10");
+    await page.getByRole("heading",{name:"Detalhamento por função / área"}).waitFor({timeout:60000});
+    await page.getByLabel("Agrupar por",{exact:true}).selectOption("subfunction");
+    await page.getByRole("heading",{name:"Detalhamento por subfunção"}).waitFor({timeout:60000});
+    if(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1))throw Error("Overflow horizontal na comparação");
     if(errors.length)throw Error(errors.join("; "));
     }catch(error){console.error("Screen at failure:",(await page.locator("body").innerText()).slice(0,3000));throw error;}
     await page.close();
