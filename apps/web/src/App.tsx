@@ -4,6 +4,7 @@ import {barWidth,formatBRL,formatCount,formatDate,parseCents,percent,STAGES,STAT
 import {INDICATORS,formatReportCell,unavailableReason,MEASURES,measureValue,measureInteger,measureBar,formatMeasure,type Measure,type PercentageKey} from "./stateIndicators";
 import {useRemote,useSelection,type Remote} from "./hooks";
 import {changeSelection,selectionSearch,selectionIssue,filterSummary,type Selection} from "./selection";
+import {LegalPilot} from "./LegalPilot";
 
 type Navigate=(patch:Partial<Selection>,replace?:boolean)=>void;
 function follow(e:MouseEvent<HTMLAnchorElement>,navigate:Navigate,patch:Partial<Selection>){
@@ -17,14 +18,22 @@ const sortedStates=Object.entries(STATES).sort((a,b)=>a[1].localeCompare(b[1],"p
 function Select({label,value,onChange,children}:{label:string;value:string|number;onChange:(v:string)=>void;children:ReactNode}){
   return <label className="field"><span>{label}</span><select value={value} onChange={e=>onChange(e.target.value)}>{children}</select></label>;
 }
-function FilterPanel({selection,children}:{selection:Selection;children:ReactNode}){
+function FilterPanel({selection,children,onReset}:{selection:Selection;children:ReactNode;onReset:()=>void}){
   const [expanded,setExpanded]=useState(false), id=useId();
+  const [copied,setCopied]=useState(false);
+  const offline=import.meta.env.VITE_OFFLINE_PREVIEW==="1";
+  const share=async()=>{
+    try{await navigator.clipboard.writeText(location.href);setCopied(true);}
+    catch{setCopied(false);window.prompt("Copie o link desta consulta:",location.href);}
+  };
+  useEffect(()=>setCopied(false),[selection]);
   return <section className="filter-panel" aria-label="Filtros da consulta" data-expanded={expanded}>
+    <div className="filter-desktop-head"><div><h2>Filtros da consulta</h2><p>{filterSummary(selection)}</p></div><div className="toolbar-actions"><button className="text-button" onClick={onReset}>Limpar refinamentos</button>{!offline&&<button className="button secondary compact-button" onClick={()=>void share()}>{copied?"Link copiado":"Copiar link"}</button>}</div></div>
     <button type="button" className="filter-toggle" aria-label="Filtros da consulta" aria-expanded={expanded} aria-controls={id} aria-describedby={id+"-summary"} onClick={()=>setExpanded(value=>!value)}>
       <span className="filter-toggle-copy"><strong>Filtros da consulta</strong><span id={id+"-summary"}>{filterSummary(selection)}</span></span>
       <span className="filter-toggle-chevron" aria-hidden="true">{expanded?"−":"+"}</span>
     </button>
-    <div className="filters" id={id}>{children}</div>
+    <div className="filters" id={id}>{children}<div className="filter-mobile-actions"><button className="button secondary" onClick={onReset}>Limpar refinamentos</button>{!offline&&<button className="button secondary" onClick={()=>void share()}>{copied?"Link copiado":"Copiar link"}</button>}<button className="button primary" onClick={()=>setExpanded(false)}>Ver resultados</button></div></div>
   </section>;
 }
 function MobileLabel({children}:{children:ReactNode}){return <span className="mobile-label" aria-hidden="true">{children}</span>;}
@@ -83,8 +92,8 @@ function Context({data,onEvidence,versionLink,hasNew,onNew}:{data:Federal|State;
     <div className="context-actions">{hasNew&&<button className="button secondary" onClick={onNew}>Há uma versão mais recente</button>}<a href={versionLink} className="subtle-link">Link desta versão</a><button className="button secondary" onClick={e=>{e.currentTarget.focus();onEvidence();}}>Ver evidências da publicação</button></div>
   </section>;
 }
-function Metric({label,value,stage,caption}:{label:string;value:Money;stage:Stage;caption?:string}){
-  return <article className="metric"><h3>{label}</h3><strong className="amount" data-testid={"amount-"+stage}>{formatBRL(value)}</strong>{caption&&<p>{caption}</p>}</article>;
+function Metric({label,value,stage,caption,progress}:{label:string;value:Money;stage:Stage;caption?:string;progress?:number}){
+  return <article className={"metric metric-"+stage}><h3>{label}</h3><strong className="amount" data-testid={"amount-"+stage}>{formatBRL(value)}</strong>{progress!==undefined&&<div className="metric-progress" aria-hidden="true"><span style={{width:progress+"%"}}/></div>}{caption&&<p>{caption}</p>}</article>;
 }
 function FederalDashboard({data,s,go,functions,onEvidence,hasNew}:{data:Federal;s:Selection;go:Navigate;functions:Federal["functions"];onEvidence:()=>void;hasNew:boolean}){
   const rate=percent(data.amounts_brl.paid,data.amounts_brl.authorized);
@@ -104,7 +113,7 @@ function FederalDashboard({data,s,go,functions,onEvidence,hasNew}:{data:Federal;
         <Metric label="Proposta (PLOA)" value={data.amounts_brl.proposed} stage="proposed"/>
         <Metric label="Dotação inicial (LOA)" value={data.amounts_brl.approved} stage="approved"/>
         <Metric label="Dotação autorizada" value={data.amounts_brl.authorized} stage="authorized"/>
-        <Metric label="Pago" value={data.amounts_brl.paid} stage="paid" caption={rate===null?"Percentual indisponível":rate+" da dotação autorizada"}/>
+        <Metric label="Pago" value={data.amounts_brl.paid} stage="paid" caption={rate===null?"Percentual indisponível":rate+" da dotação autorizada"} progress={rate===null?undefined:barWidth(data.amounts_brl.paid,data.amounts_brl.authorized)}/>
       </div>
       <section className="panel stages" aria-labelledby="stages-heading"><div className="section-heading"><div><h2 id="stages-heading">Etapas da despesa</h2><p>Valores nominais em reais, das fases publicadas neste exercício. As etapas não devem ser somadas.</p></div></div>
         {STAGES.map(stage=><div className="stage-row" key={stage.key}><div><strong>{stage.label}</strong><span>{stage.definition}</span></div><div className="bar-track" aria-hidden="true"><span style={{width:barWidth(data.amounts_brl[stage.key],maxStage)+"%"}}/></div><strong className="stage-amount">{formatBRL(data.amounts_brl[stage.key])}</strong></div>)}
@@ -123,23 +132,22 @@ function Pagination({page,total,limit,onPage}:{page:number;total:number;limit:nu
   return <div className="pagination"><p>{total>0&&page*limit<total?formatCount(page*limit+1)+"–"+formatCount(end)+" de "+formatCount(total):formatCount(total)+" registros"}</p><div><button className="button secondary" disabled={page===0} onClick={()=>onPage(page-1)}>Anterior</button><button className="button secondary" disabled={end>=total||page>=2000} onClick={()=>onPage(page+1)}>Próxima</button></div></div>;
 }
 function StateDirectory({s,go,coverage,retry}:{s:Selection;go:Navigate;coverage:Remote<Coverage>;retry:()=>void}){
-  const [query,setQuery]=useState("");
+  const [query,setQuery]=useState(""),[regionFilter,setRegionFilter]=useState(""),[onlyAvailable,setOnlyAvailable]=useState(false);
   const normalized=(text:string)=>text.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLocaleLowerCase("pt-BR").trim();
   const term=normalized(query);
   const records=coverage.kind==="ready"?coverage.data:null;
   const byUF=new Map(records?.states.map(item=>[item.uf,item])??[]);
-  const regions=REGIONS.map(region=>({...region,states:region.states.filter(uf=>normalized(uf+" "+STATES[uf]).includes(term))})).filter(region=>region.states.length>0);
+  const regions=REGIONS.filter(region=>!regionFilter||region.name===regionFilter).map(region=>({...region,states:region.states.filter(uf=>normalized(uf+" "+STATES[uf]).includes(term)&&(!onlyAvailable||!records||byUF.get(uf)?.status==="available"))})).filter(region=>region.states.length>0);
+  const visibleCount=regions.reduce((n,region)=>n+region.states.length,0);
   return <section className="state-directory" aria-label="Orçamentos por unidade federativa">
-    <div className="section-heading"><Internal s={s} patch={{view:"compare"}} go={go} className="button secondary">Comparar UFs</Internal></div>
-    <div className="directory-toolbar">
-      <div><h2>Escolha o estado ou o Distrito Federal</h2><p>Exercício {s.year} · {s.period}º bimestre · RREO Anexo 01</p></div>
-      <label className="field state-search"><span>Buscar por estado ou sigla</span><input type="search" value={query} maxLength={80} onChange={e=>setQuery(e.target.value)} placeholder="Ex.: Paraná, PR"/></label>
-    </div>
+    <div className="directory-toolbar"><div><h2>Unidades federativas</h2><p>Selecione uma UF para consultar o demonstrativo.</p></div><Internal s={s} patch={{view:"compare"}} go={go} className="button primary">Comparar UFs</Internal></div>
     {records?<div className="coverage-summary" role="status">
       <div><strong className="coverage-number">{records.available_count}<span>/27</span></strong><p>UFs com publicação disponível{testMode?" (homologação)":""}</p></div>
       <div className="coverage-right"><p>{27-records.available_count} sem publicação neste recorte</p><progress aria-label="Cobertura de publicações" value={records.available_count} max={27}/></div>
     </div>:coverage.kind==="loading"?<p className="coverage-pending" role="status">Verificando cobertura de publicações…</p>:<div className="coverage-pending" role="status"><p>Não foi possível verificar a cobertura. Você ainda pode selecionar uma UF.</p><button className="button secondary" onClick={retry}>Tentar novamente</button></div>}
     <p className="directory-note">A cobertura indica demonstrativos revisados e disponibilizados no aplicativo, não o percentual do orçamento executado.</p>
+    <div className="local-filters"><label className="field search-field"><span>Buscar por estado ou sigla</span><input type="search" value={query} maxLength={80} onChange={e=>setQuery(e.target.value)} placeholder="Ex.: Paraná, PR"/></label><Select label="Região" value={regionFilter} onChange={setRegionFilter}><option value="">Todas as regiões</option>{REGIONS.map(r=><option key={r.name}>{r.name}</option>)}</Select><label className="check-field"><input type="checkbox" checked={onlyAvailable&&!!records} disabled={!records} onChange={e=>setOnlyAvailable(e.target.checked)}/> Somente disponíveis</label><button className="text-button" onClick={()=>{setQuery("");setRegionFilter("");setOnlyAvailable(false);}}>Limpar</button></div>
+    <p className="result-count" role="status">{visibleCount} de 27 unidades federativas</p>
     {regions.map(region=><section className="region-block" key={region.name} aria-label={"Região "+region.name}>
       <div className="region-header"><h3>{region.name}</h3>{records&&<span>{region.states.filter(uf=>byUF.get(uf)?.status==="available").length}/{region.states.length} disponíveis</span>}</div>
       <div className="state-grid">{region.states.map(uf=>{
@@ -150,7 +158,7 @@ function StateDirectory({s,go,coverage,retry}:{s:Selection;go:Navigate;coverage:
         </Internal>;
       })}</div>
     </section>)}
-    {!regions.length&&<p className="message" role="status">Nenhuma UF corresponde à busca.</p>}
+    {!regions.length&&<p className="message" role="status">Nenhuma UF corresponde aos filtros.</p>}
   </section>;
 }
 function StateMetrics({data,s,go}:{data:State;s:Selection;go:Navigate}){
@@ -192,10 +200,17 @@ function ComparisonRows({rows,s,go,mode,title}:{rows:ComparisonEntry[];s:Selecti
   </section>;
 }
 function ComparisonDashboard({data,s,go}:{data:Comparison;s:Selection;go:Navigate}){
-  const rows=[...data.states].sort((a,b)=>STATES[a.uf].localeCompare(STATES[b.uf],"pt-BR"));
-  return <><div className="section-heading comparison-controls"><div><h2>Mesmo exercício e bimestre</h2><p>{data.available_count}/27 UFs com publicação revisada no aplicativo.</p></div><MeasureSelector s={s} go={go}/></div>
-    <p className="notice">Linhas I/VIII do RREO Anexo 01, exceto intra-orçamentárias e refinanciamento. Valores nominais; não são um ranking de desempenho ou total geral do orçamento. Comparação usa versões ativas no momento da consulta; abra a versão de cada UF para reproduzi-la.</p>
-    <ComparisonRows rows={rows} s={s} go={go} mode="state" title="Comparação por unidade federativa"/>
+  const [query,setQuery]=useState(""),[region,setRegion]=useState(""),[availableOnly,setAvailableOnly]=useState(false),[order,setOrder]=useState("name");
+  const normalize=(v:string)=>v.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLocaleLowerCase("pt-BR").trim();
+  const regionUFs=REGIONS.find(r=>r.name===region)?.states as readonly string[]|undefined;
+  const rows=data.states.filter(r=>(!regionUFs||regionUFs.includes(r.uf))&&normalize(r.uf+" "+STATES[r.uf]).includes(normalize(query))&&(!availableOnly||measureValue(r.indicators,s.measure)!==null)).sort((a,b)=>{
+    if(order!=="name"){const av=measureInteger(measureValue(a.indicators,s.measure)),bv=measureInteger(measureValue(b.indicators,s.measure));if(av===null&&bv!==null)return 1;if(bv===null&&av!==null)return -1;if(av!==null&&bv!==null&&av!==bv)return (av>bv?-1:1)*(order==="ascending"?-1:1);}
+    return STATES[a.uf].localeCompare(STATES[b.uf],"pt-BR");
+  });
+  return <><div className="section-heading comparison-controls"><div><h2>Comparação no mesmo recorte</h2><p>{data.available_count}/27 UFs com publicação revisada no aplicativo.</p></div><MeasureSelector s={s} go={go}/></div>
+    <p className="notice">Linhas I/VIII do RREO Anexo 01, exceto intra-orçamentárias e refinanciamento. Valores nominais; não são um ranking de desempenho ou total geral do orçamento. Consulte a versão de cada UF.</p>
+    <div className="local-filters"><label className="field search-field"><span>Buscar estado ou sigla</span><input type="search" value={query} maxLength={80} onChange={e=>setQuery(e.target.value)} placeholder="Nome ou UF"/></label><Select label="Região" value={region} onChange={setRegion}><option value="">Todas as regiões</option>{REGIONS.map(r=><option key={r.name}>{r.name}</option>)}</Select><Select label="Ordenar" value={order} onChange={setOrder}><option value="name">Nome (A–Z)</option><option value="descending">Maior valor</option><option value="ascending">Menor valor</option></Select><label className="check-field"><input type="checkbox" checked={availableOnly} onChange={e=>setAvailableOnly(e.target.checked)}/> Com indicador</label><button className="text-button" onClick={()=>{setQuery("");setRegion("");setAvailableOnly(false);setOrder("name");}}>Limpar</button></div>
+    {rows.length?<ComparisonRows rows={rows} s={s} go={go} mode="state" title="Comparação por unidade federativa"/>:<p className="message" role="status">Nenhuma UF corresponde aos filtros.</p>}
   </>;
 }
 function HistoryDashboard({data,s,go}:{data:History;s:Selection;go:Navigate}){
@@ -207,7 +222,7 @@ function HistoryDashboard({data,s,go}:{data:History;s:Selection;go:Navigate}){
 }
 function StateDashboard({data,s,go,onEvidence,hasNew}:{data:State;s:Selection;go:Navigate;onEvidence:()=>void;hasNew:boolean}){
   return <><Context data={data} onEvidence={onEvidence} versionLink={selectionSearch({...s,version:data.version})} hasNew={hasNew} onNew={()=>go({version:""})}/>
-    <div className="comparison-actions"><Internal s={s} patch={{view:"compare"}} go={go} className="button secondary">Comparar UFs</Internal><Internal s={s} patch={{view:"history"}} go={go} className="button secondary">Ver evolução histórica</Internal></div>
+    <div className="comparison-actions">{s.uf==="PR"&&s.year===2026&&<Internal s={s} patch={{view:"legal",year:2026,version:""}} go={go} className="button secondary">Prévia PLOA e LOA</Internal>}<Internal s={s} patch={{view:"compare"}} go={go} className="button secondary">Comparar UFs</Internal><Internal s={s} patch={{view:"history"}} go={go} className="button secondary">Ver evolução histórica</Internal></div>
     <section className="notice"><h2>Como ler o RREO</h2><p>Relatório Resumido da Execução Orçamentária, Anexo 01 — Balanço Orçamentário, {s.period}º bimestre. Os valores das células não são somados. Contas, colunas e subtotais podem representar conceitos diferentes.</p></section>
     <StateMetrics data={data} s={s} go={go}/>
     <section className="panel"><div className="section-heading"><div><h2>Células do demonstrativo</h2><p>{formatCount(data.row_count)} células na consulta · Unidade conforme a coluna</p></div></div>
@@ -253,19 +268,22 @@ export default function App(){
   const active=s.view==="state"&&coverage.kind==="ready"?coverage.data.states.find(p=>p.uf===s.uf&&p.status==="available"):s.view==="federal"&&publications.kind==="ready"?publications.data.items.find(p=>p.active&&p.publication.fiscal_year===s.year&&p.source==="SIOP"):undefined;
   const hasNew=!!(s.version&&active?.version&&active.version!==s.version);
   const nav=(view:Selection["view"])=>({view,version:"",function:"",account:"",page:0} as Partial<Selection>);
-  return <>
+  const viewTitle=s.view==="federal"?"Orçamento federal":s.view==="states"?"Orçamentos estaduais":s.view==="state"?STATES[s.uf]:s.view==="compare"?"Comparar estados":s.view==="history"?"Evolução histórica":s.view==="legal"?"Proposta e lei":"Fontes e publicações";
+  const viewDescription=s.view==="federal"?"Da proposta orçamentária até o pagamento, em uma visão integrada.":s.view==="states"?"Explore a execução orçamentária das 27 unidades federativas.":s.view==="state"?"Execução orçamentária · RREO, Anexo 01":s.view==="compare"?"Compare os mesmos indicadores no mesmo exercício e bimestre.":s.view==="history"?"Acompanhe os valores acumulados e a evolução entre exercícios.":s.view==="legal"?"Consulte a reconciliação da proposta e da lei no piloto Paraná 2026.":"Consulte as versões e a proveniência dos dados.";
+  const navigation=[{view:"federal",label:"União",mark:"▤"},{view:"states",label:"Estados e DF",mark:"▦"},{view:"compare",label:"Comparar UFs",mark:"▥"},{view:"history",label:"Evolução",mark:"↗"},{view:"legal",label:"Proposta e lei",mark:"≡"},{view:"sources",label:"Fontes e versões",mark:"◫"}] as const;
+  return <div className="app-shell">
     <a className="skip-link" href="#main-content">Ir para o conteúdo</a>
     <header className="masthead"><div className="mast-inner"><div className="brand"><span className="brand-mark" aria-hidden="true"><i/><i/><i/></span><div><strong>completa<span>.</span></strong><div>Orçamento Aberto</div></div></div><nav aria-label="Navegação principal">
-      <Internal s={s} patch={nav("federal")} go={go} active={s.view==="federal"}>União</Internal>
-      <Internal s={s} patch={nav("states")} go={go} active={["states","state","compare","history"].includes(s.view)}>Estados e DF</Internal>
-      <Internal s={s} patch={nav("sources")} go={go} active={s.view==="sources"}>Fontes e versões</Internal>
-    </nav></div></header>
-    {testMode&&<div className="test-banner" role="status">DADOS SINTÉTICOS — apenas homologação</div>}
+      {navigation.map(item=><Internal key={item.view} s={s} patch={item.view==="legal"?{...nav(item.view),year:2026,uf:"PR",period:5}:nav(item.view)} go={go} active={s.view===item.view||(item.view==="states"&&s.view==="state")}><span aria-hidden="true" className="nav-mark">{item.mark}</span><span>{item.label}</span></Internal>)}
+    </nav><div className="sidebar-bottom"><span className="sidebar-status"><span/>Código aberto · AGPL-3.0</span><ExternalLink url="https://github.com/BPIKLER/completa-ploa">Repositório GitHub</ExternalLink></div></div></header>
+    <div className="workspace">
+    {import.meta.env.VITE_OFFLINE_PREVIEW==="1"&&<div className="offline-banner" role="status">Prévia offline da interface · somente os dados documentais fixos do Paraná estão disponíveis sem API.</div>}
+    {testMode&&<div className="test-banner" role="status">DADOS SINTÉTICOS — apenas homologação (exceto a prévia documental identificada)</div>}
     <main id="main-content" className="main">
-      {["state","compare","history"].includes(s.view)&&<nav className="breadcrumb" aria-label="Localização"><Internal s={s} patch={nav("states")} go={go}>Estados e DF</Internal><span aria-hidden="true">/</span><span aria-current="page">{s.view==="compare"?"Comparação":s.view==="history"?"Evolução · "+STATES[s.uf]:STATES[s.uf]}</span></nav>}
-      <section className="page-head"><div className="eyebrow">{s.view==="state"?"Orçamento estadual · "+s.uf:"Orçamento público brasileiro"}</div><h1 ref={headingRef} tabIndex={-1}>{s.view==="federal"?"Orçamento federal":s.view==="states"?"Orçamentos estaduais":s.view==="state"?STATES[s.uf]:s.view==="compare"?"Comparar estados":s.view==="history"?"Evolução histórica":"Fontes e publicações"}</h1><p>{s.view==="federal"?"Acompanhe o caminho dos recursos, da proposta orçamentária até o pagamento.":s.view==="states"?"Consulte a execução orçamentária de cada unidade da Federação.":s.view==="state"?"Execução orçamentária · Balanço Orçamentário (RREO Anexo 01).":s.view==="compare"?"Compare os indicadores de execução das 27 unidades federativas.":s.view==="history"?"Acompanhe a execução por bimestre e entre exercícios.":"Verifique de onde vêm os dados e reproduza consultas em versões anteriores."}</p></section>
-      {issue?<section className="message error-state" role="alert"><div><h2>Link de consulta inválido</h2><p>Um parâmetro da URL é inválido ou duplicado. Nenhum dado foi consultado. Corrija o link original ou inicie uma nova consulta com os filtros padrão.</p><button className="button primary" onClick={()=>go({view:s.view,year:2027,uf:"PR",period:6,version:"",function:"",account:"",page:0,stage:"paid"},true)}>Iniciar nova consulta</button></div></section>:null}
-      {!issue&&s.view!=="sources"&&<FilterPanel key={s.view} selection={s}><Select label="Exercício" value={s.year} onChange={value=>go({year:Number(value)})}>{selectableYears(s.year).map(y=><option key={y} value={y}>{y}</option>)}</Select>
+      <div className="workspace-top"><nav className="breadcrumb" aria-label="Localização"><span>Orçamento Aberto</span><span aria-hidden="true">/</span>{["state","compare","history"].includes(s.view)&&<><Internal s={s} patch={nav("states")} go={go}>Estados e DF</Internal><span aria-hidden="true">/</span></>}<span aria-current="page">{viewTitle}</span></nav><span className="workspace-period">{s.view==="legal"?"PR · 2026":s.view==="sources"?"Catálogo":s.year+(s.view!=="federal"?" · "+s.period+"º bimestre":"")}</span></div>
+      <section className="page-head"><div><h1 ref={headingRef} tabIndex={-1}>{viewTitle}</h1><p>{viewDescription}</p></div>{s.view==="state"&&<span className="page-uf" aria-label={"Unidade federativa "+s.uf}>{s.uf}</span>}</section>
+      {issue?<section className="message error-state" role="alert"><div><h2>Link de consulta inválido</h2><p>Um parâmetro da URL é inválido ou duplicado. Nenhum dado foi consultado. Corrija o link original ou inicie uma nova consulta com os filtros padrão.</p><button className="button primary" onClick={()=>go({view:s.view,year:s.view==="legal"?2026:2027,uf:"PR",period:s.view==="legal"?5:6,version:"",function:"",account:"",page:0,stage:"paid"},true)}>Iniciar nova consulta</button></div></section>:null}
+      {!issue&&s.view!=="sources"&&s.view!=="legal"&&<FilterPanel key={s.view} selection={s} onReset={()=>go({function:"",account:"",stage:"paid",measure:"expense_paid",version:"",page:0})}><Select label="Exercício" value={s.year} onChange={value=>go({year:Number(value)})}>{selectableYears(s.year).map(y=><option key={y} value={y}>{y}</option>)}</Select>
         {(s.view==="state"||s.view==="history")&&<Select label="Unidade federativa" value={s.uf} onChange={value=>go({uf:value as Selection["uf"]})}>{sortedStates.map(([code,name])=><option key={code} value={code}>{name} ({code})</option>)}</Select>}{(["state","states","compare","history"].includes(s.view))&&<Select label="Bimestre" value={s.period} onChange={value=>go({period:Number(value)})}>{[1,2,3,4,5,6].map(n=><option key={n} value={n}>{n}º bimestre</option>)}</Select>}{s.view==="state"&&<StateAccount key={[s.year,s.uf,s.period,s.account].join("|")} account={s.account} onSubmit={account=>go({account,page:0})}/>}
         {s.version&&<div className="fixed-version"><span>Versão fixada nesta consulta</span><button className="text-button" onClick={()=>go({version:""})}>Consultar versão ativa</button></div>}
       </FilterPanel>}
@@ -274,11 +292,13 @@ export default function App(){
       {!issue&&s.view==="state"&&<RemoteContent state={state} retry={retryState} clearVersion={s.version?()=>go({version:""}):undefined}>{data=><StateDashboard data={data} s={s} go={go} onEvidence={()=>setEvidence(data.version)} hasNew={hasNew}/>}</RemoteContent>}
       {!issue&&s.view==="compare"&&<RemoteContent state={comparison} retry={retryComparison}>{data=><ComparisonDashboard data={data} s={s} go={go}/>}</RemoteContent>}
       {!issue&&s.view==="history"&&<RemoteContent state={history} retry={retryHistory}>{data=><HistoryDashboard data={data} s={s} go={go}/>}</RemoteContent>}
+      {!issue&&s.view==="legal"&&<LegalPilot/>}
       {!issue&&s.view==="sources"&&<RemoteContent state={publications} retry={retrySources}>{data=><SourceList data={data} s={s} go={go} page={sourcePage} onPage={setSourcePage} onEvidence={setEvidence}/>}</RemoteContent>}
-      {(s.view==="federal"||s.view==="state")&&(s.view==="federal"?federal.kind==="error":state.kind==="error")&&<p className="catalog-link"><Internal s={s} patch={nav("sources")} go={go}>Verificar outras versões no catálogo</Internal></p>}
+      {(s.view==="federal"||s.view==="state")&&(s.view==="federal"?federal.kind==="error":state.kind==="error")&&<div className="catalog-link comparison-actions"><Internal s={s} patch={nav("sources")} go={go} className="button secondary">Verificar outras versões no catálogo</Internal><Internal s={s} patch={{...nav("legal"),year:2026,uf:"PR",period:5}} go={go} className="button secondary">Abrir prévia documental Paraná 2026</Internal></div>}
       <Methodology/>
     </main>
     <footer className="footer"><div><strong>completa. · Orçamento Aberto</strong><p>Gratuito, sem cadastro e de código aberto.</p></div><div><ExternalLink url="https://github.com/BPIKLER/completa-ploa">Código-fonte · AGPL-3.0</ExternalLink></div></footer>
+    </div>
     {evidence&&<Evidence version={evidence} onClose={()=>setEvidence(null)}/>}
-  </>;
+  </div>;
 }

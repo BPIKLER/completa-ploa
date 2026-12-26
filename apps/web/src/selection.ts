@@ -1,6 +1,6 @@
 import { isUF,STAGES,type Stage,type UF } from "./domain";
 import {isMeasure,type Measure} from "./stateIndicators";
-export type View="federal"|"states"|"state"|"sources"|"compare"|"history";
+export type View="federal"|"states"|"state"|"sources"|"compare"|"history"|"legal";
 export interface Selection { view:View;year:number;uf:UF;period:number;version:string;function:string;account:string;page:number;stage:Stage;measure:Measure }
 function numberIn(value:string|null,min:number,max:number,fallback:number) {
   if(value===null || !/^\d+$/.test(value))return fallback;
@@ -8,14 +8,14 @@ function numberIn(value:string|null,min:number,max:number,fallback:number) {
 }
 export function readSelection(search:string):Selection {
   const p=new URLSearchParams(search);
-  const view=p.get("view"),uf=p.get("uf")??"",stage=p.get("stage")??"",version=p.get("version")??"",fn=p.get("function")??"",measure=p.get("measure")??"";
-  return {view:view==="states"||view==="state"||view==="sources"||view==="compare"||view==="history"?view:"federal",year:numberIn(p.get("year"),2000,2200,2027),uf:isUF(uf)?uf:"PR",
-    period:numberIn(p.get("period"),1,6,6),version:/^[A-Za-z0-9_-]{1,160}$/.test(version)?version:"",
+  const view=p.get("view")??(import.meta.env.VITE_OFFLINE_PREVIEW==="1"?"legal":null),uf=p.get("uf")??"",stage=p.get("stage")??"",version=p.get("version")??"",fn=p.get("function")??"",measure=p.get("measure")??"";
+  return {view:view==="states"||view==="state"||view==="sources"||view==="compare"||view==="history"||view==="legal"?view:"federal",year:view==="legal"?2026:numberIn(p.get("year"),2000,2200,2027),uf:view==="legal"?"PR":isUF(uf)?uf:"PR",
+    period:view==="legal"?5:numberIn(p.get("period"),1,6,6),version:/^[A-Za-z0-9_-]{1,160}$/.test(version)?version:"",
     function:/^\d{2}$/.test(fn)?fn:"",account:(p.get("account")??"").slice(0,128),page:numberIn(p.get("page"),0,2000,0),
     stage:STAGES.some(s=>s.key===stage)?stage as Stage:"paid",measure:isMeasure(measure)?measure:"expense_paid"};
 }
 export function selectionSearch(s:Selection) {
-  const p=new URLSearchParams({view:s.view,year:String(s.year)});
+  const p=new URLSearchParams({view:s.view,year:String(s.view==="legal"?2026:s.year)});
   if(s.view==="states"||s.view==="compare"||s.view==="history")p.set("period",String(s.period));
   if(s.view==="history")p.set("uf",s.uf);
   if((s.view==="compare"||s.view==="history")&&s.measure!=="expense_paid")p.set("measure",s.measure);
@@ -37,7 +37,7 @@ export function selectionIssue(search:string):string|null {
   const p=new URLSearchParams(search);
   const within=(v:string,min:number,max:number)=>/^\d+$/.test(v)&&Number.isSafeInteger(Number(v))&&Number(v)>=min&&Number(v)<=max;
   const checks:Record<string,(v:string)=>boolean>={
-    view:v=>["federal","states","state","sources","compare","history"].includes(v),
+    view:v=>["federal","states","state","sources","compare","history","legal"].includes(v),
     measure:isMeasure,
     year:v=>within(v,2000,2200),
     uf:isUF,
@@ -52,7 +52,8 @@ export function selectionIssue(search:string):string|null {
     const values=p.getAll(key);
     if(values.length>1||values.length===1&&!check(values[0]!))return key;
   }
-  if(["states","compare","history"].includes(p.get("view")??"")&&p.has("version"))return "version";
+  if(["states","compare","history","legal"].includes(p.get("view")??"")&&p.has("version"))return "version";
+  if(p.get("view")==="legal"&&((p.has("year")&&p.get("year")!=="2026")||(p.has("uf")&&p.get("uf")!=="PR")||(p.has("period")&&p.get("period")!=="5")))return "legal";
   return null;
 }
 
@@ -63,6 +64,7 @@ export function filterSummary(s:Selection):string {
   if(s.view==="state"||s.view==="history")parts.push(s.uf);
   if(["states","state","compare","history"].includes(s.view))parts.push(s.period+"º bimestre");
   if(s.view==="state"&&s.account)parts.push("Conta "+s.account);
+  if(s.view==="federal"&&s.function)parts.push("Função "+s.function);
   if((s.view==="federal"||s.view==="state")&&s.version)parts.push("Versão fixada");
   return parts.join(" · ");
 }

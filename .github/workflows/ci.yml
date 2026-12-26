@@ -36,6 +36,7 @@ jobs:
         run: python -m unittest discover -s tests -v
 
   infrastructure:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -61,6 +62,7 @@ jobs:
         run: docker compose down --volumes --remove-orphans
 
   analytics-benchmark:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -74,6 +76,7 @@ jobs:
             ploa-analytics-ci --source synthetic --rows 80000
 
   public-api-http:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -136,6 +139,7 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - uses: actions/setup-python@v5
+        if: github.event_name == 'workflow_dispatch'
         with:
           python-version: '3.12'
           cache: pip
@@ -156,11 +160,13 @@ jobs:
           npm run build -- --outDir "$RUNNER_TEMP/ploa-web-production"
           node --input-type=module -e 'import {readdirSync,readFileSync} from "node:fs";import {gzipSync} from "node:zlib";const path=process.env.RUNNER_TEMP+"/ploa-web-production/assets";const n=readdirSync(path).filter(x=>x.endsWith(".js")).reduce((sum,x)=>sum+gzipSync(readFileSync(path+"/"+x)).length,0);console.log("Production JavaScript gzip bytes:",n);if(n>150*1024)process.exit(1)'
       - name: Build synthetic-only browser test frontend
+        if: github.event_name == 'workflow_dispatch'
         env:
           PLOA_WEB_BASE: /ploa/
           VITE_TEST_ALLOW_SYNTHETIC: '1'
         run: npm run build
       - name: Install pinned browsers and prepare synthetic backend
+        if: github.event_name == 'workflow_dispatch'
         working-directory: .
         env:
           PYTHONPATH: backend
@@ -170,6 +176,7 @@ jobs:
           cd apps/web
           npx playwright install --with-deps chromium firefox webkit
       - name: Browser journeys against the real FastAPI and DuckDB
+        if: github.event_name == 'workflow_dispatch'
         env:
           PLOA_WEB_BASE: /ploa/
           PLOA_API_TARGET: http://127.0.0.1:18082

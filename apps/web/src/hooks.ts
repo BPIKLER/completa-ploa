@@ -1,17 +1,20 @@
-import {useEffect,useState,useCallback} from "react";
+import {useEffect,useState,useCallback,useRef} from "react";
 import {readSelection,selectionSearch,changeSelection,type Selection} from "./selection";
 
 export function useSelection() {
   const [value,setValue]=useState(()=>readSelection(location.search));
-  useEffect(()=>{const onPop=()=>setValue(readSelection(location.search));window.addEventListener("popstate",onPop);return()=>window.removeEventListener("popstate",onPop);},[]);
+  const offline=import.meta.env.VITE_OFFLINE_PREVIEW==="1";
+  const local=useRef(value);
+  useEffect(()=>{if(offline)return;const onPop=()=>{const next=readSelection(location.search);local.current=next;setValue(next);};window.addEventListener("popstate",onPop);return()=>window.removeEventListener("popstate",onPop);},[offline]);
   const navigate=useCallback((patch:Partial<Selection>,replace=false)=>{
-    const current=readSelection(location.search);
+    const current=offline?local.current:readSelection(location.search);
     const next=changeSelection(current,patch),search=selectionSearch(next);
+    if(offline){local.current=next;setValue(next);return;}
     if(location.search!==search) {
       if(replace)history.replaceState(null,"",search);else history.pushState(null,"",search);
     }
-    setValue(next);
-  },[]);
+    local.current=next;setValue(next);
+  },[offline]);
   return [value,navigate] as const;
 }
 export type Remote<T>={kind:"loading"}|{kind:"ready";data:T}|{kind:"error";error:Error};
