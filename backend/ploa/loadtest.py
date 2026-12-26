@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
-from http.client import HTTPConnection
+from http.client import HTTPConnection, HTTPException, RemoteDisconnected, IncompleteRead
 import json
 from math import ceil
 from pathlib import Path
@@ -15,6 +15,7 @@ from time import perf_counter, sleep
 from urllib.parse import urlencode, urlsplit
 
 from ploa.load_model import monthly_scenario, scenarios
+from ploa.adapters.sources.siconfi import STATES, ANNEX
 
 METRICS="/__benchmark__/metrics"
 MAX_RESPONSE=2*1024*1024
@@ -30,6 +31,7 @@ class RequestSpec:
     rows:int|None=None
     paid:str|None=None
     cells:int|None=None
+    coverage:tuple[tuple[str,str],...]|None=None
 
 
 @dataclass(frozen=True)
@@ -40,6 +42,7 @@ class Sample:
     e2e_ms:float|None
     body_bytes:int
     dispatch_lag_ms:float
+    transport_kind:str|None=None
 
 
 def validate_target(value):
@@ -90,10 +93,14 @@ def make_workload(index,count,seed):
     recent_states=[s for s in states if s["uf"] in ("PR","SP") and s["period"]==6] or states
     result=[]
     for i in range(count):
-        # Mix de navegação: 20% catálogo, 40% visão inicial, 25% filtros/páginas,
+        # Mix de navegação: 10% catálogo, 10% cobertura, 40% visão inicial, 25% filtros/páginas,
         # 10% evidência, 5% histórico. Concentração parcial nas chaves recentes.
         r=rng.random()
-        if r<.20:
+        if r<.10:
+            item=rng.choice(states)
+            expected=tuple(sorted((other["uf"],other["version"]) for other in states if other["year"]==item["year"] and other["period"]==item["period"]))
+            result.append(RequestSpec(f'/api/v1/states/{item["year"]}/rreo/{item["period"]}/coverage',"coverage",coverage=expected))
+        elif r<.20:
             result.append(RequestSpec("/api/v1/publications?limit=25&offset=0","catalog",rows=index["publications"]))
         elif r<.45:
             year=years[-1] if rng.random()<.75 else rng.choice(years)
@@ -128,6 +135,22 @@ def validate_payload(spec,status,headers,body):
         items=body.get("items")
         return (body.get("total")==spec.rows and isinstance(items,list) and len(items)==min(25,spec.rows)
                 and all(isinstance(item,dict) and item.get("synthetic") is True for item in items))
+    if spec.kind=="coverage":
+        items=body.get("states")
+        expected=dict(spec.coverage or ())
+        _,_,_,_,year,_,period,_=spec.path.split("/")
+        if (not isinstance(items,list) or len(items)!=len(STATES) or body.get("available_count")!=len(expected)
+                or body.get("year")!=int(year) or body.get("period")!=int(period) or body.get("annex")!=ANNEX):
+            return False
+        seen=set()
+        for item in items:
+            if not isinstance(item,dict) or item.get("uf") not in STATES or item["uf"] in seen:return False
+            uf=item["uf"]
+            seen.add(uf)
+            if uf in expected:
+                if item.get("status")!="available" or item.get("synthetic") is not True or item.get("version")!=expected[uf]:return False
+            elif item.get("status")!="unavailable" or any(item.get(k) is not None for k in ("version","synthetic","row_count","published_at")):return False
+        return True
     if spec.kind=="status":return body.get("status")=="ready"
     if body.get("synthetic") is not True or body.get("version")!=spec.version or body.get("row_count")!=spec.rows:
         return False
@@ -169,17 +192,30 @@ class Transport:
         for connection in self.connections:connection.close()
 
 
+def transport_category(err):
+    # Somente classes permitidas: sem URLs, cabeçalhos, mensagens ou identificadores.
+    if isinstance(err,RemoteDisconnected):return "remote_disconnected"
+    if isinstance(err,IncompleteRead):return "incomplete_read"
+    if isinstance(err,TimeoutError):return "timeout"
+    if isinstance(err,ConnectionError):return "connection"
+    if isinstance(err,(json.JSONDecodeError,UnicodeError)):return "decode"
+    if isinstance(err,HTTPException):return "http_protocol"
+    if isinstance(err,OSError):return "os_error"
+    return "other"
+
+
 def _sample(transport,spec,due,client):
     start=perf_counter()
+    category=None
     try:
         status,headers,body,size=transport.get(spec.path,client)
         if not validate_payload(spec,status,headers,body):status="contract_error"
     except Exception as err:
         # Não reenviar silenciosamente: falhas de transporte contam contra o SLO.
-        _=err
+        category=transport_category(err)
         status="transport_error";size=0
     end=perf_counter()
-    return Sample(spec.kind,status,(end-start)*1000,(end-due)*1000,size,max(0,(start-due)*1000))
+    return Sample(spec.kind,status,(end-start)*1000,(end-due)*1000,size,max(0,(start-due)*1000),category)
 
 
 def latency_percentiles(values):
@@ -201,6 +237,7 @@ def report_samples(samples,*,offered_seconds,wall_seconds,target_rate):
     p95=latency_percentiles([s.e2e_ms for s in good])
     return {"scheduled":len(samples),"target_rps":target_rate,"offered_seconds":round(offered_seconds,3),
             "wall_seconds":round(wall_seconds,3),"status_counts":dict(sorted(statuses.items())),
+            "transport_errors":dict(sorted(Counter(s.transport_kind or "unknown" for s in samples if s.status=="transport_error").items())),
             "success":len(good),"success_pct":success_pct,"achieved_success_rps":round(len(good)/elapsed,3),
             "response_body_bytes":sum(s.body_bytes for s in samples),
             "successful_body_bytes":sum(s.body_bytes for s in good),

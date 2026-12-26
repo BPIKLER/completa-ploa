@@ -101,3 +101,20 @@ class RreoCells(ReadResult):
     limit: int
     offset: int
     cells: list[Cell]
+
+
+class StateAvailability(Contract):
+    uf: str
+    status: Literal["available","unavailable"]
+    version: str | None
+    row_count: int | None
+    published_at: str | None
+    synthetic: bool | None
+
+
+class StateCoverage(Contract):
+    year: int
+    period: int
+    annex: Literal["RREO-Anexo 01"]
+    available_count: int
+    states: list[StateAvailability]

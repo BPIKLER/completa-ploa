@@ -4,7 +4,7 @@ from fractions import Fraction
 
 from ploa.load_model import monthly_scenario, scenarios
 from ploa.loadtest import (RequestSpec, Sample, report_samples, make_probes, make_workload,
-                           validate_target, latency_percentiles, resource_delta, validate_payload)
+                           validate_target, latency_percentiles, resource_delta, validate_payload, transport_category)
 
 
 def example_index():
@@ -56,7 +56,7 @@ class LoadModelTests(unittest.TestCase):
         self.assertEqual(requests,make_workload(index,100,seed=42))
         self.assertEqual(len(requests),100)
         self.assertTrue(all(r.path.startswith("/api/v1/") for r in requests))
-        self.assertTrue({"federal","state","catalog","provenance"} <= {r.kind for r in requests})
+        self.assertTrue({"federal","state","catalog","coverage","provenance"} <= {r.kind for r in requests})
         self.assertEqual(len({r.path for r in make_probes(index)}),24)
 
     def test_synthetic_response_contract_and_rate_limit_headers(self):
@@ -67,6 +67,29 @@ class LoadModelTests(unittest.TestCase):
         self.assertFalse(validate_payload(req,200,{"cache-control":"public"},body))
         self.assertTrue(validate_payload(req,429,{"cache-control":"no-store","retry-after":"1"},{}))
         self.assertFalse(validate_payload(req,429,{"cache-control":"no-store"},{}))
+
+    def test_load_coverage_contract_and_transport_classification(self):
+        from http.client import RemoteDisconnected, IncompleteRead
+        from json import JSONDecodeError
+        from ploa.adapters.sources.siconfi import STATES
+        request=next(r for r in make_workload(example_index(),100,seed=42) if r.kind=="coverage")
+        expected=dict(request.coverage)
+        items=[dict(uf=uf,status="available" if uf in expected else "unavailable",
+                    version=expected.get(uf),synthetic=True if uf in expected else None,
+                    row_count=690 if uf in expected else None,published_at="2025-01-01" if uf in expected else None) for uf in STATES]
+        _,_,_,_,year,_,period,_=request.path.split("/")
+        body={"states":items,"available_count":len(expected),"year":int(year),"period":int(period),"annex":"RREO-Anexo 01"}
+        self.assertTrue(validate_payload(request,200,{"cache-control":"no-store"},body))
+        self.assertFalse(validate_payload(request,200,{"cache-control":"no-store"},{**body,"states":items[:-1]}))
+        self.assertEqual(transport_category(RemoteDisconnected()),"remote_disconnected")
+        self.assertEqual(transport_category(IncompleteRead(b"",1)),"incomplete_read")
+        self.assertEqual(transport_category(TimeoutError()),"timeout")
+        self.assertEqual(transport_category(ConnectionResetError()),"connection")
+        self.assertEqual(transport_category(JSONDecodeError("x","",0)),"decode")
+        report=report_samples([Sample("state","transport_error",1,1,0,0,"timeout")],
+                             offered_seconds=1,wall_seconds=1,target_rate=1)
+        self.assertEqual(report["transport_errors"],{"timeout":1})
+        self.assertEqual(report["success"],0)
 
     def test_resource_delta_cpu_ram_io_and_oom(self):
         a={"at":1.0,"cpu_usage_usec":1000000,"memory_current":10,"memory_peak":15,"io_read_bytes":5,"io_write_bytes":2,"oom_kill":0,"cpu_throttled_usec":0,"nr_throttled":0}

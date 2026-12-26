@@ -27,7 +27,7 @@ docker compose down
 
 ## Interface cidadã (React/TypeScript)
 
-A interface está em `apps/web`, sem login, trackers, fontes externas ou valores fictícios de fallback. Consultas federais preservam as sete fases e o universo OFSS; RREO estadual mostra células do Anexo 01, sem soma automática. A URL guarda exercício, ente, versão, filtros e paginação para reproduzir consultas. O catálogo de versões e a evidência consultam a API.
+A interface está em `apps/web`, sem login, trackers, fontes externas ou valores fictícios de fallback. Consultas federais preservam as sete fases e o universo OFSS; RREO estadual mostra células do Anexo 01, sem soma automática. O diretório Estados e DF agrupa as 27 UFs por região, permite busca por nome/sigla e indica cobertura por exercício e bimestre com uma consulta compacta (cache local de metadados 15 s, invalidado na alteração do registro). Cada UF abre seu painel próprio; falta de publicação e falha técnica são estados distintos. Veja [ADR-0007](docs/adr/0007-state-directory.md). A URL guarda exercício, ente, versão, filtros e paginação para reproduzir consultas. O catálogo de versões e a evidência consultam a API.
 
 Com Node.js 24, em outro terminal após iniciar o backend em 8080:
 
@@ -75,6 +75,14 @@ PYTHONPATH=backend python -m ploa.analytics_cli --root ./var/ploa verify --versi
 PYTHONPATH=backend python -m ploa.analytics_benchmark --source synthetic --rows 80000
 ```
 
+Para inventariar candidatos reais das 27 UFs em série, sem publicar nem manter acervo no runner:
+
+```sh
+PYTHONPATH=backend python -m ploa.state_inventory --year 2025 --period 6
+```
+
+O inventário reconcilia cada célula com o JSON capturado, registra cobertura, bytes, hashes e erros por UF nos logs `RREO_STATE` e `RREO_INVENTORY`. O catálogo temporário é descartado depois; uma revisão/publicação real exige preservar a evidência original e validar metodologia e redistribuição.
+
 Para o RREO: `stage-rreo --year 2025 --uf PR --period 6`; depois `query-rreo --version VERSION --limit 50`. Leia [ADR-0003](docs/adr/0003-analytical-catalog.md) para limites, integridade e benchmark.
 
 ## API pública e publicação controlada
@@ -87,6 +95,7 @@ A API lê o catálogo definido por `PLOA_CATALOG_DIR`. Em produção, monte-o so
 | `/api/v1/publications?limit=50&offset=0` | Lista paginada das versões publicadas |
 | `/api/v1/publications/{version_id}` | Proveniência, hash e referência de revisão |
 | `/api/v1/federal/{year}/overview?function=10&version=...` | Valores orçamentários agregados, com filtro opcional |
+| `/api/v1/states/{year}/rreo/{period}/coverage` | Cobertura das 27 UFs, somente versões ativas e revisadas |
 | `/api/v1/states/{uf}/{year}/rreo/{period}/cells?limit=50&offset=0&account=...&version=...` | Células do RREO com filtros opcionais |
 
 Valores monetários são strings decimais ou nulos, não floats. A versão explícita permite reproduzir consultas históricas. O catálogo não publica fontes candidatas, dados sintéticos nem capturas legadas sem classificação. Respostas oficiais têm ETag e política de cache; erros e fixtures não são cacheados.
@@ -103,7 +112,7 @@ Leia [ADR-0004](docs/adr/0004-public-read-api.md) para revisão, migração de c
 
 ## Homologação de escala (sem implantar no Adão)
 
-O workflow [Scale — isolated origin load benchmark](.github/workflows/load-smoke.yml) executa em runners padrão do GitHub, com rede Docker interna e duas configurações de rate limit (20/s atual e 60/s estritamente experimental). O servidor roda sob 0,5 vCPU e 384 MiB, com catálogo sintético somente leitura e sem porta publicada para internet. A carga testa picos representativos de 100 mil, 500 mil e 1 milhão de visitas mensais, com catálogo de 59 publicações sintéticas e tráfego misto de funções, estados, listagem e evidência.
+O workflow [Scale — isolated origin load benchmark](.github/workflows/load-smoke.yml) executa em runners padrão do GitHub, com rede Docker interna e duas configurações de rate limit (20/s atual e 60/s estritamente experimental). O servidor roda sob 0,5 vCPU e 384 MiB, com catálogo sintético somente leitura e sem porta publicada para internet. A carga testa picos representativos de 100 mil, 500 mil e 1 milhão de visitas mensais, com catálogo de 59 publicações sintéticas e tráfego misto de funções, estados, cobertura federativa, listagem e evidência. A partir da etapa 6, 10% das consultas modelam a cobertura estadual e 10% a listagem de versões. Erros de transporte são classificados por categoria sem dados sensíveis; continuam contando contra o SLO.
 
 Acesse os logs do job e procure `LOAD_CONTEXT`, `LOAD_PHASE` e `LOAD_SUMMARY`. O limite de referência é 99% de sucesso e p95 de 500 ms para respostas bem-sucedidas, incluindo espera no driver; 429, 503, erros ou requisições descartadas não contam como sucesso. O job pode concluir uma medição válida mesmo quando um cenário de estresse **não** cumpre seu SLO. A meta do cenário básico deve passar. O cache de 80% na borda é somente uma hipótese de redução de carga de origem, não integração ou medição de CDN.
 

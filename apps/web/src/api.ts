@@ -1,4 +1,4 @@
-import {isMoney,STAGES,type Amounts,type Money} from "./domain";
+import {isMoney,isUF,STAGES,STATES,type Amounts,type Money,type UF} from "./domain";
 import type {Selection} from "./selection";
 export interface Identity { id:string;jurisdiction:string;fiscal_year:number;source_uri:string }
 export interface Capture {url:string;sha256:string;bytes:number;captured_at:string}
@@ -8,6 +8,9 @@ interface Result {status:"published";version:string;publication:Identity;scope:s
 export interface Federal extends Result {amounts_brl:Amounts;functions:{code:string;label:string;row_count:number;amounts_brl:Amounts}[]}
 export interface Cell {anexo:string|null;rotulo:string|null;coluna:string|null;cod_conta:string|null;conta:string|null;value:Money}
 export interface State extends Result {limit:number;offset:number;cells:Cell[]}
+export type StateAvailability = {uf:UF;status:"available";version:string;row_count:number;published_at:string;synthetic:boolean}
+  | {uf:UF;status:"unavailable";version:null;row_count:null;published_at:null;synthetic:null};
+export interface Coverage {year:number;period:number;annex:"RREO-Anexo 01";available_count:number;states:StateAvailability[]}
 export interface Status {status:"ready"|"awaiting_publication"|"not_configured";active_publications:number;last_publication_at:string|null;last_activation_at:string|null}
 export class ApiError extends Error {
   constructor(public readonly status:number, message:string){super(message);this.name="ApiError";}
@@ -54,6 +57,25 @@ export function decodePublications(v:unknown,allowSynthetic:boolean):Publication
   const items=v.items.map(item=>decodePublication(item,allowSynthetic));
   return {total:v.total,limit:v.limit,offset:v.offset,items};
 }
+export function decodeCoverage(v:unknown,allowSynthetic:boolean):Coverage {
+  object(v);
+  if(!count(v.year)||v.year<2000||v.year>2200||!count(v.period)||v.period<1||v.period>6||
+    v.annex!=="RREO-Anexo 01"||!count(v.available_count)||!Array.isArray(v.states)||v.states.length!==Object.keys(STATES).length)invalid();
+  const seen=new Set<UF>();let available=0;
+  for(const item of v.states){
+    object(item);
+    if(!str(item.uf)||!isUF(item.uf)||seen.has(item.uf))invalid();seen.add(item.uf);
+    if(item.status==="unavailable"){
+      if(item.version!==null||item.row_count!==null||item.published_at!==null||item.synthetic!==null)invalid();
+    }else if(item.status==="available"){
+      if(!str(item.version)||!(/^[A-Za-z0-9_-]{1,160}$/).test(item.version)||!count(item.row_count)||item.row_count<1||
+         !str(item.published_at)||typeof item.synthetic!=="boolean"||item.synthetic&&!allowSynthetic)invalid();
+      available++;
+    }else invalid();
+  }
+  if(available!==v.available_count)invalid();
+  return v as unknown as Coverage;
+}
 export function decodeStatus(v:unknown):Status {
   object(v);if(!["ready","awaiting_publication","not_configured"].includes(String(v.status))||!count(v.active_publications)||
     !nullableStr(v.last_publication_at)||!nullableStr(v.last_activation_at))invalid();
@@ -76,6 +98,11 @@ export const api={
   status:(signal:AbortSignal)=>get(url("status"),decodeStatus,signal),
   publications:(page:number,signal:AbortSignal)=>get(url("publications",{limit:String(PAGE_SIZE),offset:String(page*PAGE_SIZE)}),v=>decodePublications(v,allowSynthetic),signal),
   publication:(version:string,signal:AbortSignal)=>get(url("publications/"+encodeURIComponent(version)),v=>decodePublication(v,allowSynthetic),signal),
+  coverage:(s:Selection,signal:AbortSignal)=>get(url("states/"+s.year+"/rreo/"+s.period+"/coverage"),v=>{
+    const data=decodeCoverage(v,allowSynthetic);
+    if(data.year!==s.year||data.period!==s.period)invalid();
+    return data;
+  },signal),
   federal:(s:Selection,signal:AbortSignal)=>get(url("federal/"+s.year+"/overview",{version:s.version,function:s.function}),v=>decodeFederal(v,allowSynthetic),signal),
   state:(s:Selection,signal:AbortSignal)=>get(url("states/"+s.uf+"/"+s.year+"/rreo/"+s.period+"/cells",{version:s.version,account:s.account,limit:String(PAGE_SIZE),offset:String(s.page*PAGE_SIZE)}),v=>decodeState(v,allowSynthetic),signal),
 };
