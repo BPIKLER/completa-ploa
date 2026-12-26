@@ -129,7 +129,7 @@ Leia [ADR-0004](docs/adr/0004-public-read-api.md) para revisão, migração de c
 
 ## Homologação de escala (sem implantar no Adão)
 
-O workflow [Scale — isolated origin load benchmark](.github/workflows/load-smoke.yml) executa em runners padrão do GitHub, com rede Docker interna e duas configurações de rate limit (20/s atual e 60/s estritamente experimental). O servidor roda sob 0,5 vCPU e 384 MiB, com catálogo sintético somente leitura e sem porta publicada para internet. A carga testa picos representativos de 100 mil, 500 mil e 1 milhão de visitas mensais, com catálogo de 59 publicações sintéticas e tráfego misto de funções, estados, cobertura federativa, listagem e evidência. A partir da etapa 6, 10% das consultas modelam a cobertura estadual e 10% a listagem de versões. Erros de transporte são classificados por categoria sem dados sensíveis; continuam contando contra o SLO.
+O workflow manual [Scale — isolated origin load benchmark](.github/workflows/load-smoke.yml) executa, sob demanda, em runners padrão do GitHub, com rede Docker interna e duas configurações de rate limit (20/s atual e 60/s estritamente experimental). O servidor roda sob 0,5 vCPU e 384 MiB, com catálogo sintético somente leitura e sem porta publicada para internet. A carga testa picos representativos de 100 mil, 500 mil e 1 milhão de visitas mensais, com catálogo de 59 publicações sintéticas e tráfego misto de funções, estados, cobertura federativa, listagem e evidência. A partir da etapa 6, 10% das consultas modelam a cobertura estadual e 10% a listagem de versões. Erros de transporte são classificados por categoria sem dados sensíveis; continuam contando contra o SLO.
 
 Acesse os logs do job e procure `LOAD_CONTEXT`, `LOAD_PHASE` e `LOAD_SUMMARY`. O limite de referência é 99% de sucesso e p95 de 500 ms para respostas bem-sucedidas, incluindo espera no driver; 429, 503, erros ou requisições descartadas não contam como sucesso. O job pode concluir uma medição válida mesmo quando um cenário de estresse **não** cumpre seu SLO. A meta do cenário básico deve passar. O cache de 80% na borda é somente uma hipótese de redução de carga de origem, não integração ou medição de CDN.
 
@@ -143,7 +143,7 @@ Não aponte o gerador para produção. O executor valida que o destino é loopba
 
 ## Arquitetura
 
-DDD e Clean Architecture: `backend/ploa/domain` possui regras e value objects; `application` possui casos de uso e portas; `adapters` possui implementações de leitura, cache e HTTP. Testes independentes do domínio e de contrato moram em `tests`. CI valida os testes e o Compose em runners efêmeros; não possui credenciais de produção.
+DDD e Clean Architecture: `backend/ploa/domain` possui regras e value objects; `application` possui casos de uso e portas; `adapters` possui implementações de leitura, cache e HTTP. Testes independentes do domínio e de contrato moram em `tests`. CI valida contratos leves e build automaticamente; Compose e homologação pesada ficam sob demanda em runners efêmeros, sem credenciais de produção.
 
 FastAPI, DuckDB/Parquet, catálogo local e interface React/TypeScript são a base atual; revisão de capturas oficiais, novos indicadores, armazenamento/cache distribuídos conforme demanda permanecem no roadmap. Leia [ADR-0001](docs/adr/0001-foundation.md).
 
@@ -188,3 +188,33 @@ PYTHONPATH=backend python -m ploa.analytics_cli --root ./var/legal compare-state
 a LOA. O piloto não é exposto na API ou interface pública e não admite
 aprovação/ativação. [ADR-0011](docs/adr/0011-state-legal-pilot.md) ·
 [Recibos e reconciliação oficial](docs/audits/pr-2026-legal-reconciliation.json).
+
+## Primeira utilização individual — sem Docker
+
+O produto pode ser iniciado em Linux com Python e Node compatíveis com o
+projeto. Não há cadastro, fila de requisições ou necessidade de assinatura.
+Instale uma vez, na raiz:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-analytics.txt
+python -m pip install -r requirements.txt
+(cd apps/web && npm ci)
+bash scripts/start-local.sh
+```
+
+Abra **http://127.0.0.1:4173/ploa/**. A [prévia documental PR 2026](http://127.0.0.1:4173/ploa/?view=legal&year=2026)
+já mostra os dados exatos do recibo auditado, com filtros e fontes, sem depender
+de uma publicação ativa. A tela não ativa candidatos nem simula o restante do
+orçamento. As telas federal, estadual, comparação e histórico requerem o
+catálogo revisado/ativado conforme ADR-0004. Por padrão o script cria
+`var/ploa`; use `PLOA_CATALOG_DIR` para um catálogo existente. O script
+não realiza nenhuma captura, aprovação, ativação ou exposição à internet.
+Para acesso remoto individual, use um túnel SSH autorizado ou prepare um
+proxy depois de homologar; não exponha o servidor Vite de preview.
+
+A homologação de carga, infraestrutura Docker e matriz de navegadores
+ficam em execução manual no GitHub Actions nesta fase, preservando os
+testes e seus cenários. O CI automático mantém contratos leves e a
+compilação. [ADR-0012](docs/adr/0012-single-user-frontend.md).

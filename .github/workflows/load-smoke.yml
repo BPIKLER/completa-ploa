@@ -1,29 +1,7 @@
 name: Scale — isolated origin load benchmark
 
+# Homologação de escala reservada à fase de expansão.
 on:
-  pull_request:
-    paths:
-      - 'backend/ploa/load*.py'
-      - 'backend/ploa/adapters/http*.py'
-      - 'backend/ploa/adapters/rate_limit.py'
-      - 'backend/ploa/adapters/analytics/**'
-      - 'backend/ploa/analytics_benchmark.py'
-      - 'tests/test_load*.py'
-      - 'requirements*.txt'
-      - 'Dockerfile'
-      - '.github/workflows/load-smoke.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'backend/ploa/load*.py'
-      - 'backend/ploa/adapters/http*.py'
-      - 'backend/ploa/adapters/rate_limit.py'
-      - 'backend/ploa/adapters/analytics/**'
-      - 'backend/ploa/analytics_benchmark.py'
-      - 'tests/test_load*.py'
-      - 'requirements*.txt'
-      - 'Dockerfile'
-      - '.github/workflows/load-smoke.yml'
   workflow_dispatch:
 
 permissions:
