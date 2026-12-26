@@ -16,7 +16,7 @@ from urllib.parse import urlencode, urlsplit
 
 from ploa.load_model import monthly_scenario, scenarios
 from ploa.adapters.sources.siconfi import STATES, ANNEX
-from ploa.domain.state_indicators import METRICS, SUPPORTED_YEARS, SCHEMA
+from ploa.domain.state_indicators import METRICS as INDICATOR_METRICS, SUPPORTED_YEARS, SCHEMA
 
 METRICS="/__benchmark__/metrics"
 MAX_RESPONSE=2*1024*1024
@@ -138,7 +138,7 @@ def _summary_matches(entry,available):
     data=entry.get("indicators")
     if not available:return data is None
     return (isinstance(data,dict) and data.get("mapping_year")==entry.get("year") and
-            isinstance(data.get("metrics"),dict) and set(data["metrics"])==set(METRICS)
+            isinstance(data.get("metrics"),dict) and set(data["metrics"])==set(INDICATOR_METRICS)
             and all(isinstance(m,dict) and m.get("status")=="available" and m.get("value")=="0.10" for m in data["metrics"].values())
             and data.get("percentages")==dict(revenue_realized="100.0",expense_committed="100.0",expense_liquidated="100.0",expense_paid="100.0"))
 
