@@ -1,0 +1,52 @@
+name: Interface — visual captures (no load)
+
+on:
+  push:
+    branches: ['preview/interface-2026-12-26']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare isolated synthetic catalog and Chromium
+        run: |
+          python -m pip install -r requirements-dev.txt
+          PYTHONPATH=backend python scripts/capture-fixture.py "$RUNNER_TEMP/ploa-catalog"
+          cd apps/web
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Build production preview and start isolated browser servers
+        run: |
+          cd apps/web
+          PLOA_WEB_BASE=/ploa/ VITE_TEST_ALLOW_SYNTHETIC=0 npm run build
+          PLOA_WEBTEST_CATALOG_DIR="$RUNNER_TEMP/ploa-catalog" PLOA_WEBTEST_ONLY=1 PYTHONPATH=../../backend python -m uvicorn ploa.web_fixture_server:app_factory --factory --host 127.0.0.1 --port 18082 > "$RUNNER_TEMP/api.log" 2>&1 &
+          api=$!
+          PLOA_WEB_BASE=/ploa/ PLOA_API_TARGET=http://127.0.0.1:18082 VITE_TEST_ALLOW_SYNTHETIC=1 npm run dev -- --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/dev.log" 2>&1 &
+          dev=$!
+          PLOA_WEB_BASE=/ploa/ npm run preview -- --host 127.0.0.1 --port 4174 --strictPort > "$RUNNER_TEMP/preview.log" 2>&1 &
+          preview=$!
+          trap 'kill "$api" "$dev" "$preview" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18082/healthz >/dev/null && curl -fsS http://127.0.0.1:4173/ploa/ >/dev/null && curl -fsS http://127.0.0.1:4174/ploa/ >/dev/null; then break; fi
+            sleep 1
+          done
+          cd ../..
+          SCREENSHOT_DIR="$RUNNER_TEMP/ploa-interface" node scripts/capture-interface.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: completa-ploa-screenshots
+          path: ${{ runner.temp }}/ploa-interface/*.jpg
+          retention-days: 7
