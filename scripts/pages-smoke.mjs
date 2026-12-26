@@ -32,6 +32,19 @@ try{
     await page.getByLabel("Agrupar por",{exact:true}).selectOption("subfunction");
     await page.getByRole("heading",{name:"Detalhamento por subfunção"}).waitFor({timeout:60000});
     if(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1))throw Error("Overflow horizontal na comparação");
+    for(const [view,heading,amount] of [
+      ["revenues","Receitas","R$ 7.239.465.493.926,00"],
+      ["fiscal-result","Resultado fiscal","R$ 18.622.300.000,00"],
+      ["debt","Dívida pública","R$ 9.500.571.377.413,45"]]){
+      await page.goto(base+"?view="+view+"&year=2026");
+      await page.getByRole("heading",{name:heading,exact:true}).waitFor();
+      await page.getByText(amount,{exact:true}).first().waitFor();
+      await page.getByLabel("Esfera de governo",{exact:true}).selectOption("state");
+      await page.getByLabel("Unidade federativa",{exact:true}).selectOption("PR");
+      await page.getByText(view==="revenues"?"R$ 35.689.895.592,00":view==="debt"?"-R$ 15.579.823,75":"Resultado primário sem RPPS",{exact:true}).first().waitFor();
+      await page.getByLabel("Unidade federativa",{exact:true}).selectOption("SP");
+      if(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1))throw Error("Overflow horizontal em "+view);
+    }
     if(errors.length)throw Error(errors.join("; "));
     }catch(error){console.error("Screen at failure:",(await page.locator("body").innerText()).slice(0,3000));throw error;}
     await page.close();
