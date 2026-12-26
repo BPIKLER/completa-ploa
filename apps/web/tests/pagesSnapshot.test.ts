@@ -1,12 +1,18 @@
 import {describe,it,expect} from "vitest";
 import {readFile} from "node:fs/promises";
-import {gunzipSync} from "node:zlib";
-import {queryFederal,routeSnapshot,type FederalSnapshot} from "../src/pagesData";
+import {gunzipSync,gzipSync} from "node:zlib";
+import {queryFederal,routeSnapshot,decodeSnapshotPayload,type FederalSnapshot} from "../src/pagesData";
 import {decodeExplore,decodeCoverage,decodeComparison,decodeStatus,decodePublications,decodeHistory} from "../src/api";
 import {DIMENSIONS} from "../src/classifications";
 import {STAGES} from "../src/domain";
 
 describe("static snapshot",()=>{
+  it("decodes both hosted gzip bytes and already decompressed HTTP bodies",async()=>{
+    const source=JSON.stringify({amount:"6344324749874.00"});
+    const gzip=gzipSync(source);
+    expect(await decodeSnapshotPayload(new Response(Uint8Array.from(gzip)),true)).toEqual(JSON.parse(source));
+    expect(await decodeSnapshotPayload(new Response(source),true)).toEqual(JSON.parse(source));
+  });
   it("retains exact and missing amounts, not floats or invented zero",()=>{
     const snapshot:FederalSnapshot={identity:{version:"v"},dimensions:DIMENSIONS.map(d=>d.key),stages:STAGES.map(s=>s.key),
       dictionaries:DIMENSIONS.map(()=>[["10","Saúde"],["20","Outra"]]),labels:{},rows:[
