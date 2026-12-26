@@ -6,7 +6,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run tests",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:responsive": "playwright test --config=playwright.responsive.config.ts"
   },
   "license": "AGPL-3.0-only",
   "type": "module",

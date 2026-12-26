@@ -51,3 +51,14 @@ export function selectionIssue(search:string):string|null {
   if(p.get("view")==="states"&&p.has("version"))return "version";
   return null;
 }
+
+
+// Resumo do recorte visível mesmo quando os controles estão recolhidos no celular.
+export function filterSummary(s:Selection):string {
+  const parts=[String(s.year)];
+  if(s.view==="state")parts.push(s.uf);
+  if(s.view==="states"||s.view==="state")parts.push(s.period+"º bimestre");
+  if(s.view==="state"&&s.account)parts.push("Conta "+s.account);
+  if((s.view==="federal"||s.view==="state")&&s.version)parts.push("Versão fixada");
+  return parts.join(" · ");
+}
