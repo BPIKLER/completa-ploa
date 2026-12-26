@@ -1,7 +1,7 @@
 import { isUF,STAGES,type Stage,type UF } from "./domain";
 import {DIMENSIONS,isDimension,isCode,dimensionLabel,type Dimension,type Classifications} from "./classifications";
 import {isMeasure,type Measure} from "./stateIndicators";
-export type View="federal"|"states"|"state"|"sources"|"compare"|"history"|"legal";
+export type View="federal"|"states"|"state"|"sources"|"compare"|"history"|"legal"|"federal-compare";
 export interface Selection { view:View;year:number;uf:UF;period:number;version:string;function:string;account:string;page:number;stage:Stage;measure:Measure; classifications:Classifications; group:Dimension; functionVersion:string }
 function numberIn(value:string|null,min:number,max:number,fallback:number) {
   if(value===null || !/^\d+$/.test(value))return fallback;
@@ -10,7 +10,7 @@ function numberIn(value:string|null,min:number,max:number,fallback:number) {
 export function readSelection(search:string):Selection {
   const p=new URLSearchParams(search);
   const view=p.get("view")??(import.meta.env.VITE_OFFLINE_PREVIEW==="1"?"legal":null),uf=p.get("uf")??"",stage=p.get("stage")??"",version=p.get("version")??"",fn=p.get("function")??"",measure=p.get("measure")??"";
-  return {view:view==="states"||view==="state"||view==="sources"||view==="compare"||view==="history"||view==="legal"?view:"federal",year:view==="legal"?2026:numberIn(p.get("year"),2000,2200,2026),uf:view==="legal"?"PR":isUF(uf)?uf:"PR",
+  return {view:view==="states"||view==="state"||view==="sources"||view==="compare"||view==="history"||view==="legal"||view==="federal-compare"?view:"federal",year:view==="legal"?2026:numberIn(p.get("year"),2000,2200,2026),uf:view==="legal"?"PR":isUF(uf)?uf:"PR",
     period:view==="legal"?5:numberIn(p.get("period"),1,6,5),version:/^[A-Za-z0-9_-]{1,160}$/.test(version)?version:"",
     classifications:Object.fromEntries(DIMENSIONS.filter(d=>d.key!=="function").flatMap(d=>{const v=p.get(d.key);return v&&isCode(v)?[[d.key,v]]:[];})),
     group:isDimension(p.get("group")??"")?p.get("group") as Dimension:"function",
@@ -41,7 +41,7 @@ export function selectionIssue(search:string):string|null {
   const p=new URLSearchParams(search);
   const within=(v:string,min:number,max:number)=>/^\d+$/.test(v)&&Number.isSafeInteger(Number(v))&&Number(v)>=min&&Number(v)<=max;
   const checks:Record<string,(v:string)=>boolean>={
-    view:v=>["federal","states","state","sources","compare","history","legal"].includes(v),
+    view:v=>["federal","states","state","sources","compare","history","legal","federal-compare"].includes(v),
     measure:isMeasure,
     year:v=>within(v,2000,2200),
     uf:isUF,
@@ -59,7 +59,7 @@ export function selectionIssue(search:string):string|null {
     const values=p.getAll(key);
     if(values.length>1||values.length===1&&!check(values[0]!))return key;
   }
-  if(["states","compare","history","legal"].includes(p.get("view")??"")&&p.has("version"))return "version";
+  if(["states","compare","history","legal","federal-compare"].includes(p.get("view")??"")&&p.has("version"))return "version";
   if(p.has("functionVersion")&&p.get("view")!=="state")return "functionVersion";
   if(p.get("view")==="legal"&&((p.has("year")&&p.get("year")!=="2026")||(p.has("uf")&&p.get("uf")!=="PR")||(p.has("period")&&p.get("period")!=="5")))return "legal";
   return null;
