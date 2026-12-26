@@ -7,7 +7,7 @@ import stat
 from pathlib import Path
 import tempfile
 
-from ploa.adapters.analytics.catalog import Catalog, CatalogError, ID_PATTERN, _fsync_dir, _json_bytes, verify_indicator_projection
+from ploa.adapters.analytics.catalog import Catalog, CatalogError, ID_PATTERN, _fsync_dir, _json_bytes, verify_indicator_projection, verify_state_function_report
 
 
 class PublicationNotFound(LookupError):
@@ -120,6 +120,7 @@ class PublicationRegistry:
             if m["source"]=="STATE_LEGAL":
                 raise ValueError("Piloto legal: aprovação pública bloqueada até homologação do contrato")
             verify_indicator_projection(loaded)
+            verify_state_function_report(loaded)
             kind=m.get("data_kind")
             if kind not in ("source","synthetic") or (kind=="synthetic" and not allow_synthetic):
                 raise ValueError("Captura legada sem classificação ou sintética não pode ser aprovada")

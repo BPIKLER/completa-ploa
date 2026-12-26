@@ -199,3 +199,69 @@ class StateHistoryResult(Contract):
     methodology: Literal["rreo-anexo01-excluding-intra-v1"]
     bimesters: list[ComparisonEntry]
     years: list[ComparisonEntry]
+
+
+class ClassificationOption(Contract):
+    code: str
+    label: str
+
+
+class ClassificationFacet(Contract):
+    truncated: bool
+    options: list[ClassificationOption]
+
+
+class FederalExplore(ReadResult):
+    amounts_brl: Amounts
+    group_by: str
+    stage: str
+    filters: dict[str, str]
+    group_count: int
+    limit: int
+    offset: int
+    facets: dict[str, ClassificationFacet]
+    groups: list[BudgetFunction]
+
+
+class StateFunctionAmounts(Contract):
+    approved: str | None
+    authorized: str | None
+    committed: str | None
+    liquidated: str | None
+
+
+class StateFunctionSubrow(Contract):
+    label: str
+    amounts_brl: StateFunctionAmounts
+
+
+class StateFunctionRow(StateFunctionSubrow):
+    code: str
+    subfunctions: list[StateFunctionSubrow]
+    subfunctions_reconciled: dict[str, bool]
+
+
+class StateFunctionReport(ReadResult):
+    methodology: Literal["rreo-anexo02-excluding-intra-v1"]
+    totals_brl: StateFunctionAmounts
+    functions: list[StateFunctionRow]
+
+
+class StateNatureAmounts(StateFunctionAmounts):
+    paid: str | None
+
+
+class StateNatureRow(Contract):
+    code: str
+    label: str
+    amounts_brl: StateNatureAmounts
+
+
+class StateNatureReport(ReadResult):
+    methodology: Literal["rreo-anexo01-gnd-excluding-intra-v1"]
+    groups: list[StateNatureRow]
+
+
+class FederalOptions(ClassificationFacet):
+    dimension: str
+    version: str

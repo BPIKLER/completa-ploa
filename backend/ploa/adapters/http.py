@@ -17,9 +17,12 @@ from ploa.adapters.analytics.publications import PublicationNotFound, Publicatio
 from ploa.adapters.analytics.result_cache import CacheBusy
 from ploa.adapters.cache import BoundedTTLCache
 from ploa.adapters.fixtures import FIXTURE, SyntheticBudgetReader
-from ploa.adapters.http_models import (FederalOverview, PublicationList, PublicPublication, RreoCells, StateCoverage, StateComparisonResult, StateHistoryResult, Status)
+from ploa.adapters.http_models import (FederalOverview, FederalExplore, FederalOptions, StateFunctionReport, StateNatureReport, PublicationList, PublicPublication, RreoCells, StateCoverage, StateComparisonResult, StateHistoryResult, Status)
 from ploa.adapters.rate_limit import RateLimiter
 from ploa.adapters.sources.siconfi import ANNEX, STATES
+from ploa.adapters.analytics.classifications import explore, search_options
+from ploa.domain.classifications import DIMENSIONS, valid_code
+from ploa.adapters.sources.contracts import STAGE_COLUMNS
 from ploa.application.overview import Overview, budget_overview
 from ploa.application.state_comparison import StateComparison
 
@@ -144,6 +147,37 @@ def create_app(*,catalog_root=None,allow_synthetic=False,limiter=None):
         result=engine.siop(info["version"],function=function)
         return _render(request,FederalOverview,annotate(result,info),cacheable=not info["synthetic"],explicit=version is not None)
 
+    @app.get("/api/v1/federal/{year}/explore",response_model=FederalExplore)
+    def federal_explore(request:Request,year:Year,version:Version=None,
+                        group_by:str="function",stage:str="paid",
+                        limit:Annotated[int,Query(ge=1,le=100)]=50,offset:Offset=0):
+        allowed=set(DIMENSIONS)|{"version","group_by","stage","limit","offset"}
+        params=request.query_params
+        if any(key not in allowed or len(params.getlist(key))!=1 for key in params):
+            raise HTTPException(422,"Parâmetro inválido ou duplicado")
+        filters={key:params[key] for key in DIMENSIONS if key in params}
+        if group_by not in DIMENSIONS or stage not in STAGE_COLUMNS or not all(map(valid_code,filters.values())):
+            raise HTTPException(422,"Classificação ou medida inválida")
+        info=require_registry().resolve(scope=scope_key("SIOP","BR",year),version=version,allow_synthetic=allow_synthetic)
+        try:
+            result=explore(engine,info["version"],filters=filters,group_by=group_by,stage=stage,limit=limit,offset=offset)
+        except ValueError as error:
+            raise HTTPException(422,str(error)) from error
+        return _render(request,FederalExplore,annotate(result,info),cacheable=not info["synthetic"],explicit=version is not None)
+
+    @app.get("/api/v1/federal/{year}/options",response_model=FederalOptions)
+    def federal_options(request:Request,year:Year,dimension:str,term:Annotated[str,Query(min_length=2,max_length=80)],version:Version=None):
+        params=request.query_params
+        if any(k not in set(DIMENSIONS)|{"version","dimension","term"} or len(params.getlist(k))!=1 for k in params):
+            raise HTTPException(422,"Parâmetro inválido ou duplicado")
+        filters={key:params[key] for key in DIMENSIONS if key in params}
+        if dimension not in DIMENSIONS or not all(map(valid_code,filters.values())):
+            raise HTTPException(422,"Classificação inválida")
+        info=require_registry().resolve(scope=scope_key("SIOP","BR",year),version=version,allow_synthetic=allow_synthetic)
+        try:result=search_options(engine,info["version"],dimension=dimension,term=term,filters=filters)
+        except ValueError as error:raise HTTPException(422,str(error)) from error
+        return _render(request,FederalOptions,result,cacheable=not info["synthetic"],explicit=version is not None)
+
     @app.get("/api/v1/states/{year}/rreo/{period}/coverage",response_model=StateCoverage)
     def state_coverage(request:Request,year:Year,period:Annotated[int,Path(ge=1,le=6)]):
         data=require_registry().state_coverage(year,period,allow_synthetic=allow_synthetic)
@@ -161,6 +195,24 @@ def create_app(*,catalog_root=None,allow_synthetic=False,limiter=None):
         require_registry()
         data=comparisons.history(uf,year,period,allow_synthetic=allow_synthetic)
         return _render(request,StateHistoryResult,data,cacheable=not allow_synthetic)
+
+    @app.get("/api/v1/states/{uf}/{year}/rreo/{period}/nature",response_model=StateNatureReport)
+    def state_nature(request:Request,uf:Annotated[str,Path(pattern=r"^[A-Z]{2}$")],year:Year,
+                     period:Annotated[int,Path(ge=1,le=6)],version:Version=None):
+        if uf not in STATES:raise HTTPException(422,"UF inválida")
+        info=require_registry().resolve(scope=scope_key("SICONFI",f"BR-{uf}",year,period,ANNEX),
+                                        version=version,allow_synthetic=allow_synthetic)
+        return _render(request,StateNatureReport,annotate(engine.state_nature(info["version"]),info),
+                       cacheable=not info["synthetic"],explicit=version is not None)
+
+    @app.get("/api/v1/states/{uf}/{year}/rreo/{period}/functions",response_model=StateFunctionReport)
+    def state_functions(request:Request,uf:Annotated[str,Path(pattern=r"^[A-Z]{2}$")],year:Year,
+                        period:Annotated[int,Path(ge=1,le=6)],version:Version=None):
+        if uf not in STATES:raise HTTPException(422,"UF inválida")
+        info=require_registry().resolve(scope=scope_key("SICONFI",f"BR-{uf}",year,period,"RREO-Anexo 02"),
+                                        version=version,allow_synthetic=allow_synthetic)
+        return _render(request,StateFunctionReport,annotate(engine.state_functions(info["version"]),info),
+                       cacheable=not info["synthetic"],explicit=version is not None)
 
     @app.get("/api/v1/states/{uf}/{year}/rreo/{period}/cells",response_model=RreoCells)
     def state(request:Request,uf:Annotated[str,Path(pattern=r"^[A-Z]{2}$")],year:Year,

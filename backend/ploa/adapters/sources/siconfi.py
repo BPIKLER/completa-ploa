@@ -52,14 +52,16 @@ def _value(value) -> str | None:
 
 
 def read_rreo(year: int, state: str, period: int, *, fetch: Fetch = get_bytes,
-              pause: Callable[[float], None] = sleep, max_pages: int = 10) -> dict:
+              pause: Callable[[float], None] = sleep, max_pages: int = 10, annex: str = ANNEX) -> dict:
     validate_year(year)
     if state not in STATES or type(period) is not int or not 1 <= period <= 6:
         raise SourceError("UF ou bimestre inválido")
     if type(max_pages) is not int or not 1 <= max_pages <= 20:
         raise SourceError("Limite de páginas inválido")
+    if annex not in (ANNEX, "RREO-Anexo 02"):
+        raise SourceError("Anexo não suportado")
     filters = dict(an_exercicio=year, nr_periodo=period, co_tipo_demonstrativo="RREO",
-                   co_esfera="E", id_ente=STATES[state], no_anexo=ANNEX)
+                   co_esfera="E", id_ente=STATES[state], no_anexo=annex)
     base_url = RREO_ENDPOINT + "?" + urlencode(filters)
     captures, cells, seen = [], [], set()
     offset = 0
@@ -87,7 +89,7 @@ def read_rreo(year: int, state: str, period: int, *, fetch: Fetch = get_bytes,
                 raise SourceError("Campo obrigatório do RREO ausente")
             if (_integer(item["exercicio"]) != year or _integer(item["periodo"]) != period
                     or _integer(item["cod_ibge"]) != STATES[state] or item["uf"] != state
-                    or item["demonstrativo"] != "RREO" or item["anexo"] != ANNEX):
+                    or item["demonstrativo"] != "RREO" or item["anexo"] != annex):
                 raise SourceError("Célula fora do ente, exercício, período ou anexo solicitado")
             key = tuple(item[field] for field in FIELDS)
             if any(value is not None and not isinstance(value, str) for value in key):
@@ -106,5 +108,5 @@ def read_rreo(year: int, state: str, period: int, *, fetch: Fetch = get_bytes,
     digest = sha256(json.dumps([receipt["sha256"] for receipt in captures], separators=(",", ":")).encode()).hexdigest()
     publication = Publication(f"siconfi-rreo-{state}-{year}-{period}-{digest}", f"BR-{state}", year, base_url)
     return {"status": "candidate", "source": "SICONFI", "publication": asdict(publication),
-            "period": period, "annex": ANNEX, "row_count": len(cells), "captures": captures,
+            "period": period, "annex": annex, "row_count": len(cells), "captures": captures,
             "scope": "report_cells_not_additive", "cells": cells}

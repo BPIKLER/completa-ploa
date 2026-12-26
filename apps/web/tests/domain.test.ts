@@ -32,7 +32,7 @@ describe("URL reproduzível", () => {
   });
   it("rejeita parâmetros fora do contrato", () => {
     expect(readSelection("?year=9999&view=evil&uf=ZZ&period=8&version=../secret&page=-5")).toMatchObject(
-      {view:"federal", year:2027, uf:"PR", period:6, version:"", page:0});
+      {view:"federal", year:2026, uf:"PR", period:5, version:"", page:0});
   });
   it("sinaliza links inválidos antes de qualquer consulta, sem substituir versão", () => {
     expect(selectionIssue("?view=federal&year=2025&version=../private")).toBe("version");

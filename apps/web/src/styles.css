@@ -516,3 +516,27 @@ tbody tr:hover{background:#f6faf9}
 @media(prefers-reduced-motion:reduce){.mast-inner nav a{transition:none}}
 
 .offline-banner{background:#e4f1ee;color:#27564e;padding:10px 16px;font-size:.82rem;line-height:1.4;font-weight:650;text-align:center;border-bottom:1px solid #c9dfdb}
+
+/* Classificações combináveis e distribuição por função/natureza. */
+.classification-filters{flex:1 1 100%;min-width:0;border-top:1px solid var(--border);padding-top:14px}
+.classification-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.classification-field{min-width:0;display:grid;align-content:start;gap:6px}
+.classification-field select,.classification-field input{width:100%;min-width:0}
+.classification-field small,.code-field{font-size:.75rem;color:var(--muted)}
+.classification-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.classification-actions span{font-size:.84rem;color:var(--muted)}
+.classification-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.classification-source{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:.85rem;margin:12px 0}
+.classification-total{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#e5f1ef;padding:14px;border-radius:8px;margin-bottom:12px}
+.classification-results{display:grid;gap:10px}
+.classification-result{border:1px solid var(--border);border-radius:10px;padding:13px;min-width:0}
+.classification-result-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.classification-result .function-bar{margin:10px 0;width:100%}
+.classification-result details{font-size:.88rem}
+.classification-result summary{cursor:pointer;color:#186c68;font-weight:650}
+.classification-result ul{list-style:none;padding:0;margin:9px 0}
+.classification-result li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--border);padding:8px 0}
+@media(max-width:1100px){.classification-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.classification-grid{grid-template-columns:1fr}.classification-actions{align-items:stretch;flex-direction:column}.classification-tabs>.button{flex:1 1 100%}.classification-result-head{flex-direction:column;gap:4px}.classification-source{align-items:flex-start}}
+.facet-search{display:grid;gap:6px;padding:8px 0}
+.classification-field details summary{color:#16685f;font-size:.78rem;cursor:pointer;font-weight:650}
