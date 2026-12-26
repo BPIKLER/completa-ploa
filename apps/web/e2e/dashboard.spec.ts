@@ -15,7 +15,8 @@ test("versão sintética federal fixada, filtro, história e proveniência",asyn
   await expect(page.getByRole("heading",{name:"Evidências da publicação"})).toBeVisible();
   await expect(page.getByText("fixture:synthetic",{exact:true})).toBeVisible();
   await page.getByRole("button",{name:"Fechar evidências"}).click();
-  await page.getByLabel("Função orçamentária").selectOption({index:1});
+  await page.getByLabel("Função / área",{exact:true}).selectOption({index:1});
+  await page.getByRole("button",{name:"Aplicar filtros"}).click();
   await expect(page).toHaveURL(/function=\d{2}/);
   await page.goBack();
   await expect(page).not.toHaveURL(/function=/);

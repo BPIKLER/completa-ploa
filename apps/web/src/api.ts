@@ -1,5 +1,6 @@
 import {isMoney,isUF,STAGES,STATES,type Amounts,type Money,type UF} from "./domain";
 import {validIndicators,validCompactIndicators,isReportValue,supportedYears,type StateIndicators,type CompactIndicators} from "./stateIndicators";
+import {isDimension,isCode,DIMENSIONS,type Dimension,type Classifications} from "./classifications";
 import type {Selection} from "./selection";
 export interface Identity { id:string;jurisdiction:string;fiscal_year:number;source_uri:string }
 export interface Capture {url:string;sha256:string;bytes:number;captured_at:string}
@@ -7,6 +8,18 @@ export interface Publication {source:"SIOP"|"SICONFI";scope:string;publication:I
 export interface PublicationPage {total:number;limit:number;offset:number;items:Publication[]}
 interface Result {status:"published";version:string;publication:Identity;scope:string;synthetic:boolean;published_at:string;provenance:string;row_count:number}
 export interface Federal extends Result {amounts_brl:Amounts;functions:{code:string;label:string;row_count:number;amounts_brl:Amounts}[]}
+export interface Option {code:string;label:string}
+export interface Facet {truncated:boolean;options:Option[]}
+export interface FederalExplore extends Result {
+  amounts_brl:Amounts;group_by:Dimension;stage:string;filters:Classifications;group_count:number;limit:number;offset:number;
+  facets:Partial<Record<Dimension,Facet>>;groups:Federal["functions"];
+}
+export type StateStage="approved"|"authorized"|"committed"|"liquidated";
+export type StateFunctionAmounts=Record<StateStage,Money>;
+export interface StateSubfunction {label:string;amounts_brl:StateFunctionAmounts}
+export interface StateFunction extends StateSubfunction {code:string;subfunctions:StateSubfunction[];subfunctions_reconciled:Record<StateStage,boolean>}
+export interface StateFunctions extends Result {methodology:"rreo-anexo02-excluding-intra-v1";totals_brl:StateFunctionAmounts;functions:StateFunction[]}
+export interface StateNature extends Result {methodology:"rreo-anexo01-gnd-excluding-intra-v1";groups:{code:string;label:string;amounts_brl:StateFunctionAmounts&{paid:Money}}[]}
 export interface Cell {anexo:string|null;rotulo:string|null;coluna:string|null;cod_conta:string|null;conta:string|null;value:Money}
 export interface State extends Result {limit:number;offset:number;cells:Cell[];indicators:StateIndicators}
 export type StateAvailability = {uf:UF;status:"available";version:string;row_count:number;published_at:string;synthetic:boolean}
@@ -39,6 +52,36 @@ export function decodeFederal(v:unknown,allowSynthetic:boolean):Federal {
   if(!str(v.provenance)||!Array.isArray(v.functions))invalid();
   for(const f of v.functions){object(f);fields(f,["code","label"],str);if(!count(f.row_count))invalid();amounts(f.amounts_brl);}
   return v as unknown as Federal;
+}
+export function decodeExplore(v:unknown,allowSynthetic:boolean):FederalExplore {
+  shared(v,allowSynthetic);amounts(v.amounts_brl);
+  if(!str(v.provenance)||!str(v.group_by)||!isDimension(v.group_by)||!STAGES.some(s=>s.key===v.stage)||
+     !count(v.group_count)||!count(v.limit)||!count(v.offset)||!Array.isArray(v.groups)||v.groups.length>v.limit)invalid();
+  object(v.facets);object(v.filters);
+  for(const [key,val] of Object.entries(v.filters))if(!isDimension(key)||!str(val)||!isCode(val))invalid();
+  for(const [key,facet] of Object.entries(v.facets)){
+    object(facet);if(!isDimension(key)||typeof facet.truncated!=="boolean"||!Array.isArray(facet.options)||facet.options.length>101)invalid();
+    for(const option of facet.options){object(option);if(!str(option.code)||!str(option.label))invalid();}
+  }
+  for(const row of v.groups){object(row);fields(row,["code","label"],str);if(!count(row.row_count))invalid();amounts(row.amounts_brl);}
+  return v as unknown as FederalExplore;
+}
+const stateStages=["approved","authorized","committed","liquidated"] as const;
+function stateAmounts(v:unknown,paid=false){object(v);fields(v,paid?[...stateStages,"paid"]:[...stateStages],isMoney);}
+function decodeStateFunctions(v:unknown,allowSynthetic:boolean):StateFunctions{
+  shared(v,allowSynthetic);if(v.methodology!=="rreo-anexo02-excluding-intra-v1"||!str(v.provenance)||!Array.isArray(v.functions))invalid();
+  stateAmounts(v.totals_brl);
+  for(const f of v.functions){
+    object(f);fields(f,["code","label"],str);stateAmounts(f.amounts_brl);object(f.subfunctions_reconciled);
+    fields(f.subfunctions_reconciled,[...stateStages],x=>typeof x==="boolean");if(!Array.isArray(f.subfunctions))invalid();
+    for(const sub of f.subfunctions){object(sub);if(!str(sub.label))invalid();stateAmounts(sub.amounts_brl);}
+  }
+  return v as unknown as StateFunctions;
+}
+function decodeNature(v:unknown,allowSynthetic:boolean):StateNature{
+  shared(v,allowSynthetic);if(v.methodology!=="rreo-anexo01-gnd-excluding-intra-v1"||!str(v.provenance)||!Array.isArray(v.groups))invalid();
+  for(const g of v.groups){object(g);fields(g,["code","label"],str);stateAmounts(g.amounts_brl,true);}
+  return v as unknown as StateNature;
 }
 export function decodeState(v:unknown,allowSynthetic:boolean):State {
   shared(v,allowSynthetic);
@@ -135,6 +178,29 @@ export const api={
   },signal),
   comparison:(s:Selection,signal:AbortSignal)=>get(url("states/"+s.year+"/rreo/"+s.period+"/comparison"),v=>{const d=decodeComparison(v,allowSynthetic);if(d.year!==s.year||d.period!==s.period)invalid();return d;},signal),
   history:(s:Selection,signal:AbortSignal)=>get(url("states/"+s.uf+"/"+s.year+"/rreo/"+s.period+"/history"),v=>{const d=decodeHistory(v,allowSynthetic);if(d.uf!==s.uf||d.year!==s.year||d.period!==s.period)invalid();return d;},signal),
+  options:(s:Selection,dimension:Dimension,term:string,signal:AbortSignal)=>get(url("federal/"+s.year+"/options",{version:s.version,...s.classifications,function:s.function,dimension,term}),v=>{
+    object(v);if(v.dimension!==dimension||!str(v.version)||s.version&&v.version!==s.version||typeof v.truncated!=="boolean"||!Array.isArray(v.options)||v.options.length>100)invalid();
+    for(const o of v.options){object(o);if(!str(o.code)||!str(o.label))invalid();}
+    return v as unknown as Facet;
+  },signal),
+  explore:(s:Selection,signal:AbortSignal)=>get(url("federal/"+s.year+"/explore",{version:s.version,...s.classifications,function:s.function,group_by:s.group,stage:s.stage,limit:String(PAGE_SIZE),offset:String(s.page*PAGE_SIZE)}),v=>{
+    const d=decodeExplore(v,allowSynthetic);
+    const wanted={...s.classifications,...(s.function?{function:s.function}:{})};
+    if(d.publication.fiscal_year!==s.year||d.publication.jurisdiction!=="BR"||s.version&&d.version!==s.version||
+      d.group_by!==s.group||d.stage!==s.stage||d.offset!==s.page*PAGE_SIZE||Object.keys(d.filters).length!==Object.keys(wanted).length||
+      Object.entries(wanted).some(([k,val])=>d.filters[k as Dimension]!==val))invalid();
+    return d;
+  },signal),
+  stateFunctions:(s:Selection,signal:AbortSignal)=>get(url("states/"+s.uf+"/"+s.year+"/rreo/"+s.period+"/functions",{version:s.functionVersion}),v=>{
+    const d=decodeStateFunctions(v,allowSynthetic);
+    if(d.publication.fiscal_year!==s.year||d.publication.jurisdiction!=="BR-"+s.uf||s.functionVersion&&d.version!==s.functionVersion)invalid();
+    return d;
+  },signal),
+  stateNature:(s:Selection,signal:AbortSignal)=>get(url("states/"+s.uf+"/"+s.year+"/rreo/"+s.period+"/nature",{version:s.version}),v=>{
+    const d=decodeNature(v,allowSynthetic);
+    if(d.publication.fiscal_year!==s.year||d.publication.jurisdiction!=="BR-"+s.uf||s.version&&d.version!==s.version)invalid();
+    return d;
+  },signal),
   federal:(s:Selection,signal:AbortSignal)=>get(url("federal/"+s.year+"/overview",{version:s.version,function:s.function}),v=>decodeFederal(v,allowSynthetic),signal),
   state:(s:Selection,signal:AbortSignal)=>get(url("states/"+s.uf+"/"+s.year+"/rreo/"+s.period+"/cells",{version:s.version,account:s.account,limit:String(PAGE_SIZE),offset:String(s.page*PAGE_SIZE)}),v=>{
     const data=decodeState(v,allowSynthetic);

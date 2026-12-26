@@ -210,16 +210,17 @@ def stage_siop(catalog: Catalog, year: int, *, fetch: Fetch = get_bytes):
     return catalog._stage(candidate, recorded, data_kind="source" if fetch is get_bytes else "synthetic")
 
 
-def stage_rreo(catalog: Catalog, year: int, state: str, period: int, *, fetch: Fetch = get_bytes):
+def stage_rreo(catalog: Catalog, year: int, state: str, period: int, *, fetch: Fetch = get_bytes, annex="RREO-Anexo 01"):
     import pyarrow as pa
     import pyarrow.parquet as pq
     from ploa.adapters.sources.siconfi import read_rreo
     recorded, recording_fetch = _recording(fetch)
-    candidate = read_rreo(year, state, period, fetch=recording_fetch)
+    candidate = read_rreo(year, state, period, fetch=recording_fetch, annex=annex)
     schema = pa.schema([("ordinal", pa.int64())] +
                        [(field, pa.string()) for field in ("anexo", "rotulo", "coluna", "cod_conta", "conta", "value")])
     from ploa.domain.state_indicators import indicators
-    candidate["indicator_projection"] = indicators(year, candidate["cells"])
+    if annex=="RREO-Anexo 01":
+        candidate["indicator_projection"] = indicators(year, candidate["cells"])
     table = pa.Table.from_pylist([{"ordinal": i, **cell} for i, cell in enumerate(candidate["cells"])], schema=schema)
     out = pa.BufferOutputStream()
     pq.write_table(table, out, compression="zstd")
@@ -251,6 +252,31 @@ def verify_indicator_projection(version: Version):
             raise CatalogError("Projeção dos indicadores não concilia com o JSON original")
     except (ValueError, KeyError, TypeError, OSError) as exc:
         raise CatalogError("Projeção dos indicadores não conciliada") from exc
+
+
+def verify_state_function_report(version: Version):
+    """Antes da aprovação, concilia o Parquet com os JSON originais e o Anexo 02."""
+    m=version.manifest
+    if m.get("annex")!="RREO-Anexo 02" or m["source"]!="SICONFI":
+        return
+    import pyarrow.parquet as pq
+    from decimal import Decimal
+    from ploa.adapters.sources.siconfi import FIELDS, _value
+    from ploa.domain.state_functions import functions
+    try:
+        original=[]
+        for receipt in m["captures"]:
+            page=json.loads((version.path.parent/receipt["filename"]).read_bytes(),parse_float=Decimal)
+            for item in page["items"]:
+                original.append({**{field:item[field] for field in FIELDS},"value":_value(item["valor"])})
+        derived=pq.read_table(version.path).to_pylist()
+        if len(original)!=m["row_count"] or derived!=[{"ordinal":i,**cell} for i,cell in enumerate(original)]:
+            raise CatalogError("Anexo 02 não concilia com evidência original")
+        report=functions(m["publication"]["fiscal_year"],original)
+        if not any(value is not None for value in report["totals_brl"].values()):
+            raise CatalogError("Nenhuma etapa do Anexo 02 conciliada")
+    except (KeyError,ValueError,TypeError,OSError) as exc:
+        raise CatalogError("Anexo 02 não verificável") from exc
 
 
 def stage_state_legal(catalog: Catalog, *, stage: str, fetch: Fetch = get_bytes):

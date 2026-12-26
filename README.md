@@ -218,3 +218,42 @@ A homologação de carga, infraestrutura Docker e matriz de navegadores
 ficam em execução manual no GitHub Actions nesta fase, preservando os
 testes e seus cenários. O CI automático mantém contratos leves e a
 compilação. [ADR-0012](docs/adr/0012-single-user-frontend.md).
+
+## Exploração por classificações e primeira coleta oficial
+
+Federal: combine oito dimensões, alterne agrupamento e etapa; busque outras
+opções por código ou descrição. Estados: cada UF tem consultas independentes
+por função/subfunção (Anexo 02) e natureza/GND (Anexo 01). Não cruzar os
+totais desses anexos, nem tratar valores ausentes como zero. Veja
+[ADR-0013](docs/adr/0013-combinable-classifications.md) e
+[recibos oficiais 2026 b5](docs/audits/classifications-2026-b5.json).
+
+Coleta de operador, serial, limitada e **sem aprovação ou ativação**:
+
+```sh
+PYTHONPATH=backend python -m ploa.classification_inventory \
+  --root ./var/ploa --year 2026 --period 5 --report ./var/review-2026-b5.json
+```
+
+Use `--uf PR` (repetível) para um subconjunto, e `--skip-federal` para
+somente anexos estaduais. O relatório contém recibos, contagens, conciliações e
+eventuais falhas. A execução não altera uma publicação já ativada.
+
+Depois de revisar os arquivos e os recibos, o **operador responsável** pode
+registrar revisão explícita, e só depois ativar o conjunto do relatório
+(duas operações separadas; retome a operação se interrompida):
+
+```sh
+PYTHONPATH=backend python -m ploa.review_inventory \
+  --root ./var/ploa --report ./var/review-2026-b5.json approve \
+  --confirm-reviewed --reviewer "NOME DO RESPONSÁVEL" \
+  --public-review-reference "REFERÊNCIA DA REVISÃO" --reason "JUSTIFICATIVA"
+PYTHONPATH=backend python -m ploa.review_inventory \
+  --root ./var/ploa --report ./var/review-2026-b5.json activate --confirm-activation
+bash scripts/start-local.sh
+```
+
+Não utilize a opção de confirmação para candidatos não revisados. Não há
+homologação de escala nesta etapa nem ativação de dados públicos ou implantação
+no servidor. A primeira utilização local está configurada para 2026 e o 5º
+bimestre, que correspondem ao recorte desta coleta.

@@ -21,7 +21,8 @@ def main(argv=None):
     rreo.add_argument("--year", type=int, required=True)
     rreo.add_argument("--uf", required=True)
     rreo.add_argument("--period", type=int, required=True)
-    for name in ("query-siop", "query-rreo", "verify"):
+    rreo.add_argument("--annex",choices=("01","02"),default="01")
+    for name in ("query-siop", "query-rreo", "query-state-functions", "verify"):
         cmd = commands.add_parser(name)
         cmd.add_argument("--version", required=True)
         if name == "query-siop":
@@ -44,7 +45,7 @@ def main(argv=None):
             version = stage_siop(catalog, args.year)
             result = catalog.load(version, verify=True).manifest
         elif args.command == "stage-rreo":
-            version = stage_rreo(catalog, args.year, args.uf, args.period)
+            version = stage_rreo(catalog, args.year, args.uf, args.period, annex="RREO-Anexo "+args.annex)
             result = catalog.load(version, verify=True).manifest
         elif args.command == "stage-state-legal":
             version=stage_state_legal(catalog,stage=args.stage)
@@ -57,6 +58,8 @@ def main(argv=None):
             result = {"versions": catalog.versions(), "bytes": catalog.usage_bytes()}
         elif args.command == "query-siop":
             result = AnalyticsEngine(catalog).siop(args.version, function=args.function)
+        elif args.command == "query-state-functions":
+            result = AnalyticsEngine(catalog).state_functions(args.version)
         else:
             result = AnalyticsEngine(catalog).rreo(args.version, account=args.account, limit=args.limit, offset=args.offset)
     except (CatalogError, SourceError, CacheBusy, ValueError, OSError) as error:

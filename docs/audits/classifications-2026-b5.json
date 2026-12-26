@@ -1,0 +1,1620 @@
+{
+  "year": 2026,
+  "period": 5,
+  "catalog_bytes": 27260830,
+  "results": [
+    {
+      "version": "siop-2026-affbacaebe32c3f0187a4dbcd261bdc69ee96c3f84f861ea361df4b7b000ff34-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siop-2026-affbacaebe32c3f0187a4dbcd261bdc69ee96c3f84f861ea361df4b7b000ff34",
+        "jurisdiction": "BR",
+        "source_uri": "https://www1.siop.planejamento.gov.br/downloads/rdf/loa2026.parquet"
+      },
+      "row_count": 79766,
+      "captures": [
+        {
+          "bytes": 321,
+          "captured_at": "2026-12-26T14:34:40.237341+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "8cfdcedc6711ec1251785fcda7d19328ebc762680f2d0191009881208ac24d12",
+          "url": "https://www1.siop.planejamento.gov.br/downloads/rdf/loa2026.sha256"
+        },
+        {
+          "bytes": 1917994,
+          "captured_at": "2026-12-26T14:34:43.061736+00:00",
+          "filename": "official.parquet",
+          "sha256": "affbacaebe32c3f0187a4dbcd261bdc69ee96c3f84f861ea361df4b7b000ff34",
+          "url": "https://www1.siop.planejamento.gov.br/downloads/rdf/loa2026.parquet"
+        }
+      ],
+      "annex": null,
+      "status": "candidate",
+      "dimensions": [
+        "function",
+        "subfunction",
+        "economic",
+        "nature",
+        "agency",
+        "unit",
+        "program",
+        "action"
+      ],
+      "amounts_brl": {
+        "proposed": "6332155956312.00",
+        "congress_approved": "6344718539207.00",
+        "approved": "6344324749874.00",
+        "authorized": "6573424413785.00",
+        "committed": "5990894420790.10",
+        "liquidated": "5716695539200.81",
+        "paid": "5664845787823.29"
+      }
+    },
+    {
+      "version": "siconfi-rreo-AC-2026-5-8443fb75c4657ee3e0bf6ecd1adb1faf3bd3e736b9e0d9c935916fb09456f180-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-AC-2026-5-8443fb75c4657ee3e0bf6ecd1adb1faf3bd3e736b9e0d9c935916fb09456f180",
+        "jurisdiction": "BR-AC",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=12&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 600,
+      "captures": [
+        {
+          "bytes": 208801,
+          "captured_at": "2026-12-26T14:40:02.077405+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "74e38ed3c2ef95bd24dd76f64033e3706ec49e2ee8b9ef774c70f157d0364f0a",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=12&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "AC",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-AC-2026-5-62d03d0fd3252c5345b78e2fd7abcf50f7d16a400c31c3af806f6b30ea1cb024-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-AC-2026-5-62d03d0fd3252c5345b78e2fd7abcf50f7d16a400c31c3af806f6b30ea1cb024",
+        "jurisdiction": "BR-AC",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=12&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1970,
+      "captures": [
+        {
+          "bytes": 739502,
+          "captured_at": "2026-12-26T14:40:08.940668+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "73f91b7db838a20b72e13d16ffd2ff05cda22cff118e29e3df4e9d9c334a55a9",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=12&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "AC",
+      "status": "candidate",
+      "function_count": 27,
+      "totals_brl": {
+        "approved": "12676441404.47",
+        "authorized": "14102027853.41",
+        "committed": "11366347580.31",
+        "liquidated": "10372604325.53"
+      },
+      "reconciled_subfunctions": {
+        "approved": 26,
+        "authorized": 26,
+        "committed": 26,
+        "liquidated": 26
+      }
+    },
+    {
+      "version": "siconfi-rreo-AL-2026-5-6619069602eb7d4f8ad31beb7d3409d3e85c8875d47236ccb5db0afe92a226d8-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-AL-2026-5-6619069602eb7d4f8ad31beb7d3409d3e85c8875d47236ccb5db0afe92a226d8",
+        "jurisdiction": "BR-AL",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=27&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 533,
+      "captures": [
+        {
+          "bytes": 187118,
+          "captured_at": "2026-12-26T14:40:18.876142+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "0ed03e091e317a98764012e4d084bf379437019fd9670b6c2531159dd515543b",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=27&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "AL",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-AL-2026-5-105cbbd45765772e5138788ff863d9a4f5cd601ac53122424535d84bb2769d77-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-AL-2026-5-105cbbd45765772e5138788ff863d9a4f5cd601ac53122424535d84bb2769d77",
+        "jurisdiction": "BR-AL",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=27&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1635,
+      "captures": [
+        {
+          "bytes": 619790,
+          "captured_at": "2026-12-26T14:40:24.880781+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "1ecd9b32f2593bff54146d027d60f2aa9f9410b43ea8a171294ab54dbc5dc404",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=27&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "AL",
+      "status": "candidate",
+      "function_count": 27,
+      "totals_brl": {
+        "approved": "20183604218.00",
+        "authorized": "22221478806.00",
+        "committed": "16986653423.88",
+        "liquidated": "15833712883.36"
+      },
+      "reconciled_subfunctions": {
+        "approved": 26,
+        "authorized": 26,
+        "committed": 25,
+        "liquidated": 25
+      }
+    },
+    {
+      "version": "siconfi-rreo-AM-2026-5-c7108ae3f23ed57a4daea8f3aa6b65f52de0d1f62d1092d67da15588852c7f90-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-AM-2026-5-c7108ae3f23ed57a4daea8f3aa6b65f52de0d1f62d1092d67da15588852c7f90",
+        "jurisdiction": "BR-AM",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=13&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 523,
+      "captures": [
+        {
+          "bytes": 184782,
+          "captured_at": "2026-12-26T14:40:29.468032+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "984a8e800011ee1fccfc4b20f1a825caf046513a635c2f22b22fb5fc45f8b383",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=13&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "AM",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-AM-2026-5-11a6d89571445a68f1aeba29ca21de04c64c6acdc0b395ecf26e89ddecea738c-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-AM-2026-5-11a6d89571445a68f1aeba29ca21de04c64c6acdc0b395ecf26e89ddecea738c",
+        "jurisdiction": "BR-AM",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=13&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1860,
+      "captures": [
+        {
+          "bytes": 709456,
+          "captured_at": "2026-12-26T14:40:34.944049+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "7458692e1bfb721b5dd45dd13f4900699e3d9f14c2a0b9473fc815b8d89c940b",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=13&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "AM",
+      "status": "candidate",
+      "function_count": 26,
+      "totals_brl": {
+        "approved": "35671163000.00",
+        "authorized": "41930204844.78",
+        "committed": "31927541931.55",
+        "liquidated": "29174015036.73"
+      },
+      "reconciled_subfunctions": {
+        "approved": 25,
+        "authorized": 25,
+        "committed": 25,
+        "liquidated": 25
+      }
+    },
+    {
+      "version": "siconfi-rreo-AP-2026-5-9c89f2fcf5e9c3ea2323a768fbd2d2a5babc0e03610ee7d6693ebb0c62e39370-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-AP-2026-5-9c89f2fcf5e9c3ea2323a768fbd2d2a5babc0e03610ee7d6693ebb0c62e39370",
+        "jurisdiction": "BR-AP",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=16&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 456,
+      "captures": [
+        {
+          "bytes": 158485,
+          "captured_at": "2026-12-26T14:40:40.303942+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "b2dc58bc895e4a777cf9a743012c7cd73174de71e930ad23791db8e4964e8dfc",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=16&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "AP",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-AP-2026-5-bb5ab6b3343b3d1f7e59bd34f1811fee1a2545d3fe55330787b6e07b466b7535-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-AP-2026-5-bb5ab6b3343b3d1f7e59bd34f1811fee1a2545d3fe55330787b6e07b466b7535",
+        "jurisdiction": "BR-AP",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=16&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1445,
+      "captures": [
+        {
+          "bytes": 544987,
+          "captured_at": "2026-12-26T14:40:46.005536+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "4be3138906fa7a7a929765c122e61c5c71697f80f3acc15761cb0a8e75071d00",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=16&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "AP",
+      "status": "candidate",
+      "function_count": 27,
+      "totals_brl": {
+        "approved": "12030859062.00",
+        "authorized": "13099682176.00",
+        "committed": "10004175402.68",
+        "liquidated": "9018497533.69"
+      },
+      "reconciled_subfunctions": {
+        "approved": 26,
+        "authorized": 26,
+        "committed": 26,
+        "liquidated": 25
+      }
+    },
+    {
+      "version": "siconfi-rreo-BA-2026-5-f0106147cedce0c4a3bdca87ebb2d9c738dd5a2ca02e855ff74d2e1ae38ec995-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-BA-2026-5-f0106147cedce0c4a3bdca87ebb2d9c738dd5a2ca02e855ff74d2e1ae38ec995",
+        "jurisdiction": "BR-BA",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=29&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 565,
+      "captures": [
+        {
+          "bytes": 197396,
+          "captured_at": "2026-12-26T14:40:50.908648+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "972c278c3197f8325c19ee81cc1066cc2c67550df42f112f7666e07813fe9d4f",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=29&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "BA",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-BA-2026-5-5ed4761d3bf58e0d829efd5ab5b4b9a48443e49553f2a848493bf21a1ab0eca4-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-BA-2026-5-5ed4761d3bf58e0d829efd5ab5b4b9a48443e49553f2a848493bf21a1ab0eca4",
+        "jurisdiction": "BR-BA",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=29&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 2147,
+      "captures": [
+        {
+          "bytes": 813620,
+          "captured_at": "2026-12-26T14:40:57.792386+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "943bdf5bffd9bb903d9e24193cf643bde706dac96594b00f9e262cc8ececc094",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=29&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "BA",
+      "status": "candidate",
+      "function_count": 27,
+      "totals_brl": {
+        "approved": "72035504457.00",
+        "authorized": "93730938099.00",
+        "committed": "68459224016.96",
+        "liquidated": "64658347148.11"
+      },
+      "reconciled_subfunctions": {
+        "approved": 26,
+        "authorized": 26,
+        "committed": 26,
+        "liquidated": 26
+      }
+    },
+    {
+      "version": "siconfi-rreo-CE-2026-5-fa833b25bffe7264e845b5ce294917673ed0138733992fb810c90b0d0fe6be5f-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-CE-2026-5-fa833b25bffe7264e845b5ce294917673ed0138733992fb810c90b0d0fe6be5f",
+        "jurisdiction": "BR-CE",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=23&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 571,
+      "captures": [
+        {
+          "bytes": 200876,
+          "captured_at": "2026-12-26T14:41:04.028371+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "47aea4f9319d1b0f5c6d6fabaccb61a5e3c80a02b15a807bf48d09287d1a518a",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=23&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "CE",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-CE-2026-5-84a3f038dc5b0a77bea5b6de57680545202c206a45186909568b340872238173-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-CE-2026-5-84a3f038dc5b0a77bea5b6de57680545202c206a45186909568b340872238173",
+        "jurisdiction": "BR-CE",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=23&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 2252,
+      "captures": [
+        {
+          "bytes": 852972,
+          "captured_at": "2026-12-26T14:41:09.912716+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "c673387fab7344c77c74b25af971f2495838e3d913ff2d0bbe92818d8291ffc3",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=23&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "CE",
+      "status": "candidate",
+      "function_count": 28,
+      "totals_brl": {
+        "approved": "47110815251.00",
+        "authorized": "54576872201.89",
+        "committed": "40381190122.60",
+        "liquidated": "38854250559.68"
+      },
+      "reconciled_subfunctions": {
+        "approved": 27,
+        "authorized": 27,
+        "committed": 26,
+        "liquidated": 26
+      }
+    },
+    {
+      "version": "siconfi-rreo-DF-2026-5-2a5c46c5e969ddf3fe88315245ed2042da56bc3dddda33d4f4f02342bec750bc-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-DF-2026-5-2a5c46c5e969ddf3fe88315245ed2042da56bc3dddda33d4f4f02342bec750bc",
+        "jurisdiction": "BR-DF",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=53&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 618,
+      "captures": [
+        {
+          "bytes": 217876,
+          "captured_at": "2026-12-26T14:41:19.544525+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "00a41e08bdf79179770e2e0462d75d42a4370865d7d254febc0bfa6de48827fc",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=53&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "DF",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-DF-2026-5-48240c08a3c7e30e6a2bf5ece2fe5997d3ca33a9d4909045cde4e9f4474cfca5-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-DF-2026-5-48240c08a3c7e30e6a2bf5ece2fe5997d3ca33a9d4909045cde4e9f4474cfca5",
+        "jurisdiction": "BR-DF",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=53&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1961,
+      "captures": [
+        {
+          "bytes": 742453,
+          "captured_at": "2026-12-26T14:41:27.680089+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "5b1bfa107126f019a898bda6fc13a1957ab06df3512746d4177929261dd22069",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=53&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "DF",
+      "status": "candidate",
+      "function_count": 25,
+      "totals_brl": {
+        "approved": "40391931926.00",
+        "authorized": "45957907399.00",
+        "committed": "35466211584.68",
+        "liquidated": "32714772913.53"
+      },
+      "reconciled_subfunctions": {
+        "approved": 24,
+        "authorized": 24,
+        "committed": 22,
+        "liquidated": 22
+      }
+    },
+    {
+      "version": "siconfi-rreo-ES-2026-5-87a89dc6d6395117b083e4c79f928ec97c386d1989689be2040a24a2cb2a3a8f-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-ES-2026-5-87a89dc6d6395117b083e4c79f928ec97c386d1989689be2040a24a2cb2a3a8f",
+        "jurisdiction": "BR-ES",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=32&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 595,
+      "captures": [
+        {
+          "bytes": 214718,
+          "captured_at": "2026-12-26T14:41:35.033554+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "a89baf1ea8eaac388b6ab8c2759cbe6d1efe13cebda8a383a1219202c16f7c57",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=32&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "ES",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-ES-2026-5-0c8e6669af2e2f9f6394b27f36646d9a15860c2773141ba716d04bc6f471e1dd-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-ES-2026-5-0c8e6669af2e2f9f6394b27f36646d9a15860c2773141ba716d04bc6f471e1dd",
+        "jurisdiction": "BR-ES",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=32&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1891,
+      "captures": [
+        {
+          "bytes": 733706,
+          "captured_at": "2026-12-26T14:41:42.097201+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "9603c78015ec67df88f1128a37b2bdfbc3d1e0e275891de4f0aba30c4bd5423f",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=32&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "ES",
+      "status": "candidate",
+      "function_count": 25,
+      "totals_brl": {
+        "approved": "30718170124.00",
+        "authorized": "35197894474.80",
+        "committed": "30465587622.97",
+        "liquidated": "25040145954.72"
+      },
+      "reconciled_subfunctions": {
+        "approved": 24,
+        "authorized": 24,
+        "committed": 24,
+        "liquidated": 24
+      }
+    },
+    {
+      "version": "siconfi-rreo-GO-2026-5-392cd1ded80a9dc83794b726866a1db4d96c06a293c3284a482437b0b3d3870d-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-GO-2026-5-392cd1ded80a9dc83794b726866a1db4d96c06a293c3284a482437b0b3d3870d",
+        "jurisdiction": "BR-GO",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=52&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 578,
+      "captures": [
+        {
+          "bytes": 202840,
+          "captured_at": "2026-12-26T14:41:47.134801+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "96c4e54926d62d6b9b7d908c0b8fc047414c79987d7ffcbbefc62fe5b8856b94",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=52&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "GO",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-GO-2026-5-19620e261d19989dd2c2ba3a1dcbf0a576cb21ec6b5acad3648ba4328ed024fc-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-GO-2026-5-19620e261d19989dd2c2ba3a1dcbf0a576cb21ec6b5acad3648ba4328ed024fc",
+        "jurisdiction": "BR-GO",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=52&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1693,
+      "captures": [
+        {
+          "bytes": 641678,
+          "captured_at": "2026-12-26T14:41:52.477411+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "3c462c207d7b208e43679878cd017c01e66909f2c6486a9d9912bef18accaf12",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=52&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "GO",
+      "status": "candidate",
+      "function_count": 25,
+      "totals_brl": {
+        "approved": "49665717184.98",
+        "authorized": "55280654581.74",
+        "committed": "46356374894.25",
+        "liquidated": "40485865935.85"
+      },
+      "reconciled_subfunctions": {
+        "approved": 24,
+        "authorized": 24,
+        "committed": 24,
+        "liquidated": 24
+      }
+    },
+    {
+      "version": "siconfi-rreo-MA-2026-5-d1b545bf247bc3887eb163f88607be7ba5b8eb321cd0d435e8e67ee0f9d6934d-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-MA-2026-5-d1b545bf247bc3887eb163f88607be7ba5b8eb321cd0d435e8e67ee0f9d6934d",
+        "jurisdiction": "BR-MA",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=21&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 497,
+      "captures": [
+        {
+          "bytes": 176558,
+          "captured_at": "2026-12-26T14:41:59.160032+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "3fd00c5c08bf6814829429feffd0d30022bfbb30de61581e3d9ff39433f1d226",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=21&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "MA",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-MA-2026-5-9b9b5babb8e15200c5e03f120a026e0439cbd94bf13706192c59b19767e78000-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-MA-2026-5-9b9b5babb8e15200c5e03f120a026e0439cbd94bf13706192c59b19767e78000",
+        "jurisdiction": "BR-MA",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=21&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1691,
+      "captures": [
+        {
+          "bytes": 645898,
+          "captured_at": "2026-12-26T14:42:05.040952+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "a1c444ea7ce48345d8c4356d943ed5c53099b54ed316ec12a9c36d5dca2c140e",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=21&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "MA",
+      "status": "candidate",
+      "function_count": 26,
+      "totals_brl": {
+        "approved": "36638033122.00",
+        "authorized": "42009456238.00",
+        "committed": "33797211021.68",
+        "liquidated": "32139150503.20"
+      },
+      "reconciled_subfunctions": {
+        "approved": 25,
+        "authorized": 25,
+        "committed": 24,
+        "liquidated": 24
+      }
+    },
+    {
+      "version": "siconfi-rreo-MG-2026-5-d4d3b7ed4e2f7c819d8c9151338586ca35d4b9fabbab6aa3892ed8b366a4c776-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-MG-2026-5-d4d3b7ed4e2f7c819d8c9151338586ca35d4b9fabbab6aa3892ed8b366a4c776",
+        "jurisdiction": "BR-MG",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=31&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 671,
+      "captures": [
+        {
+          "bytes": 241520,
+          "captured_at": "2026-12-26T14:42:12.028211+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "0f7919f4da612e8c0d2d1721dde23bb706db6a5287663760d1ed0f8213083008",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=31&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "MG",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-MG-2026-5-a87fc1f67a66b7f7f13342450318d7efe9455ee9c04d2f759ecbce82fc3ff429-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-MG-2026-5-a87fc1f67a66b7f7f13342450318d7efe9455ee9c04d2f759ecbce82fc3ff429",
+        "jurisdiction": "BR-MG",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=31&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 2045,
+      "captures": [
+        {
+          "bytes": 790052,
+          "captured_at": "2026-12-26T14:42:19.980669+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "4dffd9c6d23a7195a2b39d6eda2031a99e7550da0abf1a0a3ef4c620940ee796",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=31&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "MG",
+      "status": "candidate",
+      "function_count": 27,
+      "totals_brl": {
+        "approved": "132363946742.00",
+        "authorized": "138538376694.02",
+        "committed": "101267712364.91",
+        "liquidated": "95138493516.47"
+      },
+      "reconciled_subfunctions": {
+        "approved": 26,
+        "authorized": 26,
+        "committed": 26,
+        "liquidated": 26
+      }
+    },
+    {
+      "version": "siconfi-rreo-MS-2026-5-cafc0f0fc1b191efdd4a821ab30f3ab21949a7481c2085f3885199348462daab-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-MS-2026-5-cafc0f0fc1b191efdd4a821ab30f3ab21949a7481c2085f3885199348462daab",
+        "jurisdiction": "BR-MS",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=50&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 593,
+      "captures": [
+        {
+          "bytes": 215515,
+          "captured_at": "2026-12-26T14:42:25.128262+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "623cf413f07803abaf5a9abaad9a69a2b94e6f4e0ad1c9adf5b813e0b5454e34",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=50&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "MS",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-MS-2026-5-e99a74696838eed1ec01d15ef43338c6bebbc111cbc8002063743daae1e8e617-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-MS-2026-5-e99a74696838eed1ec01d15ef43338c6bebbc111cbc8002063743daae1e8e617",
+        "jurisdiction": "BR-MS",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=50&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1769,
+      "captures": [
+        {
+          "bytes": 690398,
+          "captured_at": "2026-12-26T14:42:43.526568+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "113f075a7763263f8f7bbc5a0dccca6d82272ce3e45bed83b3f85e03b0d759f2",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=50&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "MS",
+      "status": "candidate",
+      "function_count": 26,
+      "totals_brl": {
+        "approved": "25267496464.00",
+        "authorized": "29194539904.13",
+        "committed": "24066428941.24",
+        "liquidated": "21970051492.89"
+      },
+      "reconciled_subfunctions": {
+        "approved": 25,
+        "authorized": 24,
+        "committed": 23,
+        "liquidated": 23
+      }
+    },
+    {
+      "version": "siconfi-rreo-MT-2026-5-839504f83883604a80d818c15b5a14fa36cbb198c3815310fefe643076bf2fb3-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-MT-2026-5-839504f83883604a80d818c15b5a14fa36cbb198c3815310fefe643076bf2fb3",
+        "jurisdiction": "BR-MT",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=51&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 602,
+      "captures": [
+        {
+          "bytes": 212769,
+          "captured_at": "2026-12-26T14:42:52.288056+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "865fb9af87571c764351b608954039f2e7c4a87a1a58e4529033984ff4a37e8f",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=51&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "MT",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-MT-2026-5-9b7897efd4c7eff3b58c26676626d7fffbcad31305e28af92b8551578fae0193-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-MT-2026-5-9b7897efd4c7eff3b58c26676626d7fffbcad31305e28af92b8551578fae0193",
+        "jurisdiction": "BR-MT",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=51&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1860,
+      "captures": [
+        {
+          "bytes": 714043,
+          "captured_at": "2026-12-26T14:42:57.414967+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "4239ec31170632aa2c434e081b7d7eee0f563dfb2483f454a9eacdbb6efa61f1",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=51&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "MT",
+      "status": "candidate",
+      "function_count": 26,
+      "totals_brl": {
+        "approved": "37483603012.00",
+        "authorized": "45139123161.06",
+        "committed": "35975061694.61",
+        "liquidated": "31680460878.92"
+      },
+      "reconciled_subfunctions": {
+        "approved": 25,
+        "authorized": 25,
+        "committed": 25,
+        "liquidated": 25
+      }
+    },
+    {
+      "version": "siconfi-rreo-PA-2026-5-27f41cfe03cde058b1d81daaf8c2b61f98efbb6262c87c3b7b8ecd52ef3b6634-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-PA-2026-5-27f41cfe03cde058b1d81daaf8c2b61f98efbb6262c87c3b7b8ecd52ef3b6634",
+        "jurisdiction": "BR-PA",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=15&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 541,
+      "captures": [
+        {
+          "bytes": 189050,
+          "captured_at": "2026-12-26T14:43:02.684146+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "3807a34893f0a81440b748e20708cbd533f1470951cb23e60a2f040025a13057",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=15&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "PA",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-PA-2026-5-426074370fb36a09751d853acaf021a6de8b453717fa135f079364d1435dc564-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-PA-2026-5-426074370fb36a09751d853acaf021a6de8b453717fa135f079364d1435dc564",
+        "jurisdiction": "BR-PA",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=15&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 2022,
+      "captures": [
+        {
+          "bytes": 765179,
+          "captured_at": "2026-12-26T14:43:09.361511+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "cb7a3dbbf80ce1ed373b7234ffd66c4a6259235183c5cdfd1548914490ec81e9",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=15&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "PA",
+      "status": "candidate",
+      "function_count": 27,
+      "totals_brl": {
+        "approved": "49927635523.00",
+        "authorized": "53836577380.22",
+        "committed": "41022372832.07",
+        "liquidated": "39761620196.00"
+      },
+      "reconciled_subfunctions": {
+        "approved": 26,
+        "authorized": 26,
+        "committed": 26,
+        "liquidated": 26
+      }
+    },
+    {
+      "version": "siconfi-rreo-PB-2026-5-99450075e3af0f57d591b6738b8e7f91b082520719607b3838cdbd2c26c95403-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-PB-2026-5-99450075e3af0f57d591b6738b8e7f91b082520719607b3838cdbd2c26c95403",
+        "jurisdiction": "BR-PB",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=25&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 593,
+      "captures": [
+        {
+          "bytes": 208033,
+          "captured_at": "2026-12-26T14:43:16.388178+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "360c2f4262a8a22fd1aeeea3b1be27baf1df453773c75d4ce1a09be4ad40f761",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=25&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "PB",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-PB-2026-5-2d1c7095c5a5ec830b2e388721e1a44f98376fbc5845ec37af616421965eef65-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-PB-2026-5-2d1c7095c5a5ec830b2e388721e1a44f98376fbc5845ec37af616421965eef65",
+        "jurisdiction": "BR-PB",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=25&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1900,
+      "captures": [
+        {
+          "bytes": 722975,
+          "captured_at": "2026-12-26T14:43:21.732779+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "b3da08ae00acf42aab43f1aa08941bdece6798d4e7ff17bffcd7d934422db661",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=25&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "PB",
+      "status": "candidate",
+      "function_count": 27,
+      "totals_brl": {
+        "approved": "23578785573.80",
+        "authorized": "29228251999.78",
+        "committed": "21850708580.46",
+        "liquidated": "21097743352.54"
+      },
+      "reconciled_subfunctions": {
+        "approved": 26,
+        "authorized": 26,
+        "committed": 26,
+        "liquidated": 26
+      }
+    },
+    {
+      "version": "siconfi-rreo-PE-2026-5-c7a3dae7e62ad7b0cc4cb8ce9efd976407647f627691acce68102a1802b36aea-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-PE-2026-5-c7a3dae7e62ad7b0cc4cb8ce9efd976407647f627691acce68102a1802b36aea",
+        "jurisdiction": "BR-PE",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=26&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 647,
+      "captures": [
+        {
+          "bytes": 229723,
+          "captured_at": "2026-12-26T14:43:26.832107+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "11041809da4e27d0c657c3f0d473f1dbb3273dd2a1f01a1e7f98c9201bca1d1a",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=26&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "PE",
+      "status": "candidate",
+      "available_gnd_values": 31
+    },
+    {
+      "version": "siconfi-rreo-PE-2026-5-155aacd2f98c97f8f5b7f088ae59bc957c647032bd552288945b7fb92c3a6a04-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-PE-2026-5-155aacd2f98c97f8f5b7f088ae59bc957c647032bd552288945b7fb92c3a6a04",
+        "jurisdiction": "BR-PE",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=26&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1821,
+      "captures": [
+        {
+          "bytes": 697977,
+          "captured_at": "2026-12-26T14:43:32.009025+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "c5bf67d2975b5ddd4ce23ac2094db289d9336f43f7c6e74a18cf9c2cbbfcc0c7",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=26&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "PE",
+      "status": "candidate",
+      "function_count": 26,
+      "totals_brl": {
+        "approved": "56974719300.00",
+        "authorized": "62667010568.44",
+        "committed": "55100124077.70",
+        "liquidated": "45402368016.49"
+      },
+      "reconciled_subfunctions": {
+        "approved": 25,
+        "authorized": 25,
+        "committed": 24,
+        "liquidated": 24
+      }
+    },
+    {
+      "version": "siconfi-rreo-PI-2026-5-9e2baad9418b76c45478bd015444991d962e99ea2914dbba59ab4180c3691719-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-PI-2026-5-9e2baad9418b76c45478bd015444991d962e99ea2914dbba59ab4180c3691719",
+        "jurisdiction": "BR-PI",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=22&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 525,
+      "captures": [
+        {
+          "bytes": 185301,
+          "captured_at": "2026-12-26T14:43:42.100027+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "3f647cdf02706275b9c976515958e894cb112211070e3b56cd9aee41d6bc57bb",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=22&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "PI",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-PI-2026-5-93aeb15aefb7941d271a1a25d24529b9b7a67853f27b045e11212913b00a1ac8-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-PI-2026-5-93aeb15aefb7941d271a1a25d24529b9b7a67853f27b045e11212913b00a1ac8",
+        "jurisdiction": "BR-PI",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=22&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1707,
+      "captures": [
+        {
+          "bytes": 645877,
+          "captured_at": "2026-12-26T14:43:49.483158+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "e007718baf7ddd19b5577220b66ff99b3f2cbf9aec9be88d0c82cd684b0f38b4",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=22&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "PI",
+      "status": "candidate",
+      "function_count": 26,
+      "totals_brl": {
+        "approved": "26640688671.00",
+        "authorized": "30355489358.27",
+        "committed": "24512851472.61",
+        "liquidated": "23445035850.84"
+      },
+      "reconciled_subfunctions": {
+        "approved": 25,
+        "authorized": 25,
+        "committed": 25,
+        "liquidated": 25
+      }
+    },
+    {
+      "version": "siconfi-rreo-PR-2026-5-7ae0d921ad8e48eccf78a9c8cefdae68d25259c992a292c47def55a21646ec40-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-PR-2026-5-7ae0d921ad8e48eccf78a9c8cefdae68d25259c992a292c47def55a21646ec40",
+        "jurisdiction": "BR-PR",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=41&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 659,
+      "captures": [
+        {
+          "bytes": 234113,
+          "captured_at": "2026-12-26T14:43:53.248067+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "aeab1d6f368ccb2719b13abaa5bad3d2c4cd614204a98b5beb7ef3516368d2f0",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=41&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "PR",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-PR-2026-5-5a5810f9a5810900c2fcd579a2269a6d6bcbde236b5d364179bd49cc89deb4a9-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-PR-2026-5-5a5810f9a5810900c2fcd579a2269a6d6bcbde236b5d364179bd49cc89deb4a9",
+        "jurisdiction": "BR-PR",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=41&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1779,
+      "captures": [
+        {
+          "bytes": 676908,
+          "captured_at": "2026-12-26T14:36:52.575875+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "6d3794134b30f17a1b40f44cf4040e1122cb181df3e3e571a02cef11b3a40d43",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=41&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "PR",
+      "status": "candidate",
+      "function_count": 24,
+      "totals_brl": {
+        "approved": "72845545564.00",
+        "authorized": "80410658977.00",
+        "committed": "68130196492.53",
+        "liquidated": "63048155143.13"
+      },
+      "reconciled_subfunctions": {
+        "approved": 23,
+        "authorized": 23,
+        "committed": 23,
+        "liquidated": 23
+      }
+    },
+    {
+      "version": "siconfi-rreo-RJ-2026-5-c1c49ccc42e6b4d3da2eadaa2f8f44fe40680eeb71d6f69b4644bce212414180-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-RJ-2026-5-c1c49ccc42e6b4d3da2eadaa2f8f44fe40680eeb71d6f69b4644bce212414180",
+        "jurisdiction": "BR-RJ",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=33&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 655,
+      "captures": [
+        {
+          "bytes": 237245,
+          "captured_at": "2026-12-26T14:44:05.512080+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "68259a855abe9c63b8444e467b934b93a90473dd440a99f503b2daea2726391b",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=33&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "RJ",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-RJ-2026-5-67f0e28df7ce500e82e96a353a04e1381adf3ffa4d998821ab223de26d6f0787-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-RJ-2026-5-67f0e28df7ce500e82e96a353a04e1381adf3ffa4d998821ab223de26d6f0787",
+        "jurisdiction": "BR-RJ",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=33&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1945,
+      "captures": [
+        {
+          "bytes": 755470,
+          "captured_at": "2026-12-26T14:44:11.318680+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "d0912e975b0bf99361f80f16efbf299db8084c0d4d40ca574c106fe939eb11a2",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=33&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "RJ",
+      "status": "candidate",
+      "function_count": 26,
+      "totals_brl": {
+        "approved": "118116451099.00",
+        "authorized": "132564157941.41",
+        "committed": "92378577668.95",
+        "liquidated": "85937271577.92"
+      },
+      "reconciled_subfunctions": {
+        "approved": 25,
+        "authorized": 25,
+        "committed": 25,
+        "liquidated": 25
+      }
+    },
+    {
+      "version": "siconfi-rreo-RN-2026-5-dda2af0d36a4bafc1454881f689bc327d7d79f1411a6191e4bde5d8e7bd8180d-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-RN-2026-5-dda2af0d36a4bafc1454881f689bc327d7d79f1411a6191e4bde5d8e7bd8180d",
+        "jurisdiction": "BR-RN",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=24&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 515,
+      "captures": [
+        {
+          "bytes": 187011,
+          "captured_at": "2026-12-26T14:44:17.276030+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "7f24200419cd39a35323b7af348a5137e0c9ba09d703cc1dce79c956d8053a57",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=24&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "RN",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-RN-2026-5-fc43dd2637b3e8deec3d6fb82f0d9840ae86ca74e6705327cc3e66b130790d1c-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-RN-2026-5-fc43dd2637b3e8deec3d6fb82f0d9840ae86ca74e6705327cc3e66b130790d1c",
+        "jurisdiction": "BR-RN",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=24&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1579,
+      "captures": [
+        {
+          "bytes": 619038,
+          "captured_at": "2026-12-26T14:44:22.418435+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "1614960e1cae84ed19ebcfe3c6bca74768642932579ba91f6233c903cfd0eb54",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=24&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "RN",
+      "status": "candidate",
+      "function_count": 25,
+      "totals_brl": {
+        "approved": "24496472000.00",
+        "authorized": "26598913708.59",
+        "committed": "21302608850.47",
+        "liquidated": "18280903620.88"
+      },
+      "reconciled_subfunctions": {
+        "approved": 24,
+        "authorized": 24,
+        "committed": 22,
+        "liquidated": 22
+      }
+    },
+    {
+      "version": "siconfi-rreo-RO-2026-5-aa8984d49217be481e873e7a287e908962a23e7b7b5ae76aa345b0b4bca6c224-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-RO-2026-5-aa8984d49217be481e873e7a287e908962a23e7b7b5ae76aa345b0b4bca6c224",
+        "jurisdiction": "BR-RO",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=11&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 569,
+      "captures": [
+        {
+          "bytes": 201857,
+          "captured_at": "2026-12-26T14:44:27.528056+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "3fbd478583ba51ed83abd6e8f142fa46b673741471d1ae4ed027f9a29f6a146e",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=11&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "RO",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-RO-2026-5-f72e2565fc381c0dfffa95f3ce58f6477ca1cbf86bf31fe8cfaa12cb56e5f25a-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-RO-2026-5-f72e2565fc381c0dfffa95f3ce58f6477ca1cbf86bf31fe8cfaa12cb56e5f25a",
+        "jurisdiction": "BR-RO",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=11&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1718,
+      "captures": [
+        {
+          "bytes": 655339,
+          "captured_at": "2026-12-26T14:44:32.400876+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "8d8de410fca1a28bc00ea214146c29ccf01db72aee15ee32a2da63706219a726",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=11&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "RO",
+      "status": "candidate",
+      "function_count": 25,
+      "totals_brl": {
+        "approved": "16778163228.00",
+        "authorized": "18555925698.92",
+        "committed": "13921495593.86",
+        "liquidated": "12691754539.08"
+      },
+      "reconciled_subfunctions": {
+        "approved": 24,
+        "authorized": 24,
+        "committed": 24,
+        "liquidated": 24
+      }
+    },
+    {
+      "version": "siconfi-rreo-RR-2026-5-7b49389f98f67b533eb8e4e1a899ee1c5d2cea349efdd35519aff2090dc50391-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-RR-2026-5-7b49389f98f67b533eb8e4e1a899ee1c5d2cea349efdd35519aff2090dc50391",
+        "jurisdiction": "BR-RR",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=14&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 478,
+      "captures": [
+        {
+          "bytes": 167261,
+          "captured_at": "2026-12-26T14:44:37.185349+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "14d1e6cec96b63e69830efc94ca117142caf164f446432fe873739829d1cd591",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=14&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "RR",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-RR-2026-5-cb0a27d69b7764b73e88e856a580a532c7ea91b51cfc961febc66d971db3cca2-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-RR-2026-5-cb0a27d69b7764b73e88e856a580a532c7ea91b51cfc961febc66d971db3cca2",
+        "jurisdiction": "BR-RR",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=14&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1582,
+      "captures": [
+        {
+          "bytes": 598148,
+          "captured_at": "2026-12-26T14:44:43.697407+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "128f95b875045c09e6cf6415796f1f15b767ccf619b9ef723cf34f06b6410523",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=14&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "RR",
+      "status": "candidate",
+      "function_count": 26,
+      "totals_brl": {
+        "approved": "9259813157.00",
+        "authorized": "11259720731.15",
+        "committed": "9983713314.97",
+        "liquidated": "8154751345.01"
+      },
+      "reconciled_subfunctions": {
+        "approved": 25,
+        "authorized": 25,
+        "committed": 25,
+        "liquidated": 25
+      }
+    },
+    {
+      "version": "siconfi-rreo-RS-2026-5-a3240563e1e31308fd42178ff4eb792ca69f9c625f940f385c0e9050a0494376-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-RS-2026-5-a3240563e1e31308fd42178ff4eb792ca69f9c625f940f385c0e9050a0494376",
+        "jurisdiction": "BR-RS",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=43&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 591,
+      "captures": [
+        {
+          "bytes": 215460,
+          "captured_at": "2026-12-26T14:44:50.520056+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "bbc22c514ca4bc948770208c8f4ff2e00efc8dd171a257d8e27c1c34e7e33cb8",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=43&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "RS",
+      "status": "candidate",
+      "available_gnd_values": 31
+    },
+    {
+      "version": "siconfi-rreo-RS-2026-5-c6060f68e8a9bf7142a3efd76a847a1cdda481ce7012c140d25274960bce94e7-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-RS-2026-5-c6060f68e8a9bf7142a3efd76a847a1cdda481ce7012c140d25274960bce94e7",
+        "jurisdiction": "BR-RS",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=43&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1781,
+      "captures": [
+        {
+          "bytes": 697667,
+          "captured_at": "2026-12-26T14:44:57.944642+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "b14817332bc0991274da4633f6dac1751b2522a91b3911d35490464aa5a6bc16",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=43&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "RS",
+      "status": "candidate",
+      "function_count": 26,
+      "totals_brl": {
+        "approved": "73909477159.00",
+        "authorized": "79709039240.12",
+        "committed": "58270440130.77",
+        "liquidated": "53195433448.57"
+      },
+      "reconciled_subfunctions": {
+        "approved": 25,
+        "authorized": 25,
+        "committed": 25,
+        "liquidated": 25
+      }
+    },
+    {
+      "version": "siconfi-rreo-SC-2026-5-ea93efeae8ae4b4b0b27b17d3fc793a52f46b3e510d79c3bd710d8319e4db6b4-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-SC-2026-5-ea93efeae8ae4b4b0b27b17d3fc793a52f46b3e510d79c3bd710d8319e4db6b4",
+        "jurisdiction": "BR-SC",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=42&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 583,
+      "captures": [
+        {
+          "bytes": 209471,
+          "captured_at": "2026-12-26T14:45:03.384234+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "50bb6c0c239aefb5f87abb9bf66e3b608095ed941e662ac9aa9e558f8114035e",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=42&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "SC",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-SC-2026-5-ae8e3e1b189b75763c84b72d5aa250dde13dc0e9b6ca756bb14a310dfcdec911-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-SC-2026-5-ae8e3e1b189b75763c84b72d5aa250dde13dc0e9b6ca756bb14a310dfcdec911",
+        "jurisdiction": "BR-SC",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=42&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1826,
+      "captures": [
+        {
+          "bytes": 706160,
+          "captured_at": "2026-12-26T14:45:09.369051+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "e9063166184329a81eacb0f07c5abc3ba7e90035374ee84442465bbbe80a2090",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=42&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "SC",
+      "status": "candidate",
+      "function_count": 26,
+      "totals_brl": {
+        "approved": "55760895045.00",
+        "authorized": "64396967984.65",
+        "committed": "51231798717.18",
+        "liquidated": "46899290643.66"
+      },
+      "reconciled_subfunctions": {
+        "approved": 25,
+        "authorized": 25,
+        "committed": 24,
+        "liquidated": 24
+      }
+    },
+    {
+      "version": "siconfi-rreo-SE-2026-5-e1f49735bf341c39bd7605659bed607b22ec296cbec5b7cd3b1468cb9058819b-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-SE-2026-5-e1f49735bf341c39bd7605659bed607b22ec296cbec5b7cd3b1468cb9058819b",
+        "jurisdiction": "BR-SE",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=28&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 570,
+      "captures": [
+        {
+          "bytes": 199846,
+          "captured_at": "2026-12-26T14:45:17.596301+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "f76c9e608772f5965d94cf77bc1fe8e1bc07f89bd9d9c665224bcd7245f5970f",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=28&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "SE",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-SE-2026-5-002986bfb9685df5535d671a1fb29718c974df8809121456a16ccb625d1d668a-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-SE-2026-5-002986bfb9685df5535d671a1fb29718c974df8809121456a16ccb625d1d668a",
+        "jurisdiction": "BR-SE",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=28&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1804,
+      "captures": [
+        {
+          "bytes": 683237,
+          "captured_at": "2026-12-26T14:45:23.162945+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "5911454769f56f8b25651d4bc1d513078a176eb402c952a7e4c9097080297658",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=28&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "SE",
+      "status": "candidate",
+      "function_count": 26,
+      "totals_brl": {
+        "approved": "18284413710.00",
+        "authorized": "20436008280.08",
+        "committed": "16261839765.90",
+        "liquidated": "15081427028.44"
+      },
+      "reconciled_subfunctions": {
+        "approved": 25,
+        "authorized": 25,
+        "committed": 25,
+        "liquidated": 25
+      }
+    },
+    {
+      "version": "siconfi-rreo-SP-2026-5-237432f7cebfc58ec3928a7c075fd77d168d1fcd852abab0e58e38bbd6d52b6b-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-SP-2026-5-237432f7cebfc58ec3928a7c075fd77d168d1fcd852abab0e58e38bbd6d52b6b",
+        "jurisdiction": "BR-SP",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=35&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 699,
+      "captures": [
+        {
+          "bytes": 249261,
+          "captured_at": "2026-12-26T14:45:29.896032+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "2392e05fc7e5517e0b8709b6e7cf60cdebfb26baa429ca50cf2b9bb571ff29ce",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=35&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "SP",
+      "status": "candidate",
+      "available_gnd_values": 32
+    },
+    {
+      "version": "siconfi-rreo-SP-2026-5-eca8b9cbfa56b69d9986a702c8be0ec980ea778cc1ae18bb1e46824d16fb8991-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-SP-2026-5-eca8b9cbfa56b69d9986a702c8be0ec980ea778cc1ae18bb1e46824d16fb8991",
+        "jurisdiction": "BR-SP",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=35&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1914,
+      "captures": [
+        {
+          "bytes": 735842,
+          "captured_at": "2026-12-26T14:45:36.537134+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "8c75ebc7348c0b556530a4fb8ee35287bed70e3913726585c71ff837518f7ad1",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=35&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "SP",
+      "status": "candidate",
+      "function_count": 25,
+      "totals_brl": {
+        "approved": "382313590500.00",
+        "authorized": "396321916692.64",
+        "committed": "328118718427.89",
+        "liquidated": "299270634259.73"
+      },
+      "reconciled_subfunctions": {
+        "approved": 24,
+        "authorized": 24,
+        "committed": 24,
+        "liquidated": 24
+      }
+    },
+    {
+      "version": "siconfi-rreo-TO-2026-5-0dcab322631015092b339ebdb54ef23861f9f9d2e7ce1f27c841bfe431002bbe-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-TO-2026-5-0dcab322631015092b339ebdb54ef23861f9f9d2e7ce1f27c841bfe431002bbe",
+        "jurisdiction": "BR-TO",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=17&no_anexo=RREO-Anexo+01"
+      },
+      "row_count": 514,
+      "captures": [
+        {
+          "bytes": 181595,
+          "captured_at": "2026-12-26T14:45:41.788021+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "9bf2f16a4e894471b7cc29bf0c543cb21b85feba71e5111369b476702a253959",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=17&no_anexo=RREO-Anexo+01&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 01",
+      "uf": "TO",
+      "status": "candidate",
+      "available_gnd_values": 31
+    },
+    {
+      "version": "siconfi-rreo-TO-2026-5-a174aaff38dcfc43c52ab828b218d81dbde68d877ed577977ca303ac80898e1e-a2-source",
+      "publication": {
+        "fiscal_year": 2026,
+        "id": "siconfi-rreo-TO-2026-5-a174aaff38dcfc43c52ab828b218d81dbde68d877ed577977ca303ac80898e1e",
+        "jurisdiction": "BR-TO",
+        "source_uri": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=17&no_anexo=RREO-Anexo+02"
+      },
+      "row_count": 1779,
+      "captures": [
+        {
+          "bytes": 678095,
+          "captured_at": "2026-12-26T14:45:47.032318+00:00",
+          "filename": "evidence-000.bin",
+          "sha256": "733c190635fb1cb5a677591e0205f629ea79fa766ceea543cc32f003383619bc",
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=17&no_anexo=RREO-Anexo+02&offset=0&limit=5000"
+        }
+      ],
+      "annex": "RREO-Anexo 02",
+      "uf": "TO",
+      "status": "candidate",
+      "function_count": 27,
+      "totals_brl": {
+        "approved": "17065846389.00",
+        "authorized": "21177209077.08",
+        "committed": "16898343001.14",
+        "liquidated": "16025850132.97"
+      },
+      "reconciled_subfunctions": {
+        "approved": 26,
+        "authorized": 26,
+        "committed": 26,
+        "liquidated": 26
+      }
+    }
+  ]
+}

@@ -97,7 +97,7 @@ class AnalyticsEngine:
         return indicators(verified.manifest["publication"]["fiscal_year"],(dict(zip(names,row)) for row in rows))
 
     def _state_summary(self, loaded, *, verified=False):
-        if loaded.manifest["source"]!="SICONFI":
+        if loaded.manifest["source"]!="SICONFI" or loaded.manifest.get("annex")!="RREO-Anexo 01":
             raise ValueError("Operação incompatível com a fonte")
         version_id=loaded.manifest["version"]
         key=("rreo-indicators-v1",version_id,loaded.fingerprint)
@@ -114,6 +114,35 @@ class AnalyticsEngine:
 
     def state_summary(self, version_id):
         return self._state_summary(self.catalog.load(version_id))
+
+    def state_nature(self, version_id):
+        from ploa.domain.state_nature import nature, GROUPS
+        def query(con, version):
+            if version.manifest.get("annex") != "RREO-Anexo 01":
+                raise ValueError("Consulta exige RREO Anexo 01")
+            names=("anexo","rotulo","coluna","cod_conta","conta","value")
+            codes=[x[0] for x in GROUPS.values()]
+            rows=con.execute("SELECT anexo,rotulo,coluna,cod_conta,conta,value FROM read_parquet(?) WHERE cod_conta IN ("+",".join("?" for _ in codes)+")",
+                             [str(version.path),*codes]).fetchall()
+            return {"status":"candidate","version":version_id,"publication":version.manifest["publication"],
+                    "scope":"report_cells_not_additive","row_count":len(rows),
+                    **nature(version.manifest["publication"]["fiscal_year"],[dict(zip(names,row)) for row in rows])}
+        return self._cached(version_id,"SICONFI","state-nature-v1",(),query)
+
+    def state_functions(self, version_id):
+        from ploa.domain.state_functions import functions, ANNEX
+        def query(con, version):
+            if version.manifest.get("annex") != ANNEX:
+                raise ValueError("Consulta exige RREO Anexo 02")
+            names=("anexo","rotulo","coluna","cod_conta","conta","value")
+            rows=con.execute("SELECT anexo,rotulo,coluna,cod_conta,conta,value FROM read_parquet(?) ORDER BY ordinal",
+                             [str(version.path)]).fetchall()
+            if len(rows)!=version.manifest["row_count"]:
+                raise CatalogError("Células não conciliam com manifesto")
+            return {"status":"candidate","version":version_id,"publication":version.manifest["publication"],
+                    "scope":"report_cells_not_additive","row_count":len(rows),
+                    **functions(version.manifest["publication"]["fiscal_year"],[dict(zip(names,row)) for row in rows])}
+        return self._cached(version_id,"SICONFI","state-functions-v1",(),query)
 
     def rreo(self, version_id, *, account=None, limit=50, offset=0):
         if account is not None and (not isinstance(account, str) or not 1 <= len(account) <= 128):
