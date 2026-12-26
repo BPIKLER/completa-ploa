@@ -4,6 +4,10 @@ Plataforma aberta para entender e acompanhar o orçamento público federal e est
 
 **Estado: pré-MVP, interface cidadã experimental, motor analítico e API pública somente leitura.** O CLI captura, valida, armazena e consulta partições SIOP e RREO. A API só expõe versões explicitamente revisadas e ativadas; nenhum candidato é publicado automaticamente. Não há publicação oficial ativa nem deploy de produção.
 
+## MVP estático (GitHub Pages)
+
+O workflow [Public MVP](.github/workflows/pages.yml) gera e publica uma fotografia revisada do acervo oficial (União 2026, 27 UFs no 5º bimestre de 2026) no GitHub Pages. Fonte no [ADR-0014](docs/adr/0014-github-pages-snapshot.md). O modo estático usa Web Worker e centavos exatos no navegador, sem API externa. Dados de outros recortes permanecem indisponíveis; uma mudança dos hashes oficiais bloqueia o deploy até nova revisão. A versão no Adão permanece independente. Licenças e evidências estão no download da página.
+
 ## Executar
 
 Python 3.12:
