@@ -49,6 +49,21 @@ A API é chamada na mesma origem, sob `/ploa/api/v1/` para esse build. Vite enca
 
 Leia [ADR-0005](docs/adr/0005-citizen-web.md) para decisões e limites.
 
+### Responsividade e compatibilidade
+
+Um único frontend atende celular, tablet e desktop/browser, sem app separado ou download extra por dispositivo. Em telas até 700 px, os filtros podem ser recolhidos (o recorte permanece visível) e as tabelas passam a uma lista de registros com rótulos, valores completos e sem rolagem horizontal. Em telas maiores as mesmas linhas são tabelas. A seleção, versão e filtros são preservados ao redimensionar. A navegação entre painéis leva o foco ao título; o diálogo de evidências mantém o fechamento acessível.
+
+A CI valida os fluxos de União, diretório federativo, painel por UF, catálogo de versões, filtros, valores exatos, teclado, alvos principais de toque de pelo menos 44 px, reflow a 320 px, mudanças de tamanho/orientação e ausência de rolagem horizontal em páginas/tabelas testadas. A matriz Playwright cobre sete configurações entre 320 e 1440 px, em Chromium, Firefox e WebKit, incluindo emulações Android/iPhone/tablet. São testes automatizados de browser, não certificação WCAG ou testes em aparelhos físicos. O servidor E2E exige um catálogo exclusivamente sintético e limite de homologação separado, pois várias jornadas compartilham loopback; cotas públicas e testes de carga permanecem inalterados.
+
+```sh
+cd apps/web
+npx playwright install --with-deps chromium firefox webkit
+npm run test:e2e
+npm run test:responsive
+```
+
+Os comandos de navegador exigem o ambiente isolado de teste, conforme [CI](.github/workflows/ci.yml). Veja [ADR-0008](docs/adr/0008-responsive-web.md).
+
 ## Validar fontes oficiais (operador, não visitante)
 
 Os adaptadores estão separados do serviço HTTP. Os comandos fazem requisições públicas limitadas e imprimem um resumo de proveniência; use `--output caminho.json` somente se desejar um JSON candidato local. Confira [ADR-0002](docs/adr/0002-source-contracts.md) para escopo e limitações.

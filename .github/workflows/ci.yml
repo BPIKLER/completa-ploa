@@ -160,7 +160,7 @@ jobs:
           PLOA_WEB_BASE: /ploa/
           VITE_TEST_ALLOW_SYNTHETIC: '1'
         run: npm run build
-      - name: Install pinned browser and prepare synthetic backend
+      - name: Install pinned browsers and prepare synthetic backend
         working-directory: .
         env:
           PYTHONPATH: backend
@@ -168,7 +168,7 @@ jobs:
           python -m pip install -r requirements-dev.txt
           python -m ploa.public_api_smoke prepare --root "$RUNNER_TEMP/ploa-web-catalog" --versions "$RUNNER_TEMP/ploa-web-versions.json"
           cd apps/web
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium firefox webkit
       - name: Browser journeys against the real FastAPI and DuckDB
         env:
           PLOA_WEB_BASE: /ploa/
@@ -176,7 +176,7 @@ jobs:
           PLOA_WEB_PROD_URL: http://127.0.0.1:4174/ploa/
         run: |
           export PYTHONPATH="$(pwd)/../../backend"
-          PLOA_CATALOG_DIR="$RUNNER_TEMP/ploa-web-catalog" PLOA_TEST_ALLOW_SYNTHETIC=1 python -m uvicorn ploa.adapters.http:app --host 127.0.0.1 --port 18082 >"$RUNNER_TEMP/ploa-web-api.log" 2>&1 &
+          PLOA_WEBTEST_CATALOG_DIR="$RUNNER_TEMP/ploa-web-catalog" PLOA_WEBTEST_ONLY=1 python -m uvicorn ploa.web_fixture_server:app_factory --factory --host 127.0.0.1 --port 18082 >"$RUNNER_TEMP/ploa-web-api.log" 2>&1 &
           api_pid=$!
           npm run preview -- --port 4173 --strictPort --bypass-lock >"$RUNNER_TEMP/ploa-web-test.log" 2>&1 &
           test_pid=$!
@@ -189,6 +189,7 @@ jobs:
           done
           curl --fail --silent --show-error http://127.0.0.1:4173/ploa/api/v1/status
           npm run test:e2e
+          npm run test:responsive
       - name: Show isolated service logs on failure
         if: failure()
         run: |
