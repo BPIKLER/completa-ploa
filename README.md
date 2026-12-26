@@ -6,7 +6,7 @@ Plataforma aberta para entender e acompanhar o orçamento público federal e est
 
 ## MVP estático (GitHub Pages)
 
-O workflow [Public MVP](.github/workflows/pages.yml) gera e publica uma fotografia revisada do acervo oficial (União 2026, 27 UFs no 5º bimestre de 2026) no GitHub Pages. Fonte no [ADR-0014](docs/adr/0014-github-pages-snapshot.md). O modo estático usa Web Worker e centavos exatos no navegador, sem API externa. Dados de outros recortes permanecem indisponíveis; uma mudança dos hashes oficiais bloqueia o deploy até nova revisão. A versão no Adão permanece independente. Licenças e evidências estão no download da página.
+O workflow [Public MVP](.github/workflows/pages.yml) gera e publica uma fotografia revisada do acervo oficial (União 2026, 27 UFs no 5º bimestre de 2026) no GitHub Pages. Fonte no [ADR-0014](docs/adr/0014-github-pages-snapshot.md). O modo estático usa Web Worker e centavos exatos no navegador, sem API externa. A comparação federal inclui o PLOA original 2027 (OFSS), 10.050 linhas reconciliadas por 420 UOs e oito dimensões. PLOA × PLOA permite valores nominais e reais (IPCA IBGE de 4,22% entre ago/2025 e ago/2026, tabela SIDRA 1737), enquanto execução × PLOA permanece nominal. Dados de outros recortes permanecem indisponíveis; uma mudança dos hashes oficiais bloqueia o deploy até nova revisão. A versão no Adão permanece independente. Licenças e evidências estão no download da página.
 
 ## Executar
 
@@ -261,3 +261,5 @@ Não utilize a opção de confirmação para candidatos não revisados. Não há
 homologação de escala nesta etapa nem ativação de dados públicos ou implantação
 no servidor. A primeira utilização local está configurada para 2026 e o 5º
 bimestre, que correspondem ao recorte desta coleta.
+
+**Critério IPCA da comparação de propostas:** [consulta direta SIDRA/IBGE, tabela 1737, variável 2265, Brasil, agosto/2026](https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/2265/p/202608) (4,22%). A proposta de 2026 é multiplicada por 1,0422 antes de calcular a diferença real e a taxa de crescimento, com centavos inteiros e arredondamento no agregado. Correção retrospectiva por competência de agosto, não inflação conhecida em tempo real na data de divulgação. A execução de 2026 não recebe esse fator, pois os pagamentos ocorreram ao longo do exercício.
