@@ -13,7 +13,7 @@ import tempfile
 from ploa.adapters.sources.common import Fetch, get_bytes
 
 ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,160}")
-FILE_PATTERN = re.compile(r"(?:official\.parquet|report\.parquet|evidence-\d{3}\.bin)")
+FILE_PATTERN = re.compile(r"(?:official\.parquet|report\.parquet|legal\.parquet|evidence-\d{3}\.bin)")
 HASH_PATTERN = re.compile(r"[a-f0-9]{64}")
 
 
@@ -99,7 +99,7 @@ class Catalog:
             kind = m.get("data_kind")
             expected = m["publication"]["id"] + ("-a1" if schema == 1 else f"-a2-{kind}")
             if (m["version"] != version or schema not in (1, 2) or (schema == 2 and kind not in ("source", "synthetic"))
-                    or m["status"] != "candidate" or m["source"] not in {"SIOP","SICONFI"} or expected != version
+                    or m["status"] != "candidate" or m["source"] not in {"SIOP","SICONFI","STATE_LEGAL"} or expected != version
                     or not isinstance(m["files"], list) or not 1 <= len(m["files"]) <= 22):
                 raise CatalogError("Manifesto incompatível")
             names = set()
@@ -123,7 +123,7 @@ class Catalog:
             analytical = m["analytical"]
             if analytical != file_records.get(analytical["name"]):
                 raise CatalogError("Partição analítica não corresponde ao manifesto")
-            if analytical["name"] != ("official.parquet" if m["source"] == "SIOP" else "report.parquet"):
+            if analytical["name"] != {"SIOP":"official.parquet","SICONFI":"report.parquet","STATE_LEGAL":"legal.parquet"}[m["source"]]:
                 raise CatalogError("Partição analítica inválida para esta fonte")
             for receipt in m["captures"]:
                 record = file_records.get(receipt["filename"])
@@ -158,10 +158,13 @@ class Catalog:
         elif source == "SICONFI" and isinstance(derived, bytes):
             analytical_name = "report.parquet"
             files[analytical_name] = derived
+        elif source == "STATE_LEGAL" and isinstance(derived, bytes):
+            analytical_name = "legal.parquet"
+            files[analytical_name] = derived
         else:
             raise CatalogError("Fonte ou partição não suportada")
         manifest = {key: candidate[key] for key in
-                    ("status", "source", "scope", "publication", "row_count", "amounts_brl", "period", "annex", "checksum_verified", "indicator_projection")
+                    ("status", "source", "scope", "publication", "row_count", "amounts_brl", "period", "annex", "checksum_verified", "indicator_projection", "legal_projection", "document_locator")
                     if key in candidate}
         manifest.update(version=version, schema_version=2, data_kind=data_kind, captures=receipts,
                         analytical=_file_info(analytical_name, files[analytical_name]),
@@ -248,3 +251,87 @@ def verify_indicator_projection(version: Version):
             raise CatalogError("Projeção dos indicadores não concilia com o JSON original")
     except (ValueError, KeyError, TypeError, OSError) as exc:
         raise CatalogError("Projeção dos indicadores não conciliada") from exc
+
+
+def stage_state_legal(catalog: Catalog, *, stage: str, fetch: Fetch = get_bytes):
+    """Piloto de operador; não habilita publicação na API."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    from decimal import Decimal
+    from ploa.adapters.sources.state_legal import read_pr_document
+    candidate, raw=read_pr_document(stage,fetch=fetch)
+    rows=candidate["legal_projection"]["rows"]
+    schema=pa.schema([("scope",pa.string()),("revenue",pa.decimal128(24,2)),("expense",pa.decimal128(24,2))])
+    table=pa.Table.from_pylist([{"scope":k,"revenue":Decimal(v["revenue"]),"expense":Decimal(v["expense"])}
+                               for k,v in rows.items()],schema=schema)
+    out=pa.BufferOutputStream()
+    pq.write_table(table,out,compression="zstd")
+    return catalog._stage(candidate,[(candidate["captures"][0]["url"],raw)],derived=out.getvalue().to_pybytes(),
+                          data_kind="source" if fetch is get_bytes else "synthetic")
+
+
+def _read_state_legal(catalog, version_id):
+    import duckdb
+    from ploa.domain.state_legal import LegalBudget
+    from ploa.adapters.analytics.engine import AnalyticsEngine
+    from ploa.adapters.sources.state_legal import read_pr_document, PR_2026
+    version=catalog.load(version_id,verify=True)
+    m=version.manifest
+    if m["source"]!="STATE_LEGAL":
+        raise CatalogError("Versão não é documento legal")
+    try:
+        budget=LegalBudget.from_projection(m["legal_projection"])
+        if (m["publication"]["jurisdiction"],m["publication"]["fiscal_year"],m["annex"],m["scope"])!=(
+                "BR-"+budget.uf,budget.year,budget.stage,budget.basis):
+            raise CatalogError("Projeção fora do escopo do documento")
+        receipts=m["captures"]
+        if len(receipts)!=1 or receipts[0]["filename"]!="evidence-000.bin":
+            raise CatalogError("Original legal ausente ou ambíguo")
+        spec=PR_2026[budget.stage]
+        raw_path=version.path.parent / receipts[0]["filename"]
+        with raw_path.open("rb") as stream:
+            raw=stream.read(spec["limit"]+1)
+        candidate,_=read_pr_document(budget.stage,fetch=lambda *_:raw)
+        for key in ("publication","annex","scope","row_count","legal_projection","document_locator"):
+            if candidate[key]!=m[key]:
+                raise CatalogError("Original legal não corresponde ao manifesto")
+        for key in ("url","bytes","sha256"):
+            if candidate["captures"][0][key]!=receipts[0][key]:
+                raise CatalogError("Recibo legal não corresponde ao original")
+        engine=AnalyticsEngine(catalog)
+        with engine._connection(version.path) as con:
+            rows=con.execute("SELECT scope, revenue, expense FROM read_parquet(?)",[str(version.path)]).fetchall()
+        actual={scope:{"revenue":format(revenue,".2f"),"expense":format(expense,".2f")} for scope,revenue,expense in rows}
+        if len(rows)!=m["row_count"] or len(actual)!=len(rows) or actual!=budget.projection()["rows"]:
+            raise CatalogError("Parquet legal não concilia com projeção")
+        if catalog.load(version_id).fingerprint!=version.fingerprint:
+            raise CatalogError("Versão mudou durante consulta")
+        return budget,m
+    except CatalogError:
+        raise
+    except (ValueError,KeyError,TypeError,AttributeError,OSError,duckdb.Error) as exc:
+        raise CatalogError("Documento legal incompatível ou inválido") from exc
+
+
+def compare_state_legal(catalog: Catalog, proposal, law, *, rreo=None):
+    from ploa.domain.state_legal import reconcile, alongside_execution
+    from ploa.adapters.analytics.engine import AnalyticsEngine
+    p,pm=_read_state_legal(catalog,proposal)
+    l,lm=_read_state_legal(catalog,law)
+    if pm["data_kind"]!=lm["data_kind"]:
+        raise CatalogError("Não misturar documentos oficiais e sintéticos")
+    comparison=reconcile(p,l)
+    documents={"PLOA":{"locator":pm["document_locator"],"captures":pm["captures"]},
+               "LOA":{"locator":lm["document_locator"],"captures":lm["captures"]}}
+    if rreo is not None:
+        v=catalog.load(rreo,verify=True);m=v.manifest
+        if m["source"]!="SICONFI" or m["data_kind"]!=pm["data_kind"]:
+            raise CatalogError("Execução precisa ser RREO de mesma natureza")
+        projection=AnalyticsEngine(catalog).state_summary(rreo)
+        if catalog.load(rreo).fingerprint!=v.fingerprint:
+            raise CatalogError("RREO mudou durante consulta")
+        documents["RREO"]={"locator":"RREO Anexo 01, linhas I e VIII","captures":m["captures"]}
+        comparison=alongside_execution(comparison,{"uf":m["publication"]["jurisdiction"].removeprefix("BR-"),
+                "year":m["publication"]["fiscal_year"],"period":m["period"],"version":rreo,"indicators":projection})
+    return {"status":"candidate","synthetic":pm["data_kind"]=="synthetic","versions":{"PLOA":proposal,"LOA":law},
+            "comparison":comparison,"documents":documents}

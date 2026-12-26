@@ -117,6 +117,8 @@ class PublicationRegistry:
             data=self._read()
             loaded=self.catalog.load(version,verify=True)
             m=loaded.manifest
+            if m["source"]=="STATE_LEGAL":
+                raise ValueError("Piloto legal: aprovação pública bloqueada até homologação do contrato")
             verify_indicator_projection(loaded)
             kind=m.get("data_kind")
             if kind not in ("source","synthetic") or (kind=="synthetic" and not allow_synthetic):
