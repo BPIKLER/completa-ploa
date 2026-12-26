@@ -12,6 +12,7 @@ import httpx
 from ploa.adapters.analytics.catalog import Catalog, stage_siop, stage_rreo
 from ploa.adapters.analytics.publications import PublicationRegistry
 from ploa.analytics_benchmark import synthetic_fetch
+from ploa.domain.state_indicators import METRICS, REVENUE_CODE, REVENUE_ACCOUNT
 
 
 def prepare(root):
@@ -21,8 +22,12 @@ def prepare(root):
     active=stage_siop(catalog,2025,fetch=synthetic_fetch(80000))
     candidate=stage_siop(catalog,2025,fetch=synthetic_fetch(80001))
     item={"exercicio":2025,"periodo":6,"demonstrativo":"RREO","cod_ibge":41,"uf":"PR",
-          "anexo":"RREO-Anexo 01","rotulo":"TESTE","coluna":"TESTE","cod_conta":"TEST01","conta":"Conta de teste","valor":"0.10"}
-    rreo=stage_rreo(catalog,2025,"PR",6,fetch=lambda *_:json.dumps({"items":[item],"hasMore":False}).encode())
+          "anexo":"RREO-Anexo 01","rotulo":"TESTE","coluna":"PREVISÃO INICIAL","cod_conta":"TEST01","conta":"Conta de teste","valor":"0.10"}
+    amounts=("90.00","100.00","110.10","80.00","100.00","90.00","75.00","60.05")
+    metrics=[{**item,"rotulo":"Padrão","coluna":m.column,"cod_conta":m.code,"conta":m.account,"valor":v}
+             for m,v in zip(METRICS.values(),amounts)]
+    rate={**item,"rotulo":"Padrão","coluna":"% (c/a)","cod_conta":REVENUE_CODE,"conta":REVENUE_ACCOUNT,"valor":"110.10"}
+    rreo=stage_rreo(catalog,2025,"PR",6,fetch=lambda *_:json.dumps({"items":[item,*metrics,rate],"hasMore":False}).encode())
     for version in (old,active,rreo):
         assert catalog.load(version).manifest["data_kind"]=="synthetic"
         registry.approve(version,reviewer="CI TEST",review_reference="fixture:synthetic",reason="Contrato HTTP sintético",allow_synthetic=True)
@@ -41,7 +46,11 @@ def check(base,versions):
         old=client.get("/api/v1/federal/2025/overview",params={"version":versions["old"]}).json()
         assert old["row_count"]==40000 and old["synthetic"] is True
         rreo=client.get("/api/v1/states/PR/2025/rreo/6/cells").json()
-        assert rreo["row_count"]==1 and rreo["cells"][0]["value"]=="0.10"
+        assert rreo["row_count"]==10 and rreo["cells"][0]["value"]=="0.10"
+        assert rreo["indicators"]["metrics"]["expense_paid"]["value"]=="60.05"
+        assert rreo["indicators"]["percentages"]["expense_paid"]=="60.1"
+        filtered=client.get("/api/v1/states/PR/2025/rreo/6/cells",params={"account":"missing"}).json()
+        assert filtered["row_count"]==0 and filtered["indicators"]==rreo["indicators"]
         coverage=client.get("/api/v1/states/2025/rreo/6/coverage")
         assert coverage.status_code==200 and coverage.headers["cache-control"]=="no-store"
         payload=coverage.json()

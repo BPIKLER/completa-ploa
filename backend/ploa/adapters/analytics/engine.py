@@ -9,6 +9,7 @@ import duckdb
 from ploa.adapters.analytics.catalog import Catalog, CatalogError
 from ploa.adapters.analytics.result_cache import ByteTTLCache, CacheBusy
 from ploa.adapters.sources.contracts import STAGE_COLUMNS
+from ploa.domain.state_indicators import indicators, REVENUE_CODE, EXPENSE_CODE
 
 
 def _encode(result):
@@ -101,7 +102,14 @@ class AnalyticsEngine:
             if account is None and count != version.manifest["row_count"]:
                 raise CatalogError("Número de células não concilia com o manifesto")
             names = ("anexo", "rotulo", "coluna", "cod_conta", "conta", "value")
+            # Mesmo snapshot/consulta e escopo integral, independente de conta e paginação.
+            selected = con.execute("""
+                SELECT anexo, rotulo, coluna, cod_conta, conta, value
+                FROM read_parquet(?) WHERE cod_conta IN (?, ?)
+            """, [path, REVENUE_CODE, EXPENSE_CODE]).fetchall()
+            summary = indicators(version.manifest["publication"]["fiscal_year"],
+                                 (dict(zip(names, row)) for row in selected))
             return {"status": "candidate", "version": version_id, "publication": version.manifest["publication"],
-                    "scope": "report_cells_not_additive", "row_count": count, "limit": limit, "offset": offset,
+                    "indicators": summary, "scope": "report_cells_not_additive", "row_count": count, "limit": limit, "offset": offset,
                     "cells": [dict(zip(names, row)) for row in rows]}
-        return self._cached(version_id, "SICONFI", "cells", (account, limit, offset), query)
+        return self._cached(version_id, "SICONFI", "cells-indicators-v1", (account, limit, offset), query)

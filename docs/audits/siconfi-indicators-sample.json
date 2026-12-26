@@ -1,0 +1,726 @@
+{
+  "purpose": "Auditoria técnica de identidade de células; não publicação nem cópia durável dos originais; não certificação contábil.",
+  "methodology": "rreo-anexo01-excluding-intra-v1",
+  "records": [
+    {
+      "uf": "AC",
+      "year": 2025,
+      "period": 6,
+      "row_count": 615,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=12&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "df1bbc73db70fed526147df03bf32f3a295d11f66b7cddbac18905fe9d4dde31",
+          "bytes": 214608,
+          "captured_at": "2026-12-26T02:23:53.703544+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "AL",
+      "year": 2025,
+      "period": 6,
+      "row_count": 570,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=27&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "263c5460b6171f10bd23e1611a9386d08d1a229c6ea1e5ba50d87006ea65909f",
+          "bytes": 200474,
+          "captured_at": "2026-12-26T02:23:58.793633+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "AM",
+      "year": 2025,
+      "period": 6,
+      "row_count": 542,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=13&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "fb7e0f5f48b5546295ed6706405c0fa5b0d426bc6dc43cea07470663b0b00875",
+          "bytes": 191422,
+          "captured_at": "2026-12-26T02:24:04.423625+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "AP",
+      "year": 2025,
+      "period": 6,
+      "row_count": 481,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=16&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "4040457a07fec24e947e04e9455cec4f5a73fa28f7e4805c8162e55c65cc4185",
+          "bytes": 167137,
+          "captured_at": "2026-12-26T02:24:09.016825+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "BA",
+      "year": 2025,
+      "period": 6,
+      "row_count": 588,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=29&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "06a403dec3ba4e0ac896c3ef406bc7230c655f395ee04cbda164adc21f477d1b",
+          "bytes": 206088,
+          "captured_at": "2026-12-26T02:24:15.033587+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "CE",
+      "year": 2025,
+      "period": 6,
+      "row_count": 624,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=23&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "9e105a9d740c3401dbd0505e0b70e36916f83228570b444a50041894787d90d4",
+          "bytes": 220373,
+          "captured_at": "2026-12-26T02:24:20.396398+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "DF",
+      "year": 2025,
+      "period": 6,
+      "row_count": 638,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=53&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "a9782a3890800b3049f6c002e6e05966f466548b5bf93637ed1d1ecf972c898a",
+          "bytes": 225237,
+          "captured_at": "2026-12-26T02:24:25.614116+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "ES",
+      "year": 2025,
+      "period": 6,
+      "row_count": 596,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=32&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "ed58ff5df1a127a39bdb9337bf24b3f4365af6586c7665c91c00952113c54cf7",
+          "bytes": 215538,
+          "captured_at": "2026-12-26T02:24:30.926206+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "GO",
+      "year": 2025,
+      "period": 6,
+      "row_count": 574,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=52&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "d88953c86b36a864db2b9fb5f4a3cb550d76ae73d7db4d86aae85be0c7206b5f",
+          "bytes": 202092,
+          "captured_at": "2026-12-26T02:24:37.239255+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "MA",
+      "year": 2025,
+      "period": 6,
+      "row_count": 504,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=21&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "95e4376e1f4a00d7d4f43bd3f89f37f606e489157d485c48488cdf0f03930f7c",
+          "bytes": 179511,
+          "captured_at": "2026-12-26T02:24:43.007512+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "MG",
+      "year": 2025,
+      "period": 6,
+      "row_count": 697,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=31&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "d695362ecc9972b813f15bc2387548dd2259fc31e69c8a0f00cfab47a0bcd1c6",
+          "bytes": 250981,
+          "captured_at": "2026-12-26T02:24:47.839574+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "MS",
+      "year": 2025,
+      "period": 6,
+      "row_count": 570,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=50&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "6064de380dc977dc15fcc69050ea48480d2112f0a9b898c468c9ec4eabb21835",
+          "bytes": 207357,
+          "captured_at": "2026-12-26T02:24:53.437975+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "MT",
+      "year": 2025,
+      "period": 6,
+      "row_count": 604,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=51&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "67942eb96ae78330e8affcf3895301edb8dfa8e0743b29731c772a2119c670dd",
+          "bytes": 214196,
+          "captured_at": "2026-12-26T02:24:58.678825+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "PA",
+      "year": 2025,
+      "period": 6,
+      "row_count": 563,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=15&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "abcb769fce4162c4c8fc8e5a3be4401245eab6ec3ef30b49d102a28398cf49b2",
+          "bytes": 197412,
+          "captured_at": "2026-12-26T02:25:04.149658+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "PB",
+      "year": 2025,
+      "period": 6,
+      "row_count": 590,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=25&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "2698baa55fae5b638f0891eed35127f1e1ef2a6937e974289fb13d045ae99001",
+          "bytes": 207245,
+          "captured_at": "2026-12-26T02:25:08.553577+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "PE",
+      "year": 2025,
+      "period": 6,
+      "row_count": 640,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=26&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "eeda15446a578d880675a447925095fa90250f370e0fa08122ef5562beaadcf5",
+          "bytes": 227136,
+          "captured_at": "2026-12-26T02:25:14.198175+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "PI",
+      "year": 2025,
+      "period": 6,
+      "row_count": 530,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=22&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "f1893937e84625b95dbc1dbd1ee84f3280d4d7487777785df519e8dbf585450b",
+          "bytes": 187211,
+          "captured_at": "2026-12-26T02:25:19.257194+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "PR",
+      "year": 2025,
+      "period": 6,
+      "row_count": 690,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=41&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "0d9730940635bbe21af8b04e9b37ab6cf76397ec09c3cefc749e3d33c0421f36",
+          "bytes": 245350,
+          "captured_at": "2026-12-26T02:25:24.998859+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "RJ",
+      "year": 2025,
+      "period": 6,
+      "row_count": 674,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=33&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "be803b29e039a699c740fff6bfc25c3d167d7dee71c78419e98dd0dae23b53b7",
+          "bytes": 244224,
+          "captured_at": "2026-12-26T02:25:31.282901+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "RN",
+      "year": 2025,
+      "period": 6,
+      "row_count": 530,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=24&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "2f179c45c398f8aa18811f10eab5a60acd72e15fbd3ccae46362fd02e449de3e",
+          "bytes": 192459,
+          "captured_at": "2026-12-26T02:25:39.150862+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "RO",
+      "year": 2025,
+      "period": 6,
+      "row_count": 568,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=11&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "c2b28f0f2487bdcd9ea1aaf4592e70d90b0fe5926cba7d44163ece8926d6f00b",
+          "bytes": 201909,
+          "captured_at": "2026-12-26T02:25:44.493680+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "RR",
+      "year": 2025,
+      "period": 6,
+      "row_count": 473,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=14&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "fc8405de69d750e228de38dfa282c5a580da9d58c48c3eee18746317a7422d2f",
+          "bytes": 165733,
+          "captured_at": "2026-12-26T02:25:51.316807+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "RS",
+      "year": 2025,
+      "period": 6,
+      "row_count": 605,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=43&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "ff05d027de3543d0f8b27d22768a9c790b8b1ce75f8c336deb313531e8ef22e4",
+          "bytes": 220829,
+          "captured_at": "2026-12-26T02:25:56.651403+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "SC",
+      "year": 2025,
+      "period": 6,
+      "row_count": 598,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=42&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "3e099b17f0308f1d91898e822475115dbbce5e3a2ca5333a9e9eb17b5c00371e",
+          "bytes": 215288,
+          "captured_at": "2026-12-26T02:26:02.434167+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "SE",
+      "year": 2025,
+      "period": 6,
+      "row_count": 546,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=28&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "79b05b1d063bbb3f7128109fb7ad80f1ba8e7a178919e8c4112c2fadf071e9b0",
+          "bytes": 191931,
+          "captured_at": "2026-12-26T02:26:07.152429+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "SP",
+      "year": 2025,
+      "period": 6,
+      "row_count": 707,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=35&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "21eccf2aa5973d685aa62022bac852d531e34736499a50857429655f1341b47d",
+          "bytes": 252600,
+          "captured_at": "2026-12-26T02:26:11.842991+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "TO",
+      "year": 2025,
+      "period": 6,
+      "row_count": 520,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2025&nr_periodo=6&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=17&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "1f3e4b797c62823301eac0a4dde6a871cb3cbaec79b33b3d8d530489502073c7",
+          "bytes": 184037,
+          "captured_at": "2026-12-26T02:26:17.014159+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "DF",
+      "year": 2026,
+      "period": 5,
+      "row_count": 618,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=53&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "00a41e08bdf79179770e2e0462d75d42a4370865d7d254febc0bfa6de48827fc",
+          "bytes": 217876,
+          "captured_at": "2026-12-26T02:26:36.589423+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "PR",
+      "year": 2026,
+      "period": 5,
+      "row_count": 659,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=41&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "aeab1d6f368ccb2719b13abaa5bad3d2c4cd614204a98b5beb7ef3516368d2f0",
+          "bytes": 234113,
+          "captured_at": "2026-12-26T02:26:23.426707+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    },
+    {
+      "uf": "SP",
+      "year": 2026,
+      "period": 5,
+      "row_count": 699,
+      "receipts": [
+        {
+          "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2026&nr_periodo=5&co_tipo_demonstrativo=RREO&co_esfera=E&id_ente=35&no_anexo=RREO-Anexo+01&offset=0&limit=5000",
+          "sha256": "2392e05fc7e5517e0b8709b6e7cf60cdebfb26baa429ca50cf2b9bb571ff29ce",
+          "bytes": 249261,
+          "captured_at": "2026-12-26T02:26:28.732385+00:00"
+        }
+      ],
+      "indicator_status": {
+        "revenue_initial": "available",
+        "revenue_updated": "available",
+        "revenue_realized": "available",
+        "expense_initial": "available",
+        "expense_updated": "available",
+        "expense_committed": "available",
+        "expense_liquidated": "available",
+        "expense_paid": "available"
+      }
+    }
+  ]
+}

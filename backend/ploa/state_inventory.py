@@ -10,6 +10,7 @@ from ploa.adapters.analytics.catalog import Catalog, CatalogError, stage_rreo
 from ploa.adapters.analytics.engine import AnalyticsEngine
 from ploa.adapters.sources.common import SourceError, get_bytes, validate_year
 from ploa.adapters.sources.siconfi import ANNEX, FIELDS, NoRreoCells, STATES
+from ploa.domain.state_indicators import indicators
 
 
 def verify_cells(catalog, version):
@@ -26,11 +27,13 @@ def verify_cells(catalog, version):
     if len(expected)!=m["row_count"]:
         raise CatalogError("Contagem original não concilia")
     engine=AnalyticsEngine(catalog)
+    expected_indicators=indicators(m["publication"]["fiscal_year"],expected)
     for offset in range(0,len(expected),200):
         result=engine.rreo(version,limit=200,offset=offset)
-        if result["row_count"]!=len(expected) or result["cells"]!=expected[offset:offset+200]:
+        if (result["row_count"]!=len(expected) or result["cells"]!=expected[offset:offset+200]
+                or result["indicators"]!=expected_indicators):
             raise CatalogError("Células DuckDB não conciliam com JSON retido")
-    return len(expected)
+    return len(expected), {k:v["status"] for k,v in expected_indicators["metrics"].items()}
 
 
 def inventory(catalog, year, period, *, fetch=get_bytes, pause=sleep, emit=print):
@@ -47,9 +50,9 @@ def inventory(catalog, year, period, *, fetch=get_bytes, pause=sleep, emit=print
         try:
             version=stage_rreo(catalog,year,uf,period,fetch=fetch)
             m=catalog.load(version,verify=True).manifest
-            cells=verify_cells(catalog,version)
+            cells,metric_status=verify_cells(catalog,version)
             item={"uf":uf,"status":"candidate","version":version,"data_kind":m["data_kind"],
-                  "verified_cells":cells,"catalog_bytes":sum(f["bytes"] for f in m["files"])+(catalog.root/version/"manifest.json").stat().st_size,
+                  "verified_cells":cells,"indicator_status":metric_status,"catalog_bytes":sum(f["bytes"] for f in m["files"])+(catalog.root/version/"manifest.json").stat().st_size,
                   "captures":[{key:c[key] for key in ("url","bytes","sha256","captured_at")} for c in m["captures"]]}
         except NoRreoCells as exc:
             item={"uf":uf,"status":"no_cells","captures":exc.captures}
@@ -61,6 +64,7 @@ def inventory(catalog, year, period, *, fetch=get_bytes, pause=sleep, emit=print
     summary={"year":year,"period":period,"annex":ANNEX,"attempted":len(results),
              **{status:sum(r["status"]==status for r in results) for status in ("candidate","no_cells","failed")},
              "total_cells":sum(r.get("verified_cells",0) for r in results),
+             "available_indicators":sum(sum(status=="available" for status in r.get("indicator_status",{}).values()) for r in results),
              "catalog_bytes":catalog.usage_bytes(),"published":0,"synthetic":fetch is not get_bytes}
     emit("RREO_INVENTORY "+json.dumps(summary,ensure_ascii=False))
     return {"summary":summary,"states":results}

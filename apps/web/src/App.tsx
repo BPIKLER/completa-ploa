@@ -1,6 +1,7 @@
 import {useEffect,useId,useRef,useState,type MouseEvent,type ReactNode} from "react";
 import {api,ApiError,PAGE_SIZE,testMode,type Federal,type Publication,type PublicationPage,type State,type Coverage} from "./api";
 import {barWidth,formatBRL,formatCount,formatDate,parseCents,percent,STAGES,STATES,REGIONS,type Money,type Stage} from "./domain";
+import {INDICATORS,formatReportCell,unavailableReason,type PercentageKey} from "./stateIndicators";
 import {useRemote,useSelection,type Remote} from "./hooks";
 import {changeSelection,selectionSearch,selectionIssue,filterSummary,type Selection} from "./selection";
 
@@ -151,11 +152,32 @@ function StateDirectory({s,go,coverage,retry}:{s:Selection;go:Navigate;coverage:
     {!regions.length&&<p className="message" role="status">Nenhuma UF corresponde à busca.</p>}
   </section>;
 }
+function StateMetrics({data,s,go}:{data:State;s:Selection;go:Navigate}){
+  const summary=data.indicators;
+  return <section aria-labelledby="state-indicators-heading" className="state-indicators">
+    <div className="section-heading"><div><h2 id="state-indicators-heading">Execução orçamentária</h2><p>{s.year} · acumulado até o {s.period}º bimestre · valores nominais em reais</p></div></div>
+    <p className="indicator-scope">Receitas (I) e despesas (VIII) exceto intra-orçamentárias, sem refinanciamento da dívida. Não equivalem ao total geral do balanço nem à PLOA ou à LOA publicada.</p>
+    {summary.mapping_year===null&&<p className="notice">Indicadores ainda não mapeados para este exercício. As células originais continuam disponíveis abaixo.</p>}
+    {([['revenue','Receitas'],['expense','Despesas']] as const).map(([group,title])=><section key={group} aria-label={title}>
+      <h3 className="indicator-group-title">{title}</h3><div className="metrics state-metrics">
+        {INDICATORS.filter(i=>i.group===group).map(i=>{
+          const m=summary.metrics[i.key],ratio=summary.percentages[i.key as PercentageKey];
+          return <article className="metric state-metric" key={i.key}><h4>{i.label}</h4><strong className="amount" data-testid={'state-'+i.key}>{formatBRL(m.value)}</strong>
+            {m.status!=='available'?<p>{unavailableReason[m.status]}</p>:ratio!==undefined?<p>{ratio===null?'Percentual indisponível':ratio.replace('.',',')+'% da '+(group==='revenue'?'previsão atualizada':'dotação atualizada')}</p>:null}
+            {summary.mapping_year!==null&&<details className="indicator-evidence"><summary>Fonte do indicador</summary><p>{m.column}</p><Internal s={s} patch={{version:data.version,account:m.code,page:0}} go={go} className="subtle-link">Consultar conta no demonstrativo</Internal></details>}
+          </article>;
+        })}
+      </div>
+    </section>)}
+    <p className="footnote">Os indicadores usam a declaração integral da versão selecionada. Filtrar as células por conta não altera os indicadores. Percentuais não medem qualidade do gasto ou desempenho fiscal.</p>
+  </section>;
+}
 function StateDashboard({data,s,go,onEvidence,hasNew}:{data:State;s:Selection;go:Navigate;onEvidence:()=>void;hasNew:boolean}){
   return <><Context data={data} onEvidence={onEvidence} versionLink={selectionSearch({...s,version:data.version})} hasNew={hasNew} onNew={()=>go({version:""})}/>
     <section className="notice"><h2>Como ler o RREO</h2><p>Relatório Resumido da Execução Orçamentária, Anexo 01 — Balanço Orçamentário, {s.period}º bimestre. Os valores das células não são somados. Contas, colunas e subtotais podem representar conceitos diferentes.</p></section>
-    <section className="panel"><div className="section-heading"><div><h2>Células do demonstrativo</h2><p>{formatCount(data.row_count)} células na consulta · Valores nominais em reais</p></div></div>
-      {data.cells.length===0?<p className="empty-inline">Nenhuma célula corresponde ao filtro.</p>:<div className="table-wrap" role="region" tabIndex={0} aria-label="Células do RREO"><table className="responsive-table" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Conta</th><th scope="col" role="columnheader">Rótulo</th><th scope="col" role="columnheader">Coluna</th><th scope="col" role="columnheader" className="number-cell">Valor (R$)</th></tr></thead><tbody role="rowgroup">{data.cells.map((c,i)=><tr role="row" key={data.offset+i}><th scope="row" role="rowheader"><MobileLabel>Conta</MobileLabel><span className="cell-value">{c.conta??"Não disponível"}</span><small>{c.cod_conta??"Sem código"}</small></th><td role="cell"><MobileLabel>Rótulo</MobileLabel><span className="cell-value">{c.rotulo??"Não disponível"}</span></td><td role="cell"><MobileLabel>Coluna</MobileLabel><span className="cell-value">{c.coluna??"Não disponível"}</span></td><td role="cell" className="number-cell"><MobileLabel>Valor (R$)</MobileLabel><span className="cell-value">{formatBRL(c.value)}</span></td></tr>)}</tbody></table></div>}
+    <StateMetrics data={data} s={s} go={go}/>
+    <section className="panel"><div className="section-heading"><div><h2>Células do demonstrativo</h2><p>{formatCount(data.row_count)} células na consulta · Unidade conforme a coluna</p></div></div>
+      {data.cells.length===0?<p className="empty-inline">Nenhuma célula corresponde ao filtro.</p>:<div className="table-wrap" role="region" tabIndex={0} aria-label="Células do RREO"><table className="responsive-table" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Conta</th><th scope="col" role="columnheader">Rótulo</th><th scope="col" role="columnheader">Coluna</th><th scope="col" role="columnheader" className="number-cell">Valor informado</th></tr></thead><tbody role="rowgroup">{data.cells.map((c,i)=><tr role="row" key={data.offset+i}><th scope="row" role="rowheader"><MobileLabel>Conta</MobileLabel><span className="cell-value">{c.conta??"Não disponível"}</span><small>{c.cod_conta??"Sem código"}</small></th><td role="cell"><MobileLabel>Rótulo</MobileLabel><span className="cell-value">{c.rotulo??"Não disponível"}</span></td><td role="cell"><MobileLabel>Coluna</MobileLabel><span className="cell-value">{c.coluna??"Não disponível"}</span></td><td role="cell" className="number-cell"><MobileLabel>Valor informado</MobileLabel><span className="cell-value">{formatReportCell(c.value,c.coluna,s.year)}</span></td></tr>)}</tbody></table></div>}
       <Pagination page={s.page} total={data.row_count} limit={data.limit} onPage={page=>go({page})}/>
     </section></>;
 }
@@ -172,7 +194,7 @@ function StateAccount({account,onSubmit}:{account:string;onSubmit:(s:string)=>vo
   const [draft,setDraft]=useState(account);
   return <form className="account-form" onSubmit={e=>{e.preventDefault();onSubmit(draft.trim());}}><label className="field"><span>Código da conta</span><input value={draft} maxLength={128} onChange={e=>setDraft(e.target.value)} placeholder="Todas as contas"/></label><button className="button secondary" type="submit">Filtrar conta</button></form>;
 }
-function Methodology(){return <details className="methodology"><summary>Metodologia e limites de cobertura</summary><div><p>O painel federal usa o SIOP, no universo dos Orçamentos Fiscal e da Seguridade Social (OFSS). Cada etapa é uma medida distinta. A razão pago/autorizado refere-se à mesma publicação, exercício e recorte; não representa avaliação de desempenho ou cumprimento de obrigação legal.</p><p>O RREO estadual vem do SICONFI (Anexo 01). As células preservam o significado de conta, rótulo e coluna; não há consolidação automática dos estados, transferências, receitas ou restos a pagar. Ausência não equivale a zero. O escopo ainda não cobre todos os anexos, detalhamentos e exercícios.</p><p><ExternalLink url="https://orcamento.dados.gov.br/siopdoc/doku.php/acesso_publico:dados_abertos_loa">Documentação SIOP</ExternalLink> · <ExternalLink url="https://apidatalake.tesouro.gov.br/docs/siconfi/">Documentação SICONFI</ExternalLink></p></div></details>;}
+function Methodology(){return <details className="methodology"><summary>Metodologia e limites de cobertura</summary><div><p>O painel federal usa o SIOP, no universo dos Orçamentos Fiscal e da Seguridade Social (OFSS). Cada etapa é uma medida distinta. A razão pago/autorizado refere-se à mesma publicação, exercício e recorte; não representa avaliação de desempenho ou cumprimento de obrigação legal.</p><p>O RREO estadual vem do SICONFI (Anexo 01). Os oito indicadores identificam as linhas I e VIII, sem somar células e sem incluir refinanciamento ou intra-orçamentárias. As células preservam o significado de conta, rótulo e coluna; não há consolidação automática dos estados, transferências, receitas ou restos a pagar. Ausência não equivale a zero. O escopo ainda não cobre todos os anexos, detalhamentos e exercícios.</p><p><ExternalLink url="https://orcamento.dados.gov.br/siopdoc/doku.php/acesso_publico:dados_abertos_loa">Documentação SIOP</ExternalLink> · <ExternalLink url="https://apidatalake.tesouro.gov.br/docs/siconfi/">Documentação SICONFI</ExternalLink></p></div></details>;}
 export default function App(){
   const [s,go]=useSelection(),[sourcePage,setSourcePage]=useState(0),[evidence,setEvidence]=useState<string|null>(null);
   const issue=selectionIssue(location.search);

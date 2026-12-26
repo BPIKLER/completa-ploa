@@ -34,6 +34,8 @@ class StateInventoryTests(unittest.TestCase):
             self.assertEqual(result["summary"]["no_cells"],1)
             self.assertEqual(result["summary"]["failed"],1)
             self.assertEqual(result["summary"]["total_cells"],50)
+            self.assertEqual(result["summary"]["available_indicators"],0)
+            self.assertEqual(set(result["states"][0]["indicator_status"].values()),{"missing"})
             self.assertEqual(len(catalog.versions()),25)
             self.assertEqual(PublicationRegistry(catalog).status(allow_synthetic=True)["active_publications"],0)
             entries={item["uf"]:item for item in result["states"]}

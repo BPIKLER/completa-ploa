@@ -152,3 +152,7 @@ Abra issue descrevendo comportamento esperado, fonte oficial aplicável e crité
 ## Licença
 
 GNU Affero General Public License v3.0, conforme [LICENSE](LICENSE). A licença cobre o código do projeto; materiais e dados externos exigem verificação dos seus próprios termos.
+
+### Indicadores estaduais
+
+O painel de UF combina oito medidas do balanço orçamentário (linhas I/VIII, exceto intra-orçamentárias, sem refinanciamento) e percentuais acumulados, com mapeamento técnico 2025–2026. Não confundir com a PLOA/LOA ou o total geral; ausência não é zero. Os indicadores permanecem estáveis durante filtros/paginação. [Metodologia e auditabilidade](docs/adr/0009-state-indicators.md).

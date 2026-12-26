@@ -1,4 +1,5 @@
 import {isMoney,isUF,STAGES,STATES,type Amounts,type Money,type UF} from "./domain";
+import {validIndicators,isReportValue,type StateIndicators} from "./stateIndicators";
 import type {Selection} from "./selection";
 export interface Identity { id:string;jurisdiction:string;fiscal_year:number;source_uri:string }
 export interface Capture {url:string;sha256:string;bytes:number;captured_at:string}
@@ -7,7 +8,7 @@ export interface PublicationPage {total:number;limit:number;offset:number;items:
 interface Result {status:"published";version:string;publication:Identity;scope:string;synthetic:boolean;published_at:string;provenance:string;row_count:number}
 export interface Federal extends Result {amounts_brl:Amounts;functions:{code:string;label:string;row_count:number;amounts_brl:Amounts}[]}
 export interface Cell {anexo:string|null;rotulo:string|null;coluna:string|null;cod_conta:string|null;conta:string|null;value:Money}
-export interface State extends Result {limit:number;offset:number;cells:Cell[]}
+export interface State extends Result {limit:number;offset:number;cells:Cell[];indicators:StateIndicators}
 export type StateAvailability = {uf:UF;status:"available";version:string;row_count:number;published_at:string;synthetic:boolean}
   | {uf:UF;status:"unavailable";version:null;row_count:null;published_at:null;synthetic:null};
 export interface Coverage {year:number;period:number;annex:"RREO-Anexo 01";available_count:number;states:StateAvailability[]}
@@ -39,7 +40,8 @@ export function decodeFederal(v:unknown,allowSynthetic:boolean):Federal {
 export function decodeState(v:unknown,allowSynthetic:boolean):State {
   shared(v,allowSynthetic);
   if(!str(v.provenance)||!count(v.limit)||v.limit<1||!count(v.offset)||!Array.isArray(v.cells))invalid();
-  for(const c of v.cells){object(c);fields(c,["anexo","rotulo","coluna","cod_conta","conta"],nullableStr);if(!isMoney(c.value))invalid();}
+  for(const c of v.cells){object(c);fields(c,["anexo","rotulo","coluna","cod_conta","conta"],nullableStr);if(!isReportValue(c.value))invalid();}
+  if(!validIndicators(v.indicators,(v.publication as Identity).fiscal_year))invalid();
   return v as unknown as State;
 }
 export function decodePublication(v:unknown,allowSynthetic:boolean):Publication {
@@ -104,6 +106,10 @@ export const api={
     return data;
   },signal),
   federal:(s:Selection,signal:AbortSignal)=>get(url("federal/"+s.year+"/overview",{version:s.version,function:s.function}),v=>decodeFederal(v,allowSynthetic),signal),
-  state:(s:Selection,signal:AbortSignal)=>get(url("states/"+s.uf+"/"+s.year+"/rreo/"+s.period+"/cells",{version:s.version,account:s.account,limit:String(PAGE_SIZE),offset:String(s.page*PAGE_SIZE)}),v=>decodeState(v,allowSynthetic),signal),
+  state:(s:Selection,signal:AbortSignal)=>get(url("states/"+s.uf+"/"+s.year+"/rreo/"+s.period+"/cells",{version:s.version,account:s.account,limit:String(PAGE_SIZE),offset:String(s.page*PAGE_SIZE)}),v=>{
+    const data=decodeState(v,allowSynthetic);
+    if(data.publication.jurisdiction!=="BR-"+s.uf||data.publication.fiscal_year!==s.year||s.version&&data.version!==s.version||data.offset!==s.page*PAGE_SIZE||data.scope!=="report_cells_not_additive")invalid();
+    return data;
+  },signal),
 };
 export const testMode=allowSynthetic;

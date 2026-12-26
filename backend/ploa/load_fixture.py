@@ -6,6 +6,7 @@ from pathlib import Path
 from ploa.adapters.analytics.catalog import Catalog
 from ploa.adapters.analytics.publications import PublicationRegistry
 from ploa.adapters.sources.siconfi import STATES, ANNEX
+from ploa.domain.state_indicators import METRICS
 
 MARKER_NAME=".ploa-loadtest-synthetic"
 MARKER="ploa-loadtest-v1\n"
@@ -13,16 +14,19 @@ YEARS=(2022,2023,2024,2025)
 STATE_PERIODS=(5,6)
 FEDERAL_ROWS=80_000
 HISTORICAL_ROWS=40_000
-RREO_ROWS=690
+BASE_RREO_ROWS=690
+RREO_ROWS=BASE_RREO_ROWS+len(METRICS)
 
 
 def synthetic_rreo(uf,year,period):
     items=[]
-    for ordinal in range(RREO_ROWS):
+    for ordinal in range(BASE_RREO_ROWS):
         account, column=divmod(ordinal,6)
         items.append({"exercicio":year,"periodo":period,"demonstrativo":"RREO","cod_ibge":STATES[uf],"uf":uf,
                       "anexo":ANNEX,"rotulo":f"Rótulo TESTE {account:03}","coluna":f"Coluna TESTE {column+1}",
                       "cod_conta":f"T{account:03}","conta":f"Conta TESTE {account:03}","valor":"0.10"})
+    for m in METRICS.values():
+        items.append({**items[0],"rotulo":"Padrão","coluna":m.column,"cod_conta":m.code,"conta":m.account})
     return json.dumps({"items":items,"hasMore":False},ensure_ascii=False,separators=(",",":")).encode()
 
 

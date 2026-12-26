@@ -14,9 +14,9 @@ from ploa.loadtest_server import create_benchmark_app,cgroup_metrics
 class FixtureTests(unittest.TestCase):
     def test_rreo_fixture_scope_and_unique_cells(self):
         items=json.loads(synthetic_rreo("PR",2025,6))["items"]
-        self.assertEqual(len(items),690)
-        self.assertEqual(len({(x["cod_conta"],x["coluna"]) for x in items}),690)
-        self.assertEqual(len({x["cod_conta"] for x in items}),115)
+        self.assertEqual(len(items),698)
+        self.assertEqual(len({(x["cod_conta"],x["coluna"]) for x in items}),698)
+        self.assertEqual(len({x["cod_conta"] for x in items}),117)
         self.assertEqual({(x["uf"],x["periodo"],x["cod_ibge"]) for x in items},{("PR",6,41)})
 
     def test_catalog_and_benchmark_entrypoint_are_synthetic_only(self):
@@ -25,7 +25,7 @@ class FixtureTests(unittest.TestCase):
             idx=prepare(root,federal_rows=58,historical_rows=29,years=(2024,2025),states=("PR",),periods=(6,))
             self.assertEqual(idx["publications"],4)
             self.assertEqual(idx["federal_rows"],145)
-            self.assertEqual(idx["state_cells"],690)
+            self.assertEqual(idx["state_cells"],698)
             self.assertTrue(all(Catalog(root).load(v).manifest["data_kind"]=="synthetic" for v in Catalog(root).versions()))
             with self.assertRaises(ValueError):prepare(root)
             with TestClient(create_app(catalog_root=root)) as production:

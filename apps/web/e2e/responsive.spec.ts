@@ -67,14 +67,28 @@ test("diretório e painel estadual: navegação, busca, conta e ausência",async
   const heading=page.getByRole("heading",{name:"Paraná",exact:true});
   await expect(heading).toBeFocused();
   await expect(page.getByRole("cell",{name:"R$ 0,10",exact:true})).toBeVisible();
+  await expect(page.getByTestId("state-expense_paid")).toHaveText("R$ 60,05");
+  await expect(page.getByTestId("state-revenue_realized")).toHaveText("R$ 110,10");
+  await expect(page.getByRole("cell",{name:"110,10%",exact:true})).toBeVisible();
+  const evidence=page.locator(".state-metric").filter({has:page.getByTestId("state-expense_paid")});
+  await expect(evidence.getByText("60,1% da dotação atualizada")).toBeVisible();
+  await evidence.getByText("Fonte do indicador").click();
+  await evidence.getByRole("link",{name:"Consultar conta no demonstrativo"}).click();
+  await expect(page).toHaveURL(/account=DespesasExcetoIntraOrcamentarias/);
+  await expect(page.getByTestId("state-expense_paid")).toHaveText("R$ 60,05");
   const table=page.getByRole("region",{name:"Células do RREO"});
   await noTableOverflow(table);
   await noPageOverflow(page);
-  if(small(page))await expect(table.locator(".mobile-label",{hasText:"Valor (R$)"})).toBeVisible();
+  if(small(page)){
+    const labels=table.locator(".mobile-label",{hasText:"Valor informado"});
+    await expect(labels).toHaveCount(5);
+    for(const label of await labels.all())await expect(label).toBeVisible();
+  }
   await openFilters(page);
   await page.getByLabel("Código da conta").fill("NAOEXISTE");
   await page.getByRole("button",{name:"Filtrar conta"}).click();
   await expect(page.getByText("Nenhuma célula corresponde ao filtro.")).toBeVisible();
+  await expect(page.getByTestId("state-expense_paid")).toHaveText("R$ 60,05");
   await page.getByLabel("Código da conta").fill("");
   await page.getByRole("button",{name:"Filtrar conta"}).click();
   await expect(page.getByRole("cell",{name:"R$ 0,10",exact:true})).toBeVisible();
