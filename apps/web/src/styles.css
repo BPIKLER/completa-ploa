@@ -564,3 +564,14 @@ tbody tr:hover{background:#f6faf9}
 @media(max-width:540px){.year-comparison-grid{grid-template-columns:1fr}.year-comparison-metrics .amount{font-size:1.4rem}}
 
 .year-ipca{margin-top:16px;padding:14px;border:1px solid #c6deda;background:#f1f9f7;border-radius:9px}.year-ipca p{font-size:.84rem;margin:5px 0;color:var(--secondary)}.year-ipca .comparison-actions{margin-bottom:8px}
+
+/* Fiscal dashboard: controls and full-precision values remain readable on small screens. */
+.fiscal-controls {display:flex;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;}
+.fiscal-controls .field{flex:1 1 14rem;min-width:0;max-width:26rem;}
+.fiscal-controls p{flex:2 1 20rem;font-size:.85rem;margin:0;}
+.fiscal-source{margin:.8rem 0;padding-bottom:.8rem;border-bottom:1px solid var(--line,#e5e7eb);}
+.fiscal-source code{font-size:.75rem;}
+.fiscal-metrics .amount{font-size:clamp(.98rem,1.4vw,1.4rem);overflow-wrap:anywhere;}
+.fiscal-panel .number-cell{font-variant-numeric:tabular-nums;white-space:normal;}
+.fiscal-panel td .cell-value{overflow-wrap:anywhere;}
+@media(max-width:700px){.fiscal-controls .field{max-width:none;flex-basis:100%;}.fiscal-controls p{flex-basis:100%;}.fiscal-metrics .amount{font-size:1.12rem;}}
