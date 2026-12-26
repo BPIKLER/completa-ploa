@@ -7,6 +7,7 @@ on:
     paths:
       - 'apps/web/**'
       - 'backend/ploa/pages_snapshot.py'
+      - 'backend/ploa/proposal2027.py'
       - 'docs/audits/classifications-2026-b5.json'
       - '.github/workflows/pages.yml'
 
@@ -38,6 +39,13 @@ jobs:
         run: |
           python -m ploa.classification_inventory --root "$RUNNER_TEMP/ploa-catalog" --year 2026 --period 5 --report "$RUNNER_TEMP/ploa-report.json"
           python -m ploa.pages_snapshot --root "$RUNNER_TEMP/ploa-catalog" --report "$RUNNER_TEMP/ploa-report.json" --approved docs/audits/classifications-2026-b5.json --output "$RUNNER_TEMP/ploa-data" --verification "$RUNNER_TEMP/ploa-expected.json"
+      - name: Recover and reconcile original PLOA 2027 (OFSS)
+        env:
+          PYTHONPATH: backend
+        run: |
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python -m pip install openpyxl==3.1.5
+          python -m ploa.proposal2027 --cache "$RUNNER_TEMP/ploa-2027-sources" --output "$RUNNER_TEMP/ploa-data"
       - name: Verify exact browser query parity and build
         working-directory: apps/web
         env:
