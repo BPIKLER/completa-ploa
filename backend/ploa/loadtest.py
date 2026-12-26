@@ -16,6 +16,7 @@ from urllib.parse import urlencode, urlsplit
 
 from ploa.load_model import monthly_scenario, scenarios
 from ploa.adapters.sources.siconfi import STATES, ANNEX
+from ploa.domain.state_indicators import METRICS, SUPPORTED_YEARS, SCHEMA
 
 METRICS="/__benchmark__/metrics"
 MAX_RESPONSE=2*1024*1024
@@ -32,6 +33,7 @@ class RequestSpec:
     paid:str|None=None
     cells:int|None=None
     coverage:tuple[tuple[str,str],...]|None=None
+    history:tuple[tuple[int,int,str],...]|None=None
 
 
 @dataclass(frozen=True)
@@ -93,8 +95,8 @@ def make_workload(index,count,seed):
     recent_states=[s for s in states if s["uf"] in ("PR","SP") and s["period"]==6] or states
     result=[]
     for i in range(count):
-        # Mix de navegação: 10% catálogo, 10% cobertura, 40% visão inicial, 25% filtros/páginas,
-        # 10% evidência, 5% histórico. Concentração parcial nas chaves recentes.
+        # Mix: 10% catálogo, 10% cobertura, 10% comparação/evolução, 30% visão inicial,
+        # 25% filtros/páginas, 10% evidência, 5% versão histórica. Concentração parcial.
         r=rng.random()
         if r<.10:
             item=rng.choice(states)
@@ -102,6 +104,14 @@ def make_workload(index,count,seed):
             result.append(RequestSpec(f'/api/v1/states/{item["year"]}/rreo/{item["period"]}/coverage',"coverage",coverage=expected))
         elif r<.20:
             result.append(RequestSpec("/api/v1/publications?limit=25&offset=0","catalog",rows=index["publications"]))
+        elif r<.25:
+            item=rng.choice(states)
+            expected=tuple(sorted((other["uf"],other["version"]) for other in states if other["year"]==item["year"] and other["period"]==item["period"]))
+            result.append(RequestSpec(f'/api/v1/states/{item["year"]}/rreo/{item["period"]}/comparison',"comparison",coverage=expected))
+        elif r<.30:
+            item=rng.choice(states)
+            expected=tuple(sorted((other["year"],other["period"],other["version"]) for other in states if other["uf"]==item["uf"]))
+            result.append(RequestSpec(f'/api/v1/states/{item["uf"]}/{item["year"]}/rreo/{item["period"]}/history',"history",history=expected))
         elif r<.45:
             year=years[-1] if rng.random()<.75 else rng.choice(years)
             result.append(_federal(year,index["federal"][year],explicit=bool(i%2)))
@@ -124,6 +134,15 @@ def make_workload(index,count,seed):
     return result
 
 
+def _summary_matches(entry,available):
+    data=entry.get("indicators")
+    if not available:return data is None
+    return (isinstance(data,dict) and data.get("mapping_year")==entry.get("year") and
+            isinstance(data.get("metrics"),dict) and set(data["metrics"])==set(METRICS)
+            and all(isinstance(m,dict) and m.get("status")=="available" and m.get("value")=="0.10" for m in data["metrics"].values())
+            and data.get("percentages")==dict(revenue_realized="100.0",expense_committed="100.0",expense_liquidated="100.0",expense_paid="100.0"))
+
+
 def validate_payload(spec,status,headers,body):
     if headers.get("cache-control")!="no-store":return False
     if status==429:
@@ -135,7 +154,7 @@ def validate_payload(spec,status,headers,body):
         items=body.get("items")
         return (body.get("total")==spec.rows and isinstance(items,list) and len(items)==min(25,spec.rows)
                 and all(isinstance(item,dict) and item.get("synthetic") is True for item in items))
-    if spec.kind=="coverage":
+    if spec.kind in ("coverage","comparison"):
         items=body.get("states")
         expected=dict(spec.coverage or ())
         _,_,_,_,year,_,period,_=spec.path.split("/")
@@ -150,6 +169,22 @@ def validate_payload(spec,status,headers,body):
             if uf in expected:
                 if item.get("status")!="available" or item.get("synthetic") is not True or item.get("version")!=expected[uf]:return False
             elif item.get("status")!="unavailable" or any(item.get(k) is not None for k in ("version","synthetic","row_count","published_at")):return False
+            if spec.kind=="comparison":
+                if item.get("year")!=int(year) or item.get("period")!=int(period) or not _summary_matches(item,uf in expected):return False
+        return spec.kind=="coverage" or body.get("methodology")==SCHEMA
+    if spec.kind=="history":
+        _,_,_,_,uf,year,_,period,_=spec.path.split("/")
+        year,period=int(year),int(period)
+        if (body.get("uf"),body.get("year"),body.get("period"),body.get("annex"),body.get("methodology"))!=(uf,year,period,ANNEX,SCHEMA):return False
+        expected={(y,p):v for y,p,v in spec.history or ()}
+        for key,scopes in (("bimesters",[(year,p) for p in range(1,7)]),("years",[(y,period) for y in sorted(SUPPORTED_YEARS)])):
+            entries=body.get(key)
+            if not isinstance(entries,list) or len(entries)!=len(scopes):return False
+            for entry,(y,p) in zip(entries,scopes):
+                if not isinstance(entry,dict) or (entry.get("uf"),entry.get("year"),entry.get("period"))!=(uf,y,p):return False
+                version=expected.get((y,p))
+                if (entry.get("status")!=("available" if version else "unavailable") or entry.get("version")!=version
+                    or entry.get("synthetic")!=(True if version else None) or not _summary_matches(entry,bool(version))):return False
         return True
     if spec.kind=="status":return body.get("status")=="ready"
     if body.get("synthetic") is not True or body.get("version")!=spec.version or body.get("row_count")!=spec.rows:
@@ -370,7 +405,7 @@ def main(argv=None):
     if not (cold["success"]==24 and warm["success"]==24 and cold["cache"]["misses"]==24 and warm["cache"]["hits"]==24):
         raise RuntimeError("Prova fria/quente não mediu as mesmas 24 chaves")
     phases=[cold,warm]
-    plan=[("100k_peak",4,30),("500k_peak",20,45),("1m_peak",39,45),("1m_80pct_edge_model",8,30)] if args.profile=="default" else [("1m_extended_origin",39,45)]
+    plan=[("100k_peak",4,30),("500k_peak",20,45),("1m_peak",39,45),("1m_80pct_edge_model",8,30),("sustained_20rps",20,120)] if args.profile=="default" else [("1m_extended_origin",39,45)]
     for number,(name,rate,seconds) in enumerate(plan):
         if args.short_local:seconds=3
         # Volta à carga de referência entre fases; não invalida cache analítico.

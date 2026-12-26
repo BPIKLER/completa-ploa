@@ -1,5 +1,5 @@
 import {isMoney,isUF,STAGES,STATES,type Amounts,type Money,type UF} from "./domain";
-import {validIndicators,isReportValue,type StateIndicators} from "./stateIndicators";
+import {validIndicators,validCompactIndicators,isReportValue,supportedYears,type StateIndicators,type CompactIndicators} from "./stateIndicators";
 import type {Selection} from "./selection";
 export interface Identity { id:string;jurisdiction:string;fiscal_year:number;source_uri:string }
 export interface Capture {url:string;sha256:string;bytes:number;captured_at:string}
@@ -12,6 +12,9 @@ export interface State extends Result {limit:number;offset:number;cells:Cell[];i
 export type StateAvailability = {uf:UF;status:"available";version:string;row_count:number;published_at:string;synthetic:boolean}
   | {uf:UF;status:"unavailable";version:null;row_count:null;published_at:null;synthetic:null};
 export interface Coverage {year:number;period:number;annex:"RREO-Anexo 01";available_count:number;states:StateAvailability[]}
+export type ComparisonEntry=StateAvailability & {year:number;period:number;indicators:CompactIndicators|null};
+export interface Comparison {year:number;period:number;annex:"RREO-Anexo 01";methodology:"rreo-anexo01-excluding-intra-v1";available_count:number;states:ComparisonEntry[]}
+export interface History {uf:UF;year:number;period:number;annex:"RREO-Anexo 01";methodology:"rreo-anexo01-excluding-intra-v1";bimesters:ComparisonEntry[];years:ComparisonEntry[]}
 export interface Status {status:"ready"|"awaiting_publication"|"not_configured";active_publications:number;last_publication_at:string|null;last_activation_at:string|null}
 export class ApiError extends Error {
   constructor(public readonly status:number, message:string){super(message);this.name="ApiError";}
@@ -78,6 +81,31 @@ export function decodeCoverage(v:unknown,allowSynthetic:boolean):Coverage {
   if(available!==v.available_count)invalid();
   return v as unknown as Coverage;
 }
+function comparisonBase(v:unknown):asserts v is Obj {
+  object(v);if(!count(v.year)||v.year<2000||v.year>2200||!count(v.period)||v.period<1||v.period>6||v.annex!=="RREO-Anexo 01"||v.methodology!=="rreo-anexo01-excluding-intra-v1")invalid();
+}
+function decodeEntry(v:unknown,allowSynthetic:boolean):ComparisonEntry {
+  object(v);if(!str(v.uf)||!isUF(v.uf)||!count(v.year)||v.year<2000||v.year>2200||!count(v.period)||v.period<1||v.period>6)invalid();
+  if(v.status==="unavailable"){
+    if(v.version!==null||v.row_count!==null||v.published_at!==null||v.synthetic!==null||v.indicators!==null)invalid();
+  }else if(v.status==="available"){
+    if(!str(v.version)||!(/^[A-Za-z0-9_-]{1,160}$/).test(v.version)||!count(v.row_count)||v.row_count<1||!str(v.published_at)||typeof v.synthetic!=="boolean"||v.synthetic&&!allowSynthetic||!validCompactIndicators(v.indicators,v.year))invalid();
+  }else invalid();
+  return v as unknown as ComparisonEntry;
+}
+export function decodeComparison(v:unknown,allowSynthetic:boolean):Comparison {
+  comparisonBase(v);if(!count(v.available_count)||!Array.isArray(v.states)||v.states.length!==Object.keys(STATES).length)invalid();
+  const states=v.states.map(e=>decodeEntry(e,allowSynthetic));
+  if(new Set(states.map(e=>e.uf)).size!==states.length||states.some(e=>e.year!==v.year||e.period!==v.period)||states.filter(e=>e.status==="available").length!==v.available_count)invalid();
+  return v as unknown as Comparison;
+}
+export function decodeHistory(v:unknown,allowSynthetic:boolean):History {
+  comparisonBase(v);if(!str(v.uf)||!isUF(v.uf)||!Array.isArray(v.bimesters)||v.bimesters.length!==6||!Array.isArray(v.years)||v.years.length!==supportedYears.length)invalid();
+  const b=v.bimesters.map(e=>decodeEntry(e,allowSynthetic)),y=v.years.map(e=>decodeEntry(e,allowSynthetic));
+  if(b.some((e,i)=>e.uf!==v.uf||e.year!==v.year||e.period!==i+1)||y.some((e,i)=>e.uf!==v.uf||e.year!==supportedYears[i]||e.period!==v.period))invalid();
+  const overlapping=y.find(e=>e.year===v.year);if(overlapping&&JSON.stringify(overlapping)!==JSON.stringify(b[(v.period as number)-1]))invalid();
+  return v as unknown as History;
+}
 export function decodeStatus(v:unknown):Status {
   object(v);if(!["ready","awaiting_publication","not_configured"].includes(String(v.status))||!count(v.active_publications)||
     !nullableStr(v.last_publication_at)||!nullableStr(v.last_activation_at))invalid();
@@ -105,6 +133,8 @@ export const api={
     if(data.year!==s.year||data.period!==s.period)invalid();
     return data;
   },signal),
+  comparison:(s:Selection,signal:AbortSignal)=>get(url("states/"+s.year+"/rreo/"+s.period+"/comparison"),v=>{const d=decodeComparison(v,allowSynthetic);if(d.year!==s.year||d.period!==s.period)invalid();return d;},signal),
+  history:(s:Selection,signal:AbortSignal)=>get(url("states/"+s.uf+"/"+s.year+"/rreo/"+s.period+"/history"),v=>{const d=decodeHistory(v,allowSynthetic);if(d.uf!==s.uf||d.year!==s.year||d.period!==s.period)invalid();return d;},signal),
   federal:(s:Selection,signal:AbortSignal)=>get(url("federal/"+s.year+"/overview",{version:s.version,function:s.function}),v=>decodeFederal(v,allowSynthetic),signal),
   state:(s:Selection,signal:AbortSignal)=>get(url("states/"+s.uf+"/"+s.year+"/rreo/"+s.period+"/cells",{version:s.version,account:s.account,limit:String(PAGE_SIZE),offset:String(s.page*PAGE_SIZE)}),v=>{
     const data=decodeState(v,allowSynthetic);

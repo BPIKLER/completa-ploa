@@ -111,6 +111,8 @@ A API lê o catálogo definido por `PLOA_CATALOG_DIR`. Em produção, monte-o so
 | `/api/v1/publications/{version_id}` | Proveniência, hash e referência de revisão |
 | `/api/v1/federal/{year}/overview?function=10&version=...` | Valores orçamentários agregados, com filtro opcional |
 | `/api/v1/states/{year}/rreo/{period}/coverage` | Cobertura das 27 UFs, somente versões ativas e revisadas |
+| `/api/v1/states/{year}/rreo/{period}/comparison` | Indicadores e cobertura comparáveis das 27 UFs no mesmo recorte |
+| `/api/v1/states/{uf}/{year}/rreo/{period}/history` | Série de seis bimestres e exercícios mapeados no mesmo bimestre |
 | `/api/v1/states/{uf}/{year}/rreo/{period}/cells?limit=50&offset=0&account=...&version=...` | Células do RREO com filtros opcionais |
 
 Valores monetários são strings decimais ou nulos, não floats. A versão explícita permite reproduzir consultas históricas. O catálogo não publica fontes candidatas, dados sintéticos nem capturas legadas sem classificação. Respostas oficiais têm ETag e política de cache; erros e fixtures não são cacheados.
@@ -156,3 +158,7 @@ GNU Affero General Public License v3.0, conforme [LICENSE](LICENSE). A licença 
 ### Indicadores estaduais
 
 O painel de UF combina oito medidas do balanço orçamentário (linhas I/VIII, exceto intra-orçamentárias, sem refinanciamento) e percentuais acumulados, com mapeamento técnico 2025–2026. Não confundir com a PLOA/LOA ou o total geral; ausência não é zero. Os indicadores permanecem estáveis durante filtros/paginação. [Metodologia e auditabilidade](docs/adr/0009-state-indicators.md).
+
+### Comparação e evolução estadual
+
+Compare as 27 UFs pelo mesmo bimestre e exercício, ou acompanhe os seis bimestres e o mesmo bimestre de 2025/2026. Doze indicadores (oito valores nominais e quatro percentuais), sem soma de acumulados, ranking ou zerar ausências. Cada ponto disponível permite abrir sua versão revisada. Cache limitado por revisão/versão, uma consulta por tela, projeção auditada no manifesto e fallback para catálogos antigos. [ADR-0010](docs/adr/0010-state-comparison.md). [Inventário de descoberta das fontes de proposta e lei das 27 UFs](docs/audits/state-loa-source-inventory.md) — ainda sem homologação completa de ingestão.

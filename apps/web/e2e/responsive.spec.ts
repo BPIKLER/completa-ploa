@@ -161,3 +161,33 @@ test("catálogo de publicações e versão histórica em qualquer dispositivo",a
   await noPageOverflow(page);
   await noTableOverflow(page.getByRole("region",{name:"Tabela de despesas por função"}));
 });
+
+test("comparação e evolução: zero, ausência e versão reproduzível",async({page})=>{
+  await page.goto("?view=states&year=2025&period=5");
+  await page.getByRole("link",{name:"Comparar UFs"}).click();
+  await expect(page.getByRole("heading",{name:"Comparar estados"})).toBeFocused();
+  const compare=page.getByRole("region",{name:"Comparação por unidade federativa"});
+  await expect(compare.getByRole("row")).toHaveCount(28);
+  const row=(region:Locator,name:string)=>region.getByRole("row").filter({has:page.getByRole("rowheader",{name,exact:true})});
+  const pr=row(compare,"Paraná (PR)"),sp=row(compare,"São Paulo (SP)"),ac=row(compare,"Acre (AC)");
+  await expect(pr.getByText("R$ 50,00",{exact:true})).toBeVisible();
+  await expect(sp.getByText("R$ 0,00",{exact:true})).toBeVisible();
+  await expect(ac.getByText("Sem publicação",{exact:true})).toBeVisible();
+  await page.getByLabel("Indicador da comparação").selectOption("pct_expense_paid");
+  await expect(page).toHaveURL(/measure=pct_expense_paid/);
+  await expect(pr.getByText("50,0%",{exact:true})).toBeVisible();
+  await noPageOverflow(page);await noTableOverflow(compare);await touchTargets(page);await accessible(page);
+  await pr.getByRole("link",{name:"Evolução · PR"}).click();
+  await expect(page.getByRole("heading",{name:"Evolução histórica"})).toBeFocused();
+  const periods=page.getByRole("region",{name:"Evolução em 2025"});
+  const years=page.getByRole("region",{name:"Mesmo 5º bimestre entre exercícios mapeados"});
+  await expect(periods.getByRole("row")).toHaveCount(7);
+  await expect(row(periods,"5º bimestre").getByText("50,0%",{exact:true})).toBeVisible();
+  await expect(row(periods,"6º bimestre").getByText("60,1%",{exact:true})).toBeVisible();
+  await expect(row(periods,"1º bimestre").getByText("Sem publicação",{exact:true})).toBeVisible();
+  await expect(row(years,"2026").getByText("72,0%",{exact:true})).toBeVisible();
+  await noPageOverflow(page);await noTableOverflow(periods);await noTableOverflow(years);await accessible(page);
+  await row(years,"2026").getByRole("link",{name:"Ver versão · PR"}).click();
+  await expect(page.getByTestId("state-expense_paid")).toHaveText("R$ 72,00");
+  await expect(page).toHaveURL(/version=siconfi-/);
+});
