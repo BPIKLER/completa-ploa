@@ -8,6 +8,7 @@ on:
       - 'backend/ploa/adapters/sources/**'
       - 'backend/ploa/ingestion.py'
       - 'backend/ploa/domain/budget.py'
+      - 'backend/ploa/domain/state_indicators.py'
       - 'requirements-ingest.txt'
       - 'requirements-analytics.txt'
       - 'backend/ploa/adapters/analytics/**'

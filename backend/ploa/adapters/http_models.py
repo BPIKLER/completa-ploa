@@ -97,7 +97,41 @@ class Cell(Contract):
     value: str | None
 
 
+class IndicatorMetric(Contract):
+    status: Literal["available","missing","null_value","ambiguous","unexpected_identity","invalid_amount","unsupported_year"]
+    value: str | None
+    code: str
+    account: str
+    column: str
+
+
+class IndicatorMetrics(Contract):
+    revenue_initial: IndicatorMetric
+    revenue_updated: IndicatorMetric
+    revenue_realized: IndicatorMetric
+    expense_initial: IndicatorMetric
+    expense_updated: IndicatorMetric
+    expense_committed: IndicatorMetric
+    expense_liquidated: IndicatorMetric
+    expense_paid: IndicatorMetric
+
+
+class IndicatorPercentages(Contract):
+    revenue_realized: str | None
+    expense_committed: str | None
+    expense_liquidated: str | None
+    expense_paid: str | None
+
+
+class StateIndicators(Contract):
+    methodology: Literal["rreo-anexo01-excluding-intra-v1"]
+    mapping_year: int | None
+    metrics: IndicatorMetrics
+    percentages: IndicatorPercentages
+
+
 class RreoCells(ReadResult):
+    indicators: StateIndicators
     limit: int
     offset: int
     cells: list[Cell]
