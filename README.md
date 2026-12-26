@@ -101,6 +101,20 @@ PLOA_CATALOG_DIR=./var/ploa PYTHONPATH=backend uvicorn ploa.adapters.http:app --
 
 Leia [ADR-0004](docs/adr/0004-public-read-api.md) para revisão, migração de candidatos legados, rate limit, cache e limites.
 
+## Homologação de escala (sem implantar no Adão)
+
+O workflow [Scale — isolated origin load benchmark](.github/workflows/load-smoke.yml) executa em runners padrão do GitHub, com rede Docker interna e duas configurações de rate limit (20/s atual e 60/s estritamente experimental). O servidor roda sob 0,5 vCPU e 384 MiB, com catálogo sintético somente leitura e sem porta publicada para internet. A carga testa picos representativos de 100 mil, 500 mil e 1 milhão de visitas mensais, com catálogo de 59 publicações sintéticas e tráfego misto de funções, estados, listagem e evidência.
+
+Acesse os logs do job e procure `LOAD_CONTEXT`, `LOAD_PHASE` e `LOAD_SUMMARY`. O limite de referência é 99% de sucesso e p95 de 500 ms para respostas bem-sucedidas, incluindo espera no driver; 429, 503, erros ou requisições descartadas não contam como sucesso. O job pode concluir uma medição válida mesmo quando um cenário de estresse **não** cumpre seu SLO. A meta do cenário básico deve passar. O cache de 80% na borda é somente uma hipótese de redução de carga de origem, não integração ou medição de CDN.
+
+Para executar a modelagem sem Docker:
+
+```sh
+PYTHONPATH=backend python -c 'import json; from ploa.load_model import scenarios; print(json.dumps(scenarios(), indent=2))'
+```
+
+Não aponte o gerador para produção. O executor valida que o destino é loopback ou o nome do serviço efêmero e que respondeu ao handshake sintético. Somente o entrypoint de teste possui métricas internas e perfil elevado; a API pública mantém os limites atuais. Veja [ADR-0006](docs/adr/0006-scale-homologation.md).
+
 ## Arquitetura
 
 DDD e Clean Architecture: `backend/ploa/domain` possui regras e value objects; `application` possui casos de uso e portas; `adapters` possui implementações de leitura, cache e HTTP. Testes independentes do domínio e de contrato moram em `tests`. CI valida os testes e o Compose em runners efêmeros; não possui credenciais de produção.

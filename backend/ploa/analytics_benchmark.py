@@ -18,9 +18,9 @@ from ploa.adapters.analytics.engine import AnalyticsEngine
 from ploa.adapters.sources.siop import CODES, STAGE_COLUMNS
 
 
-def synthetic_fetch(rows):
+def synthetic_fetch(rows, year=2025):
     """Uma partição anual artificial com códigos de função e grão disjunto."""
-    data = {"exercicio": pa.array([2025] * rows, type=pa.int16()),
+    data = {"exercicio": pa.array([year] * rows, type=pa.int16()),
             "funcao_descricao": pa.array([f"Função TESTE {i % 29 + 1:02}" for i in range(rows)])}
     for code in CODES:
         if code == "funcao_codigo":
@@ -35,7 +35,7 @@ def synthetic_fetch(rows):
     pq.write_table(pa.table(data), output, compression="zstd")
     parquet = output.getvalue().to_pybytes()
     digest = sha256(parquet).hexdigest()
-    return lambda url, limit: f"{digest}  loa2025.parquet\n".encode() if url.endswith(".sha256") else parquet
+    return lambda url, limit: f"{digest}  loa{year}.parquet\n".encode() if url.endswith(".sha256") else parquet
 
 
 def duration_ms(call):
