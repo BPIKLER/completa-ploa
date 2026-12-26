@@ -8,6 +8,8 @@ on:
       - 'apps/web/**'
       - 'backend/ploa/pages_snapshot.py'
       - 'backend/ploa/proposal2027.py'
+      - 'backend/ploa/fiscal_snapshot.py'
+      - 'docs/audits/fiscal-2026-2027.json'
       - 'docs/audits/classifications-2026-b5.json'
       - '.github/workflows/pages.yml'
 
@@ -46,6 +48,8 @@ jobs:
           command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
           python -m pip install openpyxl==3.1.5
           python -m ploa.proposal2027 --cache "$RUNNER_TEMP/ploa-2027-sources" --output "$RUNNER_TEMP/ploa-data"
+      - name: Include audited fiscal snapshot (no visitor-side source calls)
+        run: cp docs/audits/fiscal-2026-2027.json "$RUNNER_TEMP/ploa-data/fiscal.json"
       - name: Verify exact browser query parity and build
         working-directory: apps/web
         env:
