@@ -79,7 +79,11 @@ test("diretório e painel estadual: navegação, busca, conta e ausência",async
   const table=page.getByRole("region",{name:"Células do RREO"});
   await noTableOverflow(table);
   await noPageOverflow(page);
-  if(small(page))await expect(table.locator(".mobile-label",{hasText:"Valor informado"})).toBeVisible();
+  if(small(page)){
+    const labels=table.locator(".mobile-label",{hasText:"Valor informado"});
+    await expect(labels).toHaveCount(5);
+    for(const label of await labels.all())await expect(label).toBeVisible();
+  }
   await openFilters(page);
   await page.getByLabel("Código da conta").fill("NAOEXISTE");
   await page.getByRole("button",{name:"Filtrar conta"}).click();
