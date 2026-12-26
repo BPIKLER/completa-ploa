@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Static snapshot query equivalent. All currency arithmetic uses integer cents.
+import {compareFederal} from "./federalComparison";
 import {STAGES,STATES,parseCents,type Amounts,type Money} from "./domain";
 import {DIMENSIONS,isDimension,isCode} from "./classifications";
 import {supportedYears} from "./stateIndicators";
@@ -115,6 +116,10 @@ export async function routeSnapshot(path:string,load:Loader){
     if(a.length===2){const found=rows.find(r=>r.version===decodeURIComponent(a[1]!));if(!found)missing();return found;}
     const limit=Number(p.get("limit")||50),offset=Number(p.get("offset")||0);
     return {total:rows.length,limit,offset,items:rows.slice(offset,offset+limit)};
+  }
+  if(a[0]==="federal-comparison"){
+    const [base,target]=await Promise.all([load<FederalSnapshot>("federal.json.gz"),load<FederalSnapshot>("proposal2027.json.gz")]);
+    return compareFederal(base,target,p);
   }
   if(a[0]==="federal"){
     if(a[1]!=="2026"||!["explore","options","overview"].includes(a[2]!))missing();
