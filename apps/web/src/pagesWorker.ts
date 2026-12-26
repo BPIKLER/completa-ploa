@@ -1,15 +1,11 @@
-import {routeSnapshot,SnapshotError} from "./pagesData";
+import {routeSnapshot,SnapshotError,decodeSnapshotPayload} from "./pagesData";
 const cache=new Map<string,Promise<unknown>>();
 async function load<T>(file:string):Promise<T>{
   if(!cache.has(file)){
     const request=(async()=>{
       const res=await fetch(import.meta.env.BASE_URL+"data/"+file,{credentials:"omit"});
       if(!res.ok)throw new SnapshotError(res.status,"Dados do recorte indisponíveis.");
-      if(file.endsWith(".gz")){
-        if(!res.body)throw new SnapshotError(502,"Snapshot incompleto.");
-        return new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).json();
-      }
-      return res.json();
+      return decodeSnapshotPayload(res,file.endsWith(".gz"));
     })();
     cache.set(file,request);request.catch(()=>cache.delete(file));
   }
