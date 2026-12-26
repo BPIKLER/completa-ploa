@@ -1,0 +1,26 @@
+name: Inspect official PLOA 2027
+on:
+  push:
+    branches: [research/ploa2027-pdf]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Fetch and inspect official budget volumes
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          base='https://www.gov.br/planejamento/pt-br/assuntos/orcamento/orcamentos-anuais/2027'
+          curl -fsSL --retry 3 "$base/volume1finalrev1ploa2027_momento5000_siopproducao202608281858.pdf/@@display-file/file" -o v1.pdf
+          echo 'bf40c4fa30cb2ea404469ae2a5458ff55b28b20cf0f7b55f7810bed411883bb4  v1.pdf' | sha256sum -c -
+          pdftotext -layout -f 1 -l 70 v1.pdf v1.txt
+          cat v1.txt
+          curl -fsSL --retry 3 "$base/volume4finaltomo1ploa2027_momento5000_siopproducao202608281858.pdf/@@display-file/file" -o v4.pdf
+          echo '9c26f931411851ae423ec2b6364227c951d23d257ab7217f0acc05c8125d4c57  v4.pdf' | sha256sum -c -
+          pdftotext -layout -f 10 -l 20 v4.pdf v4.txt
+          echo 'DETAIL SAMPLE'
+          cat v4.txt
