@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 
-from ploa.adapters.analytics.catalog import Catalog, CatalogError, stage_siop, stage_rreo
+from ploa.adapters.analytics.catalog import Catalog, CatalogError, stage_siop, stage_rreo, stage_state_legal, compare_state_legal
 from ploa.adapters.analytics.engine import AnalyticsEngine
 from ploa.adapters.analytics.result_cache import CacheBusy
 from ploa.adapters.sources.common import SourceError
@@ -30,6 +30,12 @@ def main(argv=None):
             cmd.add_argument("--account")
             cmd.add_argument("--limit", type=int, default=50)
             cmd.add_argument("--offset", type=int, default=0)
+    legal=commands.add_parser("stage-state-legal",help="Piloto PR 2026, candidato não publicável")
+    legal.add_argument("--stage",choices=("PLOA","LOA"),required=True)
+    comparison=commands.add_parser("compare-state-legal")
+    comparison.add_argument("--proposal",required=True)
+    comparison.add_argument("--law",required=True)
+    comparison.add_argument("--rreo",help="Versão do RREO para visão lado a lado, sem razão ou diferença")
     commands.add_parser("list")
     args = parser.parse_args(argv)
     try:
@@ -40,6 +46,11 @@ def main(argv=None):
         elif args.command == "stage-rreo":
             version = stage_rreo(catalog, args.year, args.uf, args.period)
             result = catalog.load(version, verify=True).manifest
+        elif args.command == "stage-state-legal":
+            version=stage_state_legal(catalog,stage=args.stage)
+            result=catalog.load(version,verify=True).manifest
+        elif args.command == "compare-state-legal":
+            result=compare_state_legal(catalog,args.proposal,args.law,rreo=args.rreo)
         elif args.command == "verify":
             result = catalog.load(args.version, verify=True).manifest
         elif args.command == "list":

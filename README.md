@@ -162,3 +162,29 @@ O painel de UF combina oito medidas do balanço orçamentário (linhas I/VIII, e
 ### Comparação e evolução estadual
 
 Compare as 27 UFs pelo mesmo bimestre e exercício, ou acompanhe os seis bimestres e o mesmo bimestre de 2025/2026. Doze indicadores (oito valores nominais e quatro percentuais), sem soma de acumulados, ranking ou zerar ausências. Cada ponto disponível permite abrir sua versão revisada. Cache limitado por revisão/versão, uma consulta por tela, projeção auditada no manifesto e fallback para catálogos antigos. [ADR-0010](docs/adr/0010-state-comparison.md). [Inventário de descoberta das fontes de proposta e lei das 27 UFs](docs/audits/state-loa-source-inventory.md) — ainda sem homologação completa de ingestão.
+
+### Proposta e lei estadual — piloto PR 2026 (operador)
+
+Com Python/requirements-analytics e Poppler `pdftotext` instalados em Linux:
+
+```sh
+PYTHONPATH=backend python -m ploa.state_legal_smoke
+```
+
+O smoke oficial baixa em catálogo temporário (quota 128 MiB) o anteprojeto,
+a Lei 22.952/2025 e o RREO do Paraná (2026, 5º bimestre). Confere os originais
+e Parquet, reconcilia os totais legais em centavos e encerra sem publicação.
+Para operação em catálogo explícito:
+
+```sh
+PYTHONPATH=backend python -m ploa.analytics_cli --root ./var/legal stage-state-legal --stage PLOA
+PYTHONPATH=backend python -m ploa.analytics_cli --root ./var/legal stage-state-legal --stage LOA
+PYTHONPATH=backend python -m ploa.analytics_cli --root ./var/legal list
+# Substitua os identificadores pelas versões listadas:
+PYTHONPATH=backend python -m ploa.analytics_cli --root ./var/legal compare-state-legal --proposal ID_PLOA --law ID_LOA
+```
+
+`--rreo ID_RREO` acrescenta a execução separadamente, sem percentual sobre
+a LOA. O piloto não é exposto na API ou interface pública e não admite
+aprovação/ativação. [ADR-0011](docs/adr/0011-state-legal-pilot.md) ·
+[Recibos e reconciliação oficial](docs/audits/pr-2026-legal-reconciliation.json).

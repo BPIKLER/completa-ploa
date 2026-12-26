@@ -37,3 +37,13 @@
 Para cada UF e exercício: resolver URL canônica e tipo documental; registrar data de publicação, versão, MIME, tamanho, SHA-256, acesso/termos, granularidade, códigos e classificação; distinguir PDF nativo/digitalizado/HTML de planilha/API; testar parser com amostra e cotejo independente de totais com a lei. Revisão humana e promoção explícita. Preferir dados abertos estruturados quando auditáveis; não tratar OCR como original nem contornar CAPTCHA. Capturas temporárias e limites de tamanho conforme política do catálogo; não criar corpus permanente indiscriminadamente.
 
 A comparação implementada nesta etapa refere-se exclusivamente ao RREO Anexo 01, não a todo o PLOA/LOA.
+
+### Atualização 26/12/2026 — piloto documental PR
+
+O anteprojeto original PR 2026 (páginas PDF 22–24) e a Lei 22.952/2025 (HTML,
+artigos 1–3) passaram pela captura e reconciliação do adaptador piloto.
+[Amostra com recibos e SHA-256](pr-2026-legal-reconciliation.json).
+Estado de integração: candidato de operador, não aprovado.
+Para SP, foi identificado o [ZIP CSV oficial LOA 2026](https://portal.fazenda.sp.gov.br/servicos/orcamento/Documents/LOA/LOA_2026csv.zip)
+como próximo candidato a investigação estruturada; arquivo e contrato ainda
+não validados. Nenhuma outra UF foi homologada neste piloto.
