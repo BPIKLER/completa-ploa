@@ -59,6 +59,8 @@ def create_app(*,catalog_root=None,allow_synthetic=False,limiter=None):
         except CatalogError:
             pass  # healthz permanece disponível; dados falham de forma fechada.
 
+    app.state.analytics_engine = engine  # Instrumentação interna; nenhuma rota pública de métricas.
+
     @app.middleware("http")
     async def public_limit(request,call_next):
         if request.url.path.startswith("/api/v1/"):
