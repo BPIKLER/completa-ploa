@@ -179,9 +179,8 @@ function MeasureSelector({s,go}:{s:Selection;go:Navigate}){
 function ComparisonRows({rows,s,go,mode,title}:{rows:ComparisonEntry[];s:Selection;go:Navigate;mode:"state"|"period"|"year";title:string}){
   const max=rows.reduce((best,r)=>{const v=measureInteger(measureValue(r.indicators,s.measure));return v!==null&&v>best?v:best;},0n);
   const label=(r:ComparisonEntry)=>mode==="state"?STATES[r.uf]+" ("+r.uf+")":mode==="period"?r.period+"º bimestre":String(r.year);
-  const headingId=useId();
-  return <section className="panel comparison-panel" aria-labelledby={headingId}>
-    <div className="section-heading"><div><h2 id={headingId}>{title}</h2><p>{MEASURES.find(m=>m.key===s.measure)?.label} · {rows.filter(r=>measureValue(r.indicators,s.measure)!==null).length}/{rows.length} com indicador disponível</p></div></div>
+  return <section className="panel comparison-panel">
+    <div className="section-heading"><div><h2>{title}</h2><p>{MEASURES.find(m=>m.key===s.measure)?.label} · {rows.filter(r=>measureValue(r.indicators,s.measure)!==null).length}/{rows.length} com indicador disponível</p></div></div>
     <div className="table-wrap" role="region" tabIndex={0} aria-label={title}><table className="responsive-table comparison-table" role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">{mode==="state"?"Unidade federativa":"Período"}</th><th role="columnheader" scope="col" className="number-cell">Valor do indicador</th><th role="columnheader" scope="col">Consulta</th></tr></thead><tbody role="rowgroup">
       {rows.map(r=>{const value=measureValue(r.indicators,s.measure);const detail={view:"state" as const,uf:r.uf,year:r.year,period:r.period,version:r.version??"",account:"",page:0};return <tr key={[r.uf,r.year,r.period].join("-")} role="row">
         <th role="rowheader" scope="row"><MobileLabel>{mode==="state"?"UF":"Período"}</MobileLabel><span className="cell-value">{label(r)}</span></th>

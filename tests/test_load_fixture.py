@@ -9,6 +9,7 @@ from ploa.adapters.analytics.catalog import Catalog
 from ploa.adapters.http import create_app
 from ploa.load_fixture import prepare, MARKER_NAME, synthetic_rreo
 from ploa.loadtest_server import create_benchmark_app,cgroup_metrics
+from ploa.loadtest import make_workload,validate_payload
 
 
 class FixtureTests(unittest.TestCase):
@@ -37,6 +38,14 @@ class FixtureTests(unittest.TestCase):
                 self.assertEqual(metrics["cache"]["entries"],0)
                 self.assertEqual(test.get("/api/v1/federal/2024/overview").json()["row_count"],58)
                 self.assertEqual(test.get("/__benchmark__/metrics").json()["cache"]["misses"],1)
+                requests={spec.kind:spec for spec in make_workload(idx,200,123) if spec.kind in ("comparison","history")}
+                self.assertEqual(set(requests),{"comparison","history"})
+                for spec in requests.values():
+                    response=test.get(spec.path)
+                    self.assertTrue(validate_payload(spec,response.status_code,response.headers,response.json()),response.text)
+                    wrong={**response.json(),"methodology":"incorrect"}
+                    self.assertFalse(validate_payload(spec,response.status_code,response.headers,wrong))
+
             (root/MARKER_NAME).unlink()
             with self.assertRaises(ValueError):create_benchmark_app(root,"default")
 
