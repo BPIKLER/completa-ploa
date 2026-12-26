@@ -126,7 +126,7 @@ test("diretório federativo agrupa 27 UFs e abre painel específico, com cobertu
   await expect(page.getByRole("cell",{name:"R$ 0,10"})).toHaveCount(0);
   await page.goBack();
   await expect(page.getByRole("heading",{name:"Orçamentos estaduais"})).toBeVisible();
-  await page.getByLabel("Bimestre").selectOption("5");
+  await page.getByLabel("Bimestre").selectOption("4");
   await expect(page.getByRole("progressbar",{name:"Cobertura de publicações"})).toHaveAttribute("value","0");
   await expect(page.getByText("27 sem publicação neste recorte")).toBeVisible();
 });
