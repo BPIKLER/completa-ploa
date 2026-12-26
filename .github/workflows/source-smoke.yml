@@ -12,6 +12,7 @@ on:
       - 'requirements-analytics.txt'
       - 'backend/ploa/adapters/analytics/**'
       - 'backend/ploa/analytics_benchmark.py'
+      - 'backend/ploa/state_inventory.py'
       - '.github/workflows/source-smoke.yml'
 
 permissions:
@@ -37,14 +38,14 @@ jobs:
         run: python -m ploa.analytics_benchmark --source siop
   siconfi:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements-analytics.txt
-      - name: Verify actual RREO PR, sixth bimester 2025
+      - name: Inventory all 27 UFs serially, RREO Anexo 01, sixth bimester 2025
         env:
           PYTHONPATH: backend
-        run: python -m ploa.analytics_benchmark --source rreo
+        run: python -m ploa.state_inventory --year 2025 --period 6

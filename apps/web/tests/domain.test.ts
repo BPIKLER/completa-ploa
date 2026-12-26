@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { formatBRL, parseCents, percent, barWidth, STAGES } from "../src/domain";
+import { formatBRL, parseCents, percent, barWidth, STAGES, REGIONS, STATES } from "../src/domain";
 import { readSelection, selectionSearch, changeSelection, selectionIssue, type Selection } from "../src/selection";
-import { decodeFederal, decodePublications, ApiError } from "../src/api";
+import { decodeFederal, decodePublications, decodeCoverage, ApiError } from "../src/api";
 
 describe("valores em centavos", () => {
   it("preserva precisão e localidade", () => {
@@ -59,5 +59,34 @@ describe("contrato de dados públicos", () => {
   it("recusa lista de publicações malformada", () => {
     expect(()=>decodePublications({items:[{synthetic:false}],total:1,limit:50,offset:0},false)).toThrow(ApiError);
     expect(decodePublications({items:[],total:0,limit:50,offset:0},false).items).toEqual([]);
+  });
+});
+
+
+describe("navegação federativa",()=>{
+  it("divide as 27 UFs sem duplicação",()=>{
+    const codes=REGIONS.flatMap(r=>[...r.states]);
+    expect(new Set(codes).size).toBe(27);
+    expect([...codes].sort()).toEqual(Object.keys(STATES).sort());
+  });
+  it("preserva exercício e bimestre no diretório, sem herdar versão de outra UF",()=>{
+    const detail=readSelection("?view=state&year=2025&uf=PR&period=3&version=pr-v&account=A&page=2");
+    const directory=changeSelection(detail,{view:"states"});
+    expect(selectionSearch(directory)).toBe("?view=states&year=2025&period=3");
+    expect(readSelection(selectionSearch(directory))).toMatchObject({view:"states",year:2025,period:3,version:"",account:"",page:0});
+    expect(changeSelection(directory,{view:"state",uf:"SP"})).toMatchObject({year:2025,period:3,uf:"SP",version:"",page:0});
+    expect(selectionIssue("?view=states&year=2025&period=3")).toBeNull();
+  });
+  it("recusa cobertura incompleta, duplicada ou sintética na interface pública",()=>{
+    const items=Object.keys(STATES).map(uf=>({uf,status:"unavailable",version:null,row_count:null,published_at:null,synthetic:null}));
+    const raw={year:2025,period:6,annex:"RREO-Anexo 01",available_count:0,states:items};
+    expect(decodeCoverage(raw,false).states).toHaveLength(27);
+    expect(()=>decodeCoverage({...raw,states:items.slice(1)},false)).toThrow(ApiError);
+    expect(()=>decodeCoverage({...raw,states:[items[1],...items.slice(1)]},false)).toThrow(ApiError);
+    const active={...items[0],status:"available",version:"example-v",row_count:10,published_at:"2025-01-02",synthetic:true};
+    const synthetic={...raw,available_count:1,states:[active,...items.slice(1)]};
+    expect(()=>decodeCoverage(synthetic,false)).toThrow(ApiError);
+    expect(decodeCoverage(synthetic,true).available_count).toBe(1);
+    expect(()=>decodeCoverage({...synthetic,available_count:2},true)).toThrow(ApiError);
   });
 });

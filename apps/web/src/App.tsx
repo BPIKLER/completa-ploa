@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState,type MouseEvent,type ReactNode} from "react";
-import {api,ApiError,PAGE_SIZE,testMode,type Federal,type Publication,type PublicationPage,type State} from "./api";
-import {barWidth,formatBRL,formatCount,formatDate,parseCents,percent,STAGES,STATES,type Money,type Stage} from "./domain";
+import {api,ApiError,PAGE_SIZE,testMode,type Federal,type Publication,type PublicationPage,type State,type Coverage} from "./api";
+import {barWidth,formatBRL,formatCount,formatDate,parseCents,percent,STAGES,STATES,REGIONS,type Money,type Stage} from "./domain";
 import {useRemote,useSelection,type Remote} from "./hooks";
 import {changeSelection,selectionSearch,selectionIssue,type Selection} from "./selection";
 
@@ -106,6 +106,36 @@ function Pagination({page,total,limit,onPage}:{page:number;total:number;limit:nu
   const end=Math.min((page+1)*limit,total);
   return <div className="pagination"><p>{total>0&&page*limit<total?formatCount(page*limit+1)+"–"+formatCount(end)+" de "+formatCount(total):formatCount(total)+" registros"}</p><div><button className="button secondary" disabled={page===0} onClick={()=>onPage(page-1)}>Anterior</button><button className="button secondary" disabled={end>=total||page>=2000} onClick={()=>onPage(page+1)}>Próxima</button></div></div>;
 }
+function StateDirectory({s,go,coverage,retry}:{s:Selection;go:Navigate;coverage:Remote<Coverage>;retry:()=>void}){
+  const [query,setQuery]=useState("");
+  const normalized=(text:string)=>text.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLocaleLowerCase("pt-BR").trim();
+  const term=normalized(query);
+  const records=coverage.kind==="ready"?coverage.data:null;
+  const byUF=new Map(records?.states.map(item=>[item.uf,item])??[]);
+  const regions=REGIONS.map(region=>({...region,states:region.states.filter(uf=>normalized(uf+" "+STATES[uf]).includes(term))})).filter(region=>region.states.length>0);
+  return <section className="state-directory" aria-label="Orçamentos por unidade federativa">
+    <div className="directory-toolbar">
+      <div><h2>Escolha o estado ou o Distrito Federal</h2><p>Exercício {s.year} · {s.period}º bimestre · RREO Anexo 01</p></div>
+      <label className="field state-search"><span>Buscar por estado ou sigla</span><input type="search" value={query} maxLength={80} onChange={e=>setQuery(e.target.value)} placeholder="Ex.: Paraná, PR"/></label>
+    </div>
+    {records?<div className="coverage-summary" role="status">
+      <div><strong className="coverage-number">{records.available_count}<span>/27</span></strong><p>UFs com publicação disponível{testMode?" (homologação)":""}</p></div>
+      <div className="coverage-right"><p>{27-records.available_count} sem publicação neste recorte</p><progress aria-label="Cobertura de publicações" value={records.available_count} max={27}/></div>
+    </div>:coverage.kind==="loading"?<p className="coverage-pending" role="status">Verificando cobertura de publicações…</p>:<div className="coverage-pending" role="status"><p>Não foi possível verificar a cobertura. Você ainda pode selecionar uma UF.</p><button className="button secondary" onClick={retry}>Tentar novamente</button></div>}
+    <p className="directory-note">A cobertura indica demonstrativos revisados e disponibilizados no aplicativo, não o percentual do orçamento executado.</p>
+    {regions.map(region=><section className="region-block" key={region.name} aria-label={"Região "+region.name}>
+      <div className="region-header"><h3>{region.name}</h3>{records&&<span>{region.states.filter(uf=>byUF.get(uf)?.status==="available").length}/{region.states.length} disponíveis</span>}</div>
+      <div className="state-grid">{region.states.map(uf=>{
+        const coverageItem=byUF.get(uf);
+        const available=coverageItem?.status==="available";
+        return <Internal key={uf} s={s} patch={{view:"state",uf,version:"",account:"",page:0}} go={go} className="state-tile">
+          <span className="uf-chip">{uf}</span><div className="state-tile-content"><strong>{STATES[uf]}</strong><span className={available?"coverage-label available":"coverage-label"}>{available?(coverageItem.synthetic?"Dados de teste disponíveis":"Publicação disponível"):records?"Sem publicação":"Cobertura não verificada"}</span></div><span className="tile-arrow" aria-hidden="true">›</span>
+        </Internal>;
+      })}</div>
+    </section>)}
+    {!regions.length&&<p className="message" role="status">Nenhuma UF corresponde à busca.</p>}
+  </section>;
+}
 function StateDashboard({data,s,go,onEvidence,hasNew}:{data:State;s:Selection;go:Navigate;onEvidence:()=>void;hasNew:boolean}){
   return <><Context data={data} onEvidence={onEvidence} versionLink={selectionSearch({...s,version:data.version})} hasNew={hasNew} onNew={()=>go({version:""})}/>
     <section className="notice"><h2>Como ler o RREO</h2><p>Relatório Resumido da Execução Orçamentária, Anexo 01 — Balanço Orçamentário, {s.period}º bimestre. Os valores das células não são somados. Contas, colunas e subtotais podem representar conceitos diferentes.</p></section>
@@ -131,35 +161,38 @@ function Methodology(){return <details className="methodology"><summary>Metodolo
 export default function App(){
   const [s,go]=useSelection(),[sourcePage,setSourcePage]=useState(0),[evidence,setEvidence]=useState<string|null>(null);
   const issue=selectionIssue(location.search);
-  const [publications,retrySources]=useRemote(issue?null:"publications:"+ (s.view==="sources"?sourcePage:0),signal=>api.publications(s.view==="sources"?sourcePage:0,signal));
+  const [publications,retrySources]=useRemote(issue||!(s.view==="sources"||s.view==="federal")?null:"publications:"+ (s.view==="sources"?sourcePage:0),signal=>api.publications(s.view==="sources"?sourcePage:0,signal));
   const [federal,retryFederal]=useRemote(!issue&&s.view==="federal"?["federal",s.year,s.version,s.function].join("|"):null,signal=>api.federal(s,signal));
   const [allFunctions]=useRemote(!issue&&s.view==="federal"&&s.function&&s.version?["function-list",s.year,s.version].join("|"):null,signal=>api.federal({...s,function:""},signal));
+  const [coverage,retryCoverage]=useRemote(!issue&&(s.view==="states"||s.view==="state")?["coverage",s.year,s.period].join("|"):null,signal=>api.coverage(s,signal));
   const [state,retryState]=useRemote(!issue&&s.view==="state"?["state",s.year,s.uf,s.period,s.version,s.account,s.page].join("|"):null,signal=>api.state(s,signal));
   const current=s.view==="federal"&&federal.kind==="ready"?federal.data:s.view==="state"&&state.kind==="ready"?state.data:null;
   const currentVersion=current?.version;
   useEffect(()=>{if(!s.version&&currentVersion)go({version:currentVersion,page:s.page},true);},[s.version,currentVersion,go,s.page]);
-  const active=publications.kind==="ready"?publications.data.items.find(p=>p.active&&p.publication.fiscal_year===s.year&&(s.view==="federal"?p.source==="SIOP":p.source==="SICONFI"&&p.publication.jurisdiction==="BR-"+s.uf&&p.period===s.period)):undefined;
-  const hasNew=!!(s.version&&active&&active.version!==s.version);
+  const active=s.view==="state"&&coverage.kind==="ready"?coverage.data.states.find(p=>p.uf===s.uf&&p.status==="available"):s.view==="federal"&&publications.kind==="ready"?publications.data.items.find(p=>p.active&&p.publication.fiscal_year===s.year&&p.source==="SIOP"):undefined;
+  const hasNew=!!(s.version&&active?.version&&active.version!==s.version);
   const nav=(view:Selection["view"])=>({view,version:"",function:"",account:"",page:0} as Partial<Selection>);
   return <>
     <a className="skip-link" href="#main-content">Ir para o conteúdo</a>
     <header className="masthead"><div className="mast-inner"><div className="brand"><span className="brand-mark" aria-hidden="true"><i/><i/><i/></span><div><strong>completa<span>.</span></strong><div>Orçamento Aberto</div></div></div><nav aria-label="Navegação principal">
       <Internal s={s} patch={nav("federal")} go={go} active={s.view==="federal"}>União</Internal>
-      <Internal s={s} patch={nav("state")} go={go} active={s.view==="state"}>Estados e DF</Internal>
+      <Internal s={s} patch={nav("states")} go={go} active={s.view==="states"||s.view==="state"}>Estados e DF</Internal>
       <Internal s={s} patch={nav("sources")} go={go} active={s.view==="sources"}>Fontes e versões</Internal>
     </nav></div></header>
     {testMode&&<div className="test-banner" role="status">DADOS SINTÉTICOS — apenas homologação</div>}
     <main id="main-content" className="main">
-      <section className="page-head"><div className="eyebrow">Orçamento público brasileiro</div><h1>{s.view==="federal"?"Orçamento federal":s.view==="state"?"Relatório estadual":"Fontes e publicações"}</h1><p>{s.view==="federal"?"Acompanhe o caminho dos recursos, da proposta orçamentária até o pagamento.":s.view==="state"?"Consulte os demonstrativos oficiais disponíveis de cada estado e do Distrito Federal.":"Verifique de onde vêm os dados e reproduza consultas em versões anteriores."}</p></section>
+      {s.view==="state"&&<nav className="breadcrumb" aria-label="Localização"><Internal s={s} patch={nav("states")} go={go}>Estados e DF</Internal><span aria-hidden="true">/</span><span aria-current="page">{STATES[s.uf]}</span></nav>}
+      <section className="page-head"><div className="eyebrow">{s.view==="state"?"Orçamento estadual · "+s.uf:"Orçamento público brasileiro"}</div><h1>{s.view==="federal"?"Orçamento federal":s.view==="states"?"Orçamentos estaduais":s.view==="state"?STATES[s.uf]:"Fontes e publicações"}</h1><p>{s.view==="federal"?"Acompanhe o caminho dos recursos, da proposta orçamentária até o pagamento.":s.view==="states"?"Consulte a execução orçamentária de cada unidade da Federação.":s.view==="state"?"Execução orçamentária · Balanço Orçamentário (RREO Anexo 01).":"Verifique de onde vêm os dados e reproduza consultas em versões anteriores."}</p></section>
       {issue?<section className="message error-state" role="alert"><div><h2>Link de consulta inválido</h2><p>Um parâmetro da URL é inválido ou duplicado. Nenhum dado foi consultado. Corrija o link original ou inicie uma nova consulta com os filtros padrão.</p><button className="button primary" onClick={()=>go({view:s.view,year:2027,uf:"PR",period:6,version:"",function:"",account:"",page:0,stage:"paid"},true)}>Iniciar nova consulta</button></div></section>:null}
       {!issue&&s.view!=="sources"&&<section className="filters" aria-label="Filtros da consulta"><Select label="Exercício" value={s.year} onChange={value=>go({year:Number(value)})}>{selectableYears(s.year).map(y=><option key={y} value={y}>{y}</option>)}</Select>
-        {s.view==="state"&&<><Select label="Unidade federativa" value={s.uf} onChange={value=>go({uf:value as Selection["uf"]})}>{sortedStates.map(([code,name])=><option key={code} value={code}>{name} ({code})</option>)}</Select><Select label="Bimestre" value={s.period} onChange={value=>go({period:Number(value)})}>{[1,2,3,4,5,6].map(n=><option key={n} value={n}>{n}º bimestre</option>)}</Select><StateAccount key={[s.year,s.uf,s.period,s.account].join("|")} account={s.account} onSubmit={account=>go({account,page:0})}/></>}
+        {s.view==="state"&&<Select label="Unidade federativa" value={s.uf} onChange={value=>go({uf:value as Selection["uf"]})}>{sortedStates.map(([code,name])=><option key={code} value={code}>{name} ({code})</option>)}</Select>}{(s.view==="state"||s.view==="states")&&<Select label="Bimestre" value={s.period} onChange={value=>go({period:Number(value)})}>{[1,2,3,4,5,6].map(n=><option key={n} value={n}>{n}º bimestre</option>)}</Select>}{s.view==="state"&&<StateAccount key={[s.year,s.uf,s.period,s.account].join("|")} account={s.account} onSubmit={account=>go({account,page:0})}/>}
         {s.version&&<div className="fixed-version"><span>Versão fixada nesta consulta</span><button className="text-button" onClick={()=>go({version:""})}>Consultar versão ativa</button></div>}
       </section>}
       {!issue&&s.view==="federal"&&<RemoteContent state={federal} retry={retryFederal} clearVersion={s.version?()=>go({version:""}):undefined}>{data=><FederalDashboard data={data} s={s} go={go} functions={allFunctions.kind==="ready"?allFunctions.data.functions:data.functions} onEvidence={()=>setEvidence(data.version)} hasNew={hasNew}/>}</RemoteContent>}
+      {!issue&&s.view==="states"&&<StateDirectory s={s} go={go} coverage={coverage} retry={retryCoverage}/>}
       {!issue&&s.view==="state"&&<RemoteContent state={state} retry={retryState} clearVersion={s.version?()=>go({version:""}):undefined}>{data=><StateDashboard data={data} s={s} go={go} onEvidence={()=>setEvidence(data.version)} hasNew={hasNew}/>}</RemoteContent>}
       {!issue&&s.view==="sources"&&<RemoteContent state={publications} retry={retrySources}>{data=><SourceList data={data} s={s} go={go} page={sourcePage} onPage={setSourcePage} onEvidence={setEvidence}/>}</RemoteContent>}
-      {s.view!=="sources"&&(s.view==="federal"?federal.kind==="error":state.kind==="error")&&<p className="catalog-link"><Internal s={s} patch={nav("sources")} go={go}>Verificar outras versões no catálogo</Internal></p>}
+      {(s.view==="federal"||s.view==="state")&&(s.view==="federal"?federal.kind==="error":state.kind==="error")&&<p className="catalog-link"><Internal s={s} patch={nav("sources")} go={go}>Verificar outras versões no catálogo</Internal></p>}
       <Methodology/>
     </main>
     <footer className="footer"><div><strong>completa. · Orçamento Aberto</strong><p>Gratuito, sem cadastro e de código aberto.</p></div><div><ExternalLink url="https://github.com/BPIKLER/completa-ploa">Código-fonte · AGPL-3.0</ExternalLink></div></footer>

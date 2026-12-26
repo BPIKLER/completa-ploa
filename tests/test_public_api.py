@@ -100,6 +100,47 @@ class PublicAPIContractTests(unittest.TestCase):
         self.assertNotIn("amounts_brl", result)
         self.assertEqual(self.client.get("/api/v1/states/PR/2025/rreo/6/cells?limit=500").status_code, 422)
 
+    def test_state_coverage_is_complete_scoped_and_only_active(self):
+        def stage(uf, ibge, value, period=6):
+            return stage_rreo(self.catalog, 2025, uf, period, fetch=lambda *_:page([
+                report_item(uf=uf, cod_ibge=ibge, periodo=period, valor=value)
+            ]))
+        old=stage("PR",41,1)
+        current=stage("PR",41,2)
+        self.review(old)
+        self.review(current)
+        self.review(stage("SP",35,3),publish=False)
+        self.review(stage("SC",42,4,period=5))
+        response=self.client.get("/api/v1/states/2025/rreo/6/coverage")
+        self.assertEqual(response.status_code,200)
+        payload=response.json()
+        self.assertEqual((payload["year"],payload["period"],payload["available_count"]),(2025,6,1))
+        self.assertEqual(len(payload["states"]),27)
+        entries={item["uf"]:item for item in payload["states"]}
+        self.assertEqual(len(entries),27)
+        self.assertEqual(entries["PR"]["version"],current)
+        self.assertEqual(entries["PR"]["status"],"available")
+        self.assertTrue(entries["PR"]["synthetic"])
+        for uf in ("SP","SC","DF"):
+            self.assertEqual(entries[uf]["status"],"unavailable")
+            self.assertIsNone(entries[uf]["version"])
+            self.assertIsNone(entries[uf]["row_count"])
+        self.assertEqual(response.headers["cache-control"],"no-store")
+        production=TestClient(create_app(catalog_root=self.catalog.root))
+        self.addCleanup(production.close)
+        response=production.get("/api/v1/states/2025/rreo/6/coverage")
+        self.assertEqual(response.json()["available_count"],0)
+        self.assertNotIn(current,response.text)
+        self.assertIn("s-maxage=300",response.headers["cache-control"])
+        etag=response.headers["etag"]
+        self.assertEqual(production.get("/api/v1/states/2025/rreo/6/coverage",headers={"If-None-Match":etag}).status_code,304)
+
+    def test_state_coverage_rejects_invalid_or_unconfigured(self):
+        self.assertEqual(self.client.get("/api/v1/states/2025/rreo/7/coverage").status_code,422)
+        response=TestClient(create_app()).get("/api/v1/states/2025/rreo/6/coverage")
+        self.assertEqual(response.status_code,503)
+        self.assertEqual(response.headers["cache-control"],"no-store")
+
     def test_concurrent_reads_are_consistent(self):
         self.review(self.v1)
         with ThreadPoolExecutor(max_workers=8) as executor:

@@ -18,6 +18,13 @@ ANNEX = "RREO-Anexo 01"
 FIELDS = ("anexo", "rotulo", "coluna", "cod_conta", "conta")
 
 
+class NoRreoCells(SourceError):
+    """Consulta válida sem células; distinta de falha da fonte ou do contrato."""
+    def __init__(self,captures):
+        super().__init__("Nenhuma célula do RREO encontrada")
+        self.captures=captures
+
+
 def _reject_constant(value):
     raise SourceError("Constante JSON inválida")
 
@@ -95,7 +102,7 @@ def read_rreo(year: int, state: str, period: int, *, fetch: Fetch = get_bytes,
     else:
         raise SourceError("Limite de páginas atingido: captura incompleta")
     if not cells:
-        raise SourceError("Nenhuma célula do RREO encontrada")
+        raise NoRreoCells(captures)
     digest = sha256(json.dumps([receipt["sha256"] for receipt in captures], separators=(",", ":")).encode()).hexdigest()
     publication = Publication(f"siconfi-rreo-{state}-{year}-{period}-{digest}", f"BR-{state}", year, base_url)
     return {"status": "candidate", "source": "SICONFI", "publication": asdict(publication),

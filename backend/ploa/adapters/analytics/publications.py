@@ -173,6 +173,23 @@ class PublicationRegistry:
         return {"total":len(versions),"limit":limit,"offset":offset,
                 "items":[self._view(v,data,allow_synthetic) for v in versions[offset:offset+limit]]}
 
+    def state_coverage(self, year, period, *, allow_synthetic=False):
+        """Um snapshot do registro, nunca uma consulta por UF ao motor ou à fonte."""
+        from ploa.adapters.sources.siconfi import ANNEX, STATES
+        data=self._read()
+        states=[]
+        for uf in sorted(STATES):
+            version=data["active"].get(scope_key("SICONFI",f"BR-{uf}",year,period,ANNEX))
+            if not version or (data["reviews"][version]["data_kind"]=="synthetic" and not allow_synthetic):
+                states.append(dict(uf=uf,status="unavailable",version=None,row_count=None,published_at=None,synthetic=None))
+                continue
+            record=data["reviews"][version]
+            manifest=self._manifest(version,record)
+            states.append(dict(uf=uf,status="available",version=version,row_count=manifest["row_count"],
+                               published_at=record["published_at"],synthetic=record["data_kind"]=="synthetic"))
+        return dict(year=year,period=period,annex=ANNEX,states=states,
+                    available_count=sum(item["status"]=="available" for item in states))
+
     def status(self, *, allow_synthetic=False):
         data=self._read()
         active=[v for v in data["active"].values() if allow_synthetic or data["reviews"][v]["data_kind"]=="source"]

@@ -17,6 +17,13 @@ export const STATES = {
   RS:"Rio Grande do Sul", RO:"Rondônia", RR:"Roraima", SC:"Santa Catarina", SP:"São Paulo", SE:"Sergipe", TO:"Tocantins",
 } as const;
 export type UF = keyof typeof STATES;
+export const REGIONS = [
+  {name:"Norte", states:["AC","AP","AM","PA","RO","RR","TO"]},
+  {name:"Nordeste", states:["AL","BA","CE","MA","PB","PE","PI","RN","SE"]},
+  {name:"Centro-Oeste", states:["DF","GO","MT","MS"]},
+  {name:"Sudeste", states:["ES","MG","RJ","SP"]},
+  {name:"Sul", states:["PR","RS","SC"]},
+] as const satisfies readonly {name:string;states:readonly UF[]}[];
 export const isUF = (s:string):s is UF => Object.hasOwn(STATES,s);
 const decimal=/^-?\d{1,24}(?:\.\d{1,2})?$/;
 export function isMoney(value:unknown):value is Money {return value===null || typeof value==="string" && decimal.test(value);}

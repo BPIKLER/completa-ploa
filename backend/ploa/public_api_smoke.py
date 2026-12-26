@@ -42,6 +42,12 @@ def check(base,versions):
         assert old["row_count"]==40000 and old["synthetic"] is True
         rreo=client.get("/api/v1/states/PR/2025/rreo/6/cells").json()
         assert rreo["row_count"]==1 and rreo["cells"][0]["value"]=="0.10"
+        coverage=client.get("/api/v1/states/2025/rreo/6/coverage")
+        assert coverage.status_code==200 and coverage.headers["cache-control"]=="no-store"
+        payload=coverage.json()
+        assert payload["available_count"]==1 and len(payload["states"])==27
+        assert next(item for item in payload["states"] if item["uf"]=="PR")["version"]==versions["rreo"]
+        assert all(item["version"] is None for item in payload["states"] if item["uf"]!="PR")
         # 24 requisições concorrentes, sem conexão a nenhuma fonte oficial.
         def get(_):
             start=perf_counter()

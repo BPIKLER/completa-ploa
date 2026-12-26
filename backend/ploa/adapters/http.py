@@ -17,7 +17,7 @@ from ploa.adapters.analytics.publications import PublicationNotFound, Publicatio
 from ploa.adapters.analytics.result_cache import CacheBusy
 from ploa.adapters.cache import BoundedTTLCache
 from ploa.adapters.fixtures import FIXTURE, SyntheticBudgetReader
-from ploa.adapters.http_models import (FederalOverview, PublicationList, PublicPublication, RreoCells, Status)
+from ploa.adapters.http_models import (FederalOverview, PublicationList, PublicPublication, RreoCells, StateCoverage, Status)
 from ploa.adapters.rate_limit import RateLimiter
 from ploa.adapters.sources.siconfi import ANNEX, STATES
 from ploa.application.overview import Overview, budget_overview
@@ -141,6 +141,11 @@ def create_app(*,catalog_root=None,allow_synthetic=False,limiter=None):
         info=require_registry().resolve(scope=scope_key("SIOP","BR",year),version=version,allow_synthetic=allow_synthetic)
         result=engine.siop(info["version"],function=function)
         return _render(request,FederalOverview,annotate(result,info),cacheable=not info["synthetic"],explicit=version is not None)
+
+    @app.get("/api/v1/states/{year}/rreo/{period}/coverage",response_model=StateCoverage)
+    def state_coverage(request:Request,year:Year,period:Annotated[int,Path(ge=1,le=6)]):
+        data=require_registry().state_coverage(year,period,allow_synthetic=allow_synthetic)
+        return _render(request,StateCoverage,data,cacheable=not allow_synthetic)
 
     @app.get("/api/v1/states/{uf}/{year}/rreo/{period}/cells",response_model=RreoCells)
     def state(request:Request,uf:Annotated[str,Path(pattern=r"^[A-Z]{2}$")],year:Year,

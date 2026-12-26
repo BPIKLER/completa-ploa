@@ -167,3 +167,43 @@ tbody small {display:block;font-weight:400;color:var(--secondary);margin-top:4px
   .context-actions .subtle-link{font-size:.78rem;}
   .section-heading{gap:9px;margin-bottom:12px;}
 }
+
+/* A navegação federativa é própria do Completa: diretório, não resultado eleitoral. */
+.breadcrumb{display:flex;gap:10px;align-items:center;color:var(--secondary);font-size:.86rem;margin:-12px 0 17px}
+.breadcrumb a{color:#165b50;text-decoration:underline;padding:0 4px 0 0;font-size:inherit;min-height:44px}
+.breadcrumb a:hover{color:var(--ink);background:transparent}
+.directory-toolbar{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:0 0 16px}
+.directory-toolbar p{font-size:.86rem;margin-top:5px}
+.state-search{min-width:min(100%,260px)}
+.coverage-summary{display:flex;gap:24px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--border);border-left:4px solid #286c60;border-radius:10px;padding:18px 22px;margin-bottom:10px}
+.coverage-number{font-size:2rem;line-height:1.1;letter-spacing:-.05em;color:var(--forest)}
+.coverage-number span{font-size:1.25rem;color:var(--secondary);font-weight:550;letter-spacing:0}
+.coverage-summary p{font-size:.84rem;margin-top:4px}
+.coverage-right{flex:0 1 300px;text-align:right}
+.coverage-right progress{display:block;width:100%;height:12px;margin-top:9px;accent-color:#347a65}
+.coverage-pending{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff;border:1px solid var(--border);padding:15px 17px;border-radius:9px;font-size:.86rem}
+.directory-note{font-size:.8rem;margin:10px 0 22px}
+.region-block{margin:0 0 23px}
+.region-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 0 9px;border-bottom:1px solid #d4dfd5;margin-bottom:10px}
+.region-header h3{font-size:1.05rem;letter-spacing:-.025em}
+.region-header span{font-size:.79rem;color:var(--secondary)}
+.state-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.state-tile{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);padding:13px;background:#fff;border:1px solid var(--border);border-radius:9px;min-height:76px}
+.state-tile:hover{border-color:#69a08a;background:#f9fcf8;box-shadow:0 2px 7px #163a2610}
+.uf-chip{display:grid;flex-shrink:0;place-items:center;width:43px;height:43px;border-radius:7px;background:#e7efe9;font-size:.95rem;font-weight:800;color:#28574a;letter-spacing:.035em}
+.state-tile-content{flex:1;display:grid;gap:4px}
+.state-tile-content strong{font-size:.91rem;line-height:1.3;overflow-wrap:anywhere}
+.coverage-label{font-size:.74rem;line-height:1.4;color:#596860;display:flex;align-items:center;gap:5px}
+.coverage-label:before{content:"";background:#8a9890;width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.coverage-label.available{color:#23624c;font-weight:650}
+.coverage-label.available:before{background:#347a54}
+.tile-arrow{font-size:1.55rem;color:#62766a;font-weight:400;flex-shrink:0}
+@media(max-width:620px){
+  .breadcrumb{margin:-5px 0 9px}
+  .state-search{width:100%}
+  .coverage-summary{padding:15px;gap:14px;align-items:stretch;flex-direction:column}
+  .coverage-right{flex-basis:auto;text-align:left}
+  .directory-toolbar{gap:12px}
+  .state-grid{grid-template-columns:1fr}
+  .state-tile{min-height:68px;padding:11px}
+}
