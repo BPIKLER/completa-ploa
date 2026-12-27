@@ -2,7 +2,7 @@
 import type {Selection,View} from "./selection";
 
 export const topics = [
-  ["revenues","Receitas"], ["expenses","Despesas"], ["reserves","Reservas"], ["debt","Dívida"]
+  ["revenues","Receitas"], ["expenses","Despesas"], ["pib","PIB"], ["reserves","Reservas"], ["debt","Dívida"]
 ] as const;
 export type Topic = typeof topics[number][0];
 export type Scope = "federal" | "state";
@@ -16,7 +16,7 @@ export function scopeFor(s:Selection):Scope {
 export function topicFor(s:Selection):Topic {
   switch(s.view){
     case "revenues":case "fiscal-result":return "revenues";
-    case "debt":case "reserves":return s.view;
+    case "debt":case "reserves":case "pib":return s.view;
     case "compare":case "history":return s.measure.includes("revenue")?"revenues":"expenses";
     case "legal":return s.options?.legal_side==="revenue"?"revenues":"expenses";
     default:return "expenses";
@@ -25,6 +25,11 @@ export function topicFor(s:Selection):Topic {
 export function destination(s:Selection,topic:Topic,scope:Scope,staticMode:boolean):Partial<Selection> {
   const sameTopic=topic===topicFor(s)&&s.view!=="sources";
   if(sameTopic&&scope===scopeFor(s))return {};
+  if(topic==="pib"){
+    const tab=s.options?.pib_view??"production";
+    const valid=scope==="state"?tab!=="expenditure":tab!=="compare";
+    return {view:"pib",options:{scope,pib_view:valid?tab:"production"},year:2026,period:5};
+  }
   if(scope==="state"&&(topic==="expenses"||topic==="revenues")){
     const revenue=topic==="revenues";
     if(s.view==="compare"||s.view==="history"){
@@ -78,6 +83,11 @@ export function subnav(s:Selection,staticMode:boolean):Destination[]{
         add(label,"revenues",{options:{fiscal_mode:k,scope:"federal"}},mode===k);
     }
     if(staticMode)add("Resultado fiscal","fiscal-result",{options:{scope:state?"state":"federal"}});
+  }else if(topic==="pib"){
+    const tab=s.options?.pib_view??"production";
+    const choices:[string,string][]=state?[["production","Produção"],["income","Renda · 2021"],["compare","Comparar UFs"]]:
+      [["production","Produção"],["expenditure","Despesa"],["income","Renda · 2021"]];
+    for(const [key,label] of choices)add(label,"pib",{options:{pib_view:key}},tab===key);
   }else if(topic==="debt"&&!state){
     const tab=s.options?.debt_view??"stock";
     for(const [k,label] of [["stock","Saldo e composição"],["history","Histórico"],["plan","Juros e amortização"]] as const)

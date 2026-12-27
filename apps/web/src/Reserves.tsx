@@ -106,7 +106,7 @@ function StateReserves({s,go}:Query){
   const check=data?stateColumns(data.functional,end,real):null;
   return <>
     <section className="panel fiscal-controls" aria-label="Seleção de estado">
-      <label className="field"><span>Unidade federativa</span><select value={s.uf} onChange={e=>go({uf:e.target.value as UF})}>
+      <label className="field"><span>Unidade federativa</span><select aria-label="Unidade federativa" value={s.uf} onChange={e=>go({uf:e.target.value as UF})}>
         {orderedStates.map(([code,name])=><option key={code} value={code}>{name} ({code})</option>)}</select></label>
       <p>RREO · {s.period}º bimestre de {s.year}. {real?"Posição de "+month+".":"Dotações nominais, conforme publicadas."}</p>
     </section>

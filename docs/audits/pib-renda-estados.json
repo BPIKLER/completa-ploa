@@ -1,0 +1,381 @@
+{
+  "year": 2021,
+  "unit": "R$ milhões",
+  "source": "https://ftp.ibge.gov.br/Contas_Regionais/2021/xls/PIB_Otica_Renda_UF.xls",
+  "notes": "IBGE, Contas Regionais do Brasil, referência 2010. A tabela estadual reúne o excedente operacional bruto e o rendimento misto em uma rubrica. A remuneração inclui as contribuições sociais. Os impostos sobre produtos e os demais impostos sobre a produção são líquidos de subsídios. Cada valor foi arredondado ao milhão após a conferência dos dados originais.",
+  "rows": {
+    "AC": {
+      "gdp": 21374,
+      "wages": 9596,
+      "mixedAndSurplus": 9727,
+      "taxes": 2051
+    },
+    "AL": {
+      "gdp": 76266,
+      "wages": 29802,
+      "mixedAndSurplus": 38227,
+      "taxes": 8237
+    },
+    "AM": {
+      "gdp": 131531,
+      "wages": 47185,
+      "mixedAndSurplus": 60213,
+      "taxes": 24134
+    },
+    "AP": {
+      "gdp": 20100,
+      "wages": 10669,
+      "mixedAndSurplus": 7722,
+      "taxes": 1709
+    },
+    "BA": {
+      "gdp": 352618,
+      "wages": 136543,
+      "mixedAndSurplus": 167296,
+      "taxes": 48779
+    },
+    "CE": {
+      "gdp": 194885,
+      "wages": 86947,
+      "mixedAndSurplus": 78363,
+      "taxes": 29575
+    },
+    "DF": {
+      "gdp": 286944,
+      "wages": 165189,
+      "mixedAndSurplus": 89999,
+      "taxes": 31756
+    },
+    "ES": {
+      "gdp": 186337,
+      "wages": 60446,
+      "mixedAndSurplus": 93248,
+      "taxes": 32642
+    },
+    "GO": {
+      "gdp": 269628,
+      "wages": 100758,
+      "mixedAndSurplus": 134428,
+      "taxes": 34442
+    },
+    "MA": {
+      "gdp": 124981,
+      "wages": 49037,
+      "mixedAndSurplus": 60235,
+      "taxes": 15709
+    },
+    "MG": {
+      "gdp": 857593,
+      "wages": 317716,
+      "mixedAndSurplus": 426219,
+      "taxes": 113659
+    },
+    "MS": {
+      "gdp": 142204,
+      "wages": 47849,
+      "mixedAndSurplus": 76739,
+      "taxes": 17615
+    },
+    "MT": {
+      "gdp": 233390,
+      "wages": 62918,
+      "mixedAndSurplus": 145652,
+      "taxes": 24821
+    },
+    "PA": {
+      "gdp": 262905,
+      "wages": 75977,
+      "mixedAndSurplus": 161904,
+      "taxes": 25024
+    },
+    "PB": {
+      "gdp": 77470,
+      "wages": 36458,
+      "mixedAndSurplus": 30683,
+      "taxes": 10330
+    },
+    "PE": {
+      "gdp": 220814,
+      "wages": 96937,
+      "mixedAndSurplus": 86619,
+      "taxes": 37258
+    },
+    "PI": {
+      "gdp": 64028,
+      "wages": 27697,
+      "mixedAndSurplus": 29399,
+      "taxes": 6933
+    },
+    "PR": {
+      "gdp": 549973,
+      "wages": 212089,
+      "mixedAndSurplus": 255737,
+      "taxes": 82147
+    },
+    "RJ": {
+      "gdp": 949301,
+      "wages": 358184,
+      "mixedAndSurplus": 452152,
+      "taxes": 138965
+    },
+    "RN": {
+      "gdp": 80181,
+      "wages": 36156,
+      "mixedAndSurplus": 34181,
+      "taxes": 9844
+    },
+    "RO": {
+      "gdp": 58170,
+      "wages": 23052,
+      "mixedAndSurplus": 27517,
+      "taxes": 7602
+    },
+    "RR": {
+      "gdp": 18203,
+      "wages": 9106,
+      "mixedAndSurplus": 7109,
+      "taxes": 1988
+    },
+    "RS": {
+      "gdp": 581284,
+      "wages": 214424,
+      "mixedAndSurplus": 281320,
+      "taxes": 85540
+    },
+    "SC": {
+      "gdp": 428571,
+      "wages": 165765,
+      "mixedAndSurplus": 176477,
+      "taxes": 86330
+    },
+    "SE": {
+      "gdp": 51861,
+      "wages": 23072,
+      "mixedAndSurplus": 22393,
+      "taxes": 6397
+    },
+    "SP": {
+      "gdp": 2719751,
+      "wages": 1111279,
+      "mixedAndSurplus": 1098276,
+      "taxes": 510196
+    },
+    "TO": {
+      "gdp": 51781,
+      "wages": 19801,
+      "mixedAndSurplus": 26557,
+      "taxes": 5423
+    }
+  },
+  "brazil": {
+    "gdp": 9012142,
+    "wages": 3534648,
+    "mixedAndSurplus": 4078389,
+    "taxes": 1399105
+  },
+  "details": {
+    "AC": {
+      "salaries": 7535,
+      "contributions": 2062,
+      "productTaxes": 2079,
+      "otherTaxes": -27
+    },
+    "AL": {
+      "salaries": 23661,
+      "contributions": 6141,
+      "productTaxes": 7774,
+      "otherTaxes": 464
+    },
+    "AM": {
+      "salaries": 37162,
+      "contributions": 10023,
+      "productTaxes": 22294,
+      "otherTaxes": 1840
+    },
+    "AP": {
+      "salaries": 8273,
+      "contributions": 2396,
+      "productTaxes": 1594,
+      "otherTaxes": 114
+    },
+    "BA": {
+      "salaries": 108237,
+      "contributions": 28305,
+      "productTaxes": 45294,
+      "otherTaxes": 3485
+    },
+    "BR": {
+      "salaries": 2795014,
+      "contributions": 739634,
+      "productTaxes": 1298143,
+      "otherTaxes": 100962
+    },
+    "CE": {
+      "salaries": 69027,
+      "contributions": 17920,
+      "productTaxes": 27828,
+      "otherTaxes": 1747
+    },
+    "DF": {
+      "salaries": 127738,
+      "contributions": 37451,
+      "productTaxes": 29915,
+      "otherTaxes": 1840
+    },
+    "ES": {
+      "salaries": 47898,
+      "contributions": 12548,
+      "productTaxes": 30692,
+      "otherTaxes": 1950
+    },
+    "GO": {
+      "salaries": 80507,
+      "contributions": 20251,
+      "productTaxes": 31474,
+      "otherTaxes": 2968
+    },
+    "MA": {
+      "salaries": 38692,
+      "contributions": 10345,
+      "productTaxes": 14751,
+      "otherTaxes": 958
+    },
+    "MG": {
+      "salaries": 251819,
+      "contributions": 65897,
+      "productTaxes": 103528,
+      "otherTaxes": 10131
+    },
+    "MS": {
+      "salaries": 37920,
+      "contributions": 9929,
+      "productTaxes": 16260,
+      "otherTaxes": 1355
+    },
+    "MT": {
+      "salaries": 49939,
+      "contributions": 12979,
+      "productTaxes": 23046,
+      "otherTaxes": 1775
+    },
+    "PA": {
+      "salaries": 60212,
+      "contributions": 15765,
+      "productTaxes": 22808,
+      "otherTaxes": 2216
+    },
+    "PB": {
+      "salaries": 28612,
+      "contributions": 7845,
+      "productTaxes": 9704,
+      "otherTaxes": 626
+    },
+    "PE": {
+      "salaries": 76476,
+      "contributions": 20461,
+      "productTaxes": 34948,
+      "otherTaxes": 2310
+    },
+    "PI": {
+      "salaries": 21781,
+      "contributions": 5916,
+      "productTaxes": 6539,
+      "otherTaxes": 393
+    },
+    "PR": {
+      "salaries": 167900,
+      "contributions": 44189,
+      "productTaxes": 75384,
+      "otherTaxes": 6763
+    },
+    "RJ": {
+      "salaries": 281848,
+      "contributions": 76335,
+      "productTaxes": 129455,
+      "otherTaxes": 9510
+    },
+    "RN": {
+      "salaries": 28362,
+      "contributions": 7794,
+      "productTaxes": 9116,
+      "otherTaxes": 728
+    },
+    "RO": {
+      "salaries": 18229,
+      "contributions": 4823,
+      "productTaxes": 7115,
+      "otherTaxes": 487
+    },
+    "RR": {
+      "salaries": 7098,
+      "contributions": 2008,
+      "productTaxes": 1893,
+      "otherTaxes": 95
+    },
+    "RS": {
+      "salaries": 169747,
+      "contributions": 44676,
+      "productTaxes": 79179,
+      "otherTaxes": 6361
+    },
+    "SC": {
+      "salaries": 131146,
+      "contributions": 34618,
+      "productTaxes": 81036,
+      "otherTaxes": 5294
+    },
+    "SE": {
+      "salaries": 18182,
+      "contributions": 4890,
+      "productTaxes": 5967,
+      "otherTaxes": 431
+    },
+    "SP": {
+      "salaries": 881367,
+      "contributions": 229912,
+      "productTaxes": 473386,
+      "otherTaxes": 36810
+    },
+    "TO": {
+      "salaries": 15646,
+      "contributions": 4155,
+      "productTaxes": 5085,
+      "otherTaxes": 338
+    }
+  },
+  "method": {
+    "release": "2023-11-17",
+    "sha256": "7f4b5df16ac62a350c466f29323549d841fd6b340e8ef53bc52b7a0d844104e3",
+    "tables": "Valores correntes de 2021, coluna M. Linhas 11 a 13 para remuneração, salários e contribuição social, linhas 14 a 16 para impostos líquidos e suas duas parcelas, linha 17 para excedente operacional bruto e rendimento misto e linha 18 para PIB pela renda. Conferência com a linha 19, PIB pela produção, e com os totais brasileiros da tabela 1 antes do arredondamento.",
+    "tableNumbers": {
+      "AC": 4,
+      "AL": 17,
+      "AM": 5,
+      "AP": 8,
+      "BA": 19,
+      "BR": 1,
+      "CE": 13,
+      "DF": 33,
+      "ES": 22,
+      "GO": 32,
+      "MA": 11,
+      "MG": 21,
+      "MS": 30,
+      "MT": 31,
+      "PA": 7,
+      "PB": 15,
+      "PE": 16,
+      "PI": 12,
+      "PR": 26,
+      "RJ": 23,
+      "RN": 14,
+      "RO": 3,
+      "RR": 6,
+      "RS": 28,
+      "SC": 27,
+      "SE": 18,
+      "SP": 24,
+      "TO": 9
+    }
+  }
+}

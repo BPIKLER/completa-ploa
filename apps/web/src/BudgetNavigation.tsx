@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {useState} from "react";
-import {ArrowDownToLine,ArrowUpFromLine,BookOpen,Check,ChevronDown,Landmark,Link2,MapPin,PiggyBank,Wallet} from "lucide-react";
+import {ArrowDownToLine,ArrowUpFromLine,BookOpen,ChartColumnIncreasing,Check,ChevronDown,Landmark,Link2,MapPin,PiggyBank,Wallet} from "lucide-react";
 import {changeSelection,selectionSearch,type Selection} from "./selection";
 import {topics,topicFor,scopeFor,destination,subnav} from "./navigation";
 import {STATES} from "./domain";
 
 type Props={s:Selection;go:(patch:Partial<Selection>)=>void};
-const icons={revenues:ArrowDownToLine,expenses:ArrowUpFromLine,reserves:PiggyBank,debt:Wallet};
+const icons={revenues:ArrowDownToLine,expenses:ArrowUpFromLine,pib:ChartColumnIncreasing,reserves:PiggyBank,debt:Wallet};
 const snapshot=import.meta.env.VITE_STATIC_SNAPSHOT==="1";
 export function BudgetNavigation({s,go}:Props){
   const topic=topicFor(s), scope=scopeFor(s), sources=s.view==="sources";
@@ -25,7 +25,7 @@ export function BudgetNavigation({s,go}:Props){
         <span>completa<span>.</span></span><small>Orçamento Aberto</small>
       </a>
       <nav className="topics" aria-label="Navegação principal">
-        {topics.filter(([key])=>snapshot||key==="expenses"||key==="reserves"||key==="revenues"&&scope==="state").map(([key,label])=>{
+        {topics.filter(([key])=>snapshot||key==="pib"||key==="expenses"||key==="reserves"||key==="revenues"&&scope==="state").map(([key,label])=>{
           const Icon=icons[key];
           return <a key={key} {...link(destination(s,key,scope,snapshot),!sources&&key===topic)}>
             <Icon size={19} aria-hidden="true"/>{label}
@@ -37,11 +37,11 @@ export function BudgetNavigation({s,go}:Props){
     {!sources&&<>
       <div className="scope-strip">
         <div className="budget-row">
-          <nav className="scope-switch" aria-label="Esfera de governo">
-            {topic==="revenues"&&!snapshot?<span className="scope-disabled">União indisponível na API local</span>:<a {...link(destination(s,topic,"federal",snapshot),scope==="federal")}><Landmark size={18} aria-hidden="true"/>União</a>}
+          <nav className="scope-switch" aria-label={topic==="pib"?"Abrangência do PIB":"Esfera de governo"}>
+            {topic==="revenues"&&!snapshot?<span className="scope-disabled">União indisponível na API local</span>:<a {...link(destination(s,topic,"federal",snapshot),scope==="federal")}><Landmark size={18} aria-hidden="true"/>{topic==="pib"?"Brasil":"União"}</a>}
             <a {...link(destination(s,topic,"state",snapshot),scope==="state")}><MapPin size={18} aria-hidden="true"/>Estados e DF</a>
           </nav>
-          {snapshot&&<span className="data-date">Dados de 26/12/2026</span>}
+          {topic==="pib"?<span className="data-date">IBGE · Contas {scope==="state"?"Regionais":"Nacionais"}</span>:snapshot&&<span className="data-date">Dados de 26/12/2026</span>}
         </div>
       </div>
       {tabs.length>1&&<div className="subnav-strip">
@@ -81,6 +81,7 @@ export function pageIntro(s:Selection):[string,string]{
     case "revenues":return ["Receitas",state?place+" · De onde vieram os recursos de janeiro a outubro de 2026?":s.options?.fiscal_mode==="actual"?"Quanto o governo arrecadou no mesmo período de 2025 e 2026?":s.options?.fiscal_mode==="actual-plan"?"Arrecadação parcial de 2026 e previsão anual de 2027.":"Quanto a União prevê receber nas propostas de 2026 e 2027?"];
     case "fiscal-result":return ["Resultado fiscal",state?place+" · Receitas, despesas, juros e saldo fiscal.":"O que sobra ou falta após as despesas do Governo Central?"];
     case "debt":return ["Dívida pública",state?place+" · Dívida consolidada e limites estaduais.":s.options?.debt_view==="plan"?"Quanto a União prevê para juros, amortização e refinanciamento?":s.options?.debt_view==="history"?"Como o saldo da dívida mudou mês a mês?":"Quanto a União deve e como a dívida se divide?"];
+    case "pib":return ["Produto Interno Bruto",s.options?.pib_view==="income"?"Como a renda gerada na produção se distribuiu em 2021?":s.options?.pib_view==="expenditure"?"Quem consumiu ou investiu e qual foi o saldo com o exterior?":s.options?.pib_view==="compare"?"Compare o tamanho e a composição das economias estaduais em 2024.":"O PIB mede o valor dos bens e serviços finais produzidos "+(state?"em cada estado e no DF.":"no Brasil.")];
     case "reserves":return ["Reservas",state?place+" · Valores reservados para imprevistos e previdência.":"Quanto a União reservou nas propostas de 2026 e 2027?"];
     case "states":return ["Orçamentos estaduais","Escolha um estado ou o Distrito Federal para consultar as despesas."];
     case "state":return [place,"Despesas acumuladas até o "+s.period+"º bimestre de "+s.year+"."];

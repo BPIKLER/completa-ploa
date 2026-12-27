@@ -12,8 +12,8 @@ function open(s:Selection,patch:Partial<Selection>){
 }
 
 describe("Navegação por assunto, esfera e consulta",()=>{
-  it("oferece os quatro assuntos nas duas esferas e conserva a UF e o IPCA",()=>{
-    expect(topics.map(([,label])=>label)).toEqual(["Receitas","Despesas","Reservas","Dívida"]);
+  it("oferece os cinco assuntos nas duas esferas e conserva a UF e o IPCA",()=>{
+    expect(topics.map(([,label])=>label)).toEqual(["Receitas","Despesas","PIB","Reservas","Dívida"]);
     let s=readSelection("?view=state&uf=BA&prices=real");
     for(const [key] of topics){
       for(const scope of ["federal","state"] as const){
@@ -26,6 +26,19 @@ describe("Navegação por assunto, esfera e consulta",()=>{
           expect(subnav(next,true).find(i=>i.active)?.label).toBe(item.label);
         }
       }
+    }
+  });
+  it("alterna Brasil e UF no PIB, preserva a escolha de período e recusa combinações inválidas",()=>{
+    const base=readSelection("?view=pib&pib_view=expenditure&pib_period=2025-Q4&uf=BA");
+    const state=open(base,destination(base,"pib","state",true));
+    expect(state.options?.pib_view).toBe("production");
+    expect(state.uf).toBe("BA");
+    const compare=open(state,{options:{pib_view:"compare",pib_sector:"industry"}});
+    const br=open(compare,destination(compare,"pib","federal",true));
+    expect(br.options).toMatchObject({scope:"federal",pib_view:"production",pib_period:"2025-Q4"});
+    expect(selectionSearch(br)).not.toContain("year=");
+    for(const param of ["pib_view=compare","pib_view=expenditure&scope=state","pib_period=2026-Q4","period=6","pib_sector=unknown"]){
+      expect(selectionIssue("?view=pib&"+param)).not.toBeNull();
     }
   });
   it("leva Saúde e os filtros avançados para o comparativo e de volta sem levar a versão",()=>{

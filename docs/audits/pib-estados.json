@@ -1,0 +1,757 @@
+{
+  "year": 2024,
+  "unit": "R$ milhões",
+  "source": "https://ftp.ibge.gov.br/Contas_Regionais/2024/xls/",
+  "notes": "IBGE, Contas Regionais do Brasil, referência 2010. PIB a preços de mercado e valor adicionado bruto das atividades a preços correntes. Impostos sobre produtos líquidos de subsídios calculados pela diferença entre PIB e VAB. Cada total foi arredondado ao milhão após o cálculo com os dados originais.",
+  "rows": {
+    "AC": {
+      "gdp": 28322,
+      "agriculture": 3015,
+      "industry": 1735,
+      "services": 20858,
+      "taxes": 2714
+    },
+    "AL": {
+      "gdp": 98026,
+      "agriculture": 17059,
+      "industry": 11188,
+      "services": 57632,
+      "taxes": 12146
+    },
+    "AM": {
+      "gdp": 177231,
+      "agriculture": 9350,
+      "industry": 58896,
+      "services": 81998,
+      "taxes": 26987
+    },
+    "AP": {
+      "gdp": 30529,
+      "agriculture": 355,
+      "industry": 2904,
+      "services": 24934,
+      "taxes": 2336
+    },
+    "BA": {
+      "gdp": 467749,
+      "agriculture": 44057,
+      "industry": 94166,
+      "services": 270588,
+      "taxes": 58938
+    },
+    "CE": {
+      "gdp": 257249,
+      "agriculture": 15418,
+      "industry": 38680,
+      "services": 170837,
+      "taxes": 32315
+    },
+    "DF": {
+      "gdp": 382239,
+      "agriculture": 1640,
+      "industry": 13785,
+      "services": 322127,
+      "taxes": 44687
+    },
+    "ES": {
+      "gdp": 233642,
+      "agriculture": 15450,
+      "industry": 50008,
+      "services": 120045,
+      "taxes": 48139
+    },
+    "GO": {
+      "gdp": 357146,
+      "agriculture": 42701,
+      "industry": 66163,
+      "services": 205109,
+      "taxes": 43173
+    },
+    "MA": {
+      "gdp": 177122,
+      "agriculture": 17390,
+      "industry": 28059,
+      "services": 113245,
+      "taxes": 18428
+    },
+    "MG": {
+      "gdp": 1065767,
+      "agriculture": 73843,
+      "industry": 255099,
+      "services": 593628,
+      "taxes": 143197
+    },
+    "MS": {
+      "gdp": 181342,
+      "agriculture": 29248,
+      "industry": 35311,
+      "services": 90931,
+      "taxes": 25852
+    },
+    "MT": {
+      "gdp": 264617,
+      "agriculture": 54747,
+      "industry": 41978,
+      "services": 135456,
+      "taxes": 32436
+    },
+    "PA": {
+      "gdp": 291129,
+      "agriculture": 38855,
+      "industry": 72542,
+      "services": 147917,
+      "taxes": 31815
+    },
+    "PB": {
+      "gdp": 107013,
+      "agriculture": 5031,
+      "industry": 14228,
+      "services": 74919,
+      "taxes": 12834
+    },
+    "PE": {
+      "gdp": 294542,
+      "agriculture": 16651,
+      "industry": 50159,
+      "services": 184112,
+      "taxes": 43621
+    },
+    "PI": {
+      "gdp": 87438,
+      "agriculture": 7280,
+      "industry": 12155,
+      "services": 58721,
+      "taxes": 9283
+    },
+    "PR": {
+      "gdp": 726629,
+      "agriculture": 59445,
+      "industry": 170158,
+      "services": 398797,
+      "taxes": 98229
+    },
+    "RJ": {
+      "gdp": 1242474,
+      "agriculture": 5339,
+      "industry": 419476,
+      "services": 665059,
+      "taxes": 152600
+    },
+    "RN": {
+      "gdp": 111454,
+      "agriculture": 4074,
+      "industry": 21528,
+      "services": 73339,
+      "taxes": 12512
+    },
+    "RO": {
+      "gdp": 84980,
+      "agriculture": 15037,
+      "industry": 12447,
+      "services": 46395,
+      "taxes": 11102
+    },
+    "RR": {
+      "gdp": 27888,
+      "agriculture": 2842,
+      "industry": 2234,
+      "services": 20205,
+      "taxes": 2607
+    },
+    "RS": {
+      "gdp": 702104,
+      "agriculture": 65753,
+      "industry": 146054,
+      "services": 399245,
+      "taxes": 91053
+    },
+    "SC": {
+      "gdp": 584225,
+      "agriculture": 30368,
+      "industry": 130915,
+      "services": 309711,
+      "taxes": 113230
+    },
+    "SE": {
+      "gdp": 67863,
+      "agriculture": 4257,
+      "industry": 11893,
+      "services": 43831,
+      "taxes": 7882
+    },
+    "SP": {
+      "gdp": 3662443,
+      "agriculture": 87179,
+      "industry": 696722,
+      "services": 2299148,
+      "taxes": 579395
+    },
+    "TO": {
+      "gdp": 68089,
+      "agriculture": 11191,
+      "industry": 8173,
+      "services": 41088,
+      "taxes": 7637
+    }
+  },
+  "brazil": {
+    "gdp": 11779251,
+    "agriculture": 677575,
+    "industry": 2466657,
+    "services": 6969871,
+    "taxes": 1665148
+  },
+  "activities": {
+    "AC": {
+      "industry": {
+        "Indústrias extrativas": 4,
+        "Indústrias de transformação": 732,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 265,
+        "Construção": 734
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 2752,
+        "Transporte, armazenagem e correio": 447,
+        "Informação e comunicação": 361,
+        "Atividades financeiras, de seguros e serviços relacionados": 802,
+        "Atividades imobiliárias": 2420,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 9767,
+        "Outros serviços": 4310
+      }
+    },
+    "AL": {
+      "industry": {
+        "Indústrias extrativas": 1085,
+        "Indústrias de transformação": 6173,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 1083,
+        "Construção": 2848
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 8577,
+        "Transporte, armazenagem e correio": 2430,
+        "Informação e comunicação": 1248,
+        "Atividades financeiras, de seguros e serviços relacionados": 2878,
+        "Atividades imobiliárias": 6862,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 21572,
+        "Outros serviços": 14066
+      }
+    },
+    "AM": {
+      "industry": {
+        "Indústrias extrativas": 3378,
+        "Indústrias de transformação": 46985,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 4017,
+        "Construção": 4516
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 14279,
+        "Transporte, armazenagem e correio": 5483,
+        "Informação e comunicação": 2123,
+        "Atividades financeiras, de seguros e serviços relacionados": 3599,
+        "Atividades imobiliárias": 9860,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 30940,
+        "Outros serviços": 15714
+      }
+    },
+    "AP": {
+      "industry": {
+        "Indústrias extrativas": -2,
+        "Indústrias de transformação": 483,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 1366,
+        "Construção": 1056
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 3352,
+        "Transporte, armazenagem e correio": 439,
+        "Informação e comunicação": 338,
+        "Atividades financeiras, de seguros e serviços relacionados": 698,
+        "Atividades imobiliárias": 3147,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 13949,
+        "Outros serviços": 3010
+      }
+    },
+    "BA": {
+      "industry": {
+        "Indústrias extrativas": 5445,
+        "Indústrias de transformação": 54122,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 16595,
+        "Construção": 18004
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 47182,
+        "Transporte, armazenagem e correio": 16031,
+        "Informação e comunicação": 6267,
+        "Atividades financeiras, de seguros e serviços relacionados": 14711,
+        "Atividades imobiliárias": 33536,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 84642,
+        "Outros serviços": 68218
+      }
+    },
+    "BR": {
+      "industry": {
+        "Indústrias extrativas": 429610,
+        "Indústrias de transformação": 1426562,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 251402,
+        "Construção": 359083
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 1225625,
+        "Transporte, armazenagem e correio": 365533,
+        "Informação e comunicação": 352671,
+        "Atividades financeiras, de seguros e serviços relacionados": 744621,
+        "Atividades imobiliárias": 893178,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 1626972,
+        "Outros serviços": 1761271
+      }
+    },
+    "CE": {
+      "industry": {
+        "Indústrias extrativas": 615,
+        "Indústrias de transformação": 21651,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 7063,
+        "Construção": 9351
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 28960,
+        "Transporte, armazenagem e correio": 5120,
+        "Informação e comunicação": 6470,
+        "Atividades financeiras, de seguros e serviços relacionados": 8895,
+        "Atividades imobiliárias": 23773,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 55139,
+        "Outros serviços": 42479
+      }
+    },
+    "DF": {
+      "industry": {
+        "Indústrias extrativas": 43,
+        "Indústrias de transformação": 3903,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 2070,
+        "Construção": 7769
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 19348,
+        "Transporte, armazenagem e correio": 5573,
+        "Informação e comunicação": 10746,
+        "Atividades financeiras, de seguros e serviços relacionados": 68757,
+        "Atividades imobiliárias": 25730,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 141982,
+        "Outros serviços": 49991
+      }
+    },
+    "ES": {
+      "industry": {
+        "Indústrias extrativas": 17477,
+        "Indústrias de transformação": 19044,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 5428,
+        "Construção": 8060
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 27073,
+        "Transporte, armazenagem e correio": 9341,
+        "Informação e comunicação": 3673,
+        "Atividades financeiras, de seguros e serviços relacionados": 7494,
+        "Atividades imobiliárias": 15778,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 27963,
+        "Outros serviços": 28723
+      }
+    },
+    "GO": {
+      "industry": {
+        "Indústrias extrativas": 1908,
+        "Indústrias de transformação": 39690,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 9933,
+        "Construção": 14632
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 41010,
+        "Transporte, armazenagem e correio": 9597,
+        "Informação e comunicação": 4719,
+        "Atividades financeiras, de seguros e serviços relacionados": 15511,
+        "Atividades imobiliárias": 32158,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 51415,
+        "Outros serviços": 50700
+      }
+    },
+    "MA": {
+      "industry": {
+        "Indústrias extrativas": 1938,
+        "Indústrias de transformação": 10780,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 8902,
+        "Construção": 6439
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 21054,
+        "Transporte, armazenagem e correio": 5413,
+        "Informação e comunicação": 1768,
+        "Atividades financeiras, de seguros e serviços relacionados": 4979,
+        "Atividades imobiliárias": 13058,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 41184,
+        "Outros serviços": 25789
+      }
+    },
+    "MG": {
+      "industry": {
+        "Indústrias extrativas": 34696,
+        "Indústrias de transformação": 156612,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 20106,
+        "Construção": 43685
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 105026,
+        "Transporte, armazenagem e correio": 32545,
+        "Informação e comunicação": 24118,
+        "Atividades financeiras, de seguros e serviços relacionados": 44207,
+        "Atividades imobiliárias": 81136,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 141201,
+        "Outros serviços": 165395
+      }
+    },
+    "MS": {
+      "industry": {
+        "Indústrias extrativas": 341,
+        "Indústrias de transformação": 23058,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 5721,
+        "Construção": 6190
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 18147,
+        "Transporte, armazenagem e correio": 3591,
+        "Informação e comunicação": 1983,
+        "Atividades financeiras, de seguros e serviços relacionados": 5839,
+        "Atividades imobiliárias": 13215,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 28800,
+        "Outros serviços": 19355
+      }
+    },
+    "MT": {
+      "industry": {
+        "Indústrias extrativas": 1063,
+        "Indústrias de transformação": 25832,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 5541,
+        "Construção": 9542
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 38490,
+        "Transporte, armazenagem e correio": 8271,
+        "Informação e comunicação": 3407,
+        "Atividades financeiras, de seguros e serviços relacionados": 9222,
+        "Atividades imobiliárias": 14181,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 35085,
+        "Outros serviços": 26799
+      }
+    },
+    "PA": {
+      "industry": {
+        "Indústrias extrativas": 34628,
+        "Indústrias de transformação": 17208,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 9495,
+        "Construção": 11211
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 27476,
+        "Transporte, armazenagem e correio": 6632,
+        "Informação e comunicação": 2260,
+        "Atividades financeiras, de seguros e serviços relacionados": 7312,
+        "Atividades imobiliárias": 18383,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 58921,
+        "Outros serviços": 26933
+      }
+    },
+    "PB": {
+      "industry": {
+        "Indústrias extrativas": 184,
+        "Indústrias de transformação": 6483,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 3144,
+        "Construção": 4417
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 12802,
+        "Transporte, armazenagem e correio": 1731,
+        "Informação e comunicação": 2215,
+        "Atividades financeiras, de seguros e serviços relacionados": 3727,
+        "Atividades imobiliárias": 8435,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 31224,
+        "Outros serviços": 14785
+      }
+    },
+    "PE": {
+      "industry": {
+        "Indústrias extrativas": 215,
+        "Indústrias de transformação": 36010,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 5747,
+        "Construção": 8186
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 31910,
+        "Transporte, armazenagem e correio": 8197,
+        "Informação e comunicação": 6466,
+        "Atividades financeiras, de seguros e serviços relacionados": 9395,
+        "Atividades imobiliárias": 23726,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 58200,
+        "Outros serviços": 46218
+      }
+    },
+    "PI": {
+      "industry": {
+        "Indústrias extrativas": 192,
+        "Indústrias de transformação": 3118,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 3964,
+        "Construção": 4881
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 10616,
+        "Transporte, armazenagem e correio": 1550,
+        "Informação e comunicação": 1478,
+        "Atividades financeiras, de seguros e serviços relacionados": 2948,
+        "Atividades imobiliárias": 6137,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 24716,
+        "Outros serviços": 11276
+      }
+    },
+    "PR": {
+      "industry": {
+        "Indústrias extrativas": 1103,
+        "Indústrias de transformação": 119739,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 22696,
+        "Construção": 26621
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 89875,
+        "Transporte, armazenagem e correio": 21839,
+        "Informação e comunicação": 17788,
+        "Atividades financeiras, de seguros e serviços relacionados": 27443,
+        "Atividades imobiliárias": 53772,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 81609,
+        "Outros serviços": 106471
+      }
+    },
+    "RJ": {
+      "industry": {
+        "Indústrias extrativas": 293741,
+        "Indústrias de transformação": 73639,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 24365,
+        "Construção": 27731
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 76123,
+        "Transporte, armazenagem e correio": 44818,
+        "Informação e comunicação": 31452,
+        "Atividades financeiras, de seguros e serviços relacionados": 61052,
+        "Atividades imobiliárias": 90418,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 180900,
+        "Outros serviços": 180297
+      }
+    },
+    "RN": {
+      "industry": {
+        "Indústrias extrativas": 4064,
+        "Indústrias de transformação": 7235,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 6430,
+        "Construção": 3800
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 12319,
+        "Transporte, armazenagem e correio": 1512,
+        "Informação e comunicação": 2062,
+        "Atividades financeiras, de seguros e serviços relacionados": 3313,
+        "Atividades imobiliárias": 8469,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 27980,
+        "Outros serviços": 17685
+      }
+    },
+    "RO": {
+      "industry": {
+        "Indústrias extrativas": 185,
+        "Indústrias de transformação": 4017,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 6050,
+        "Construção": 2195
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 8070,
+        "Transporte, armazenagem e correio": 1173,
+        "Informação e comunicação": 498,
+        "Atividades financeiras, de seguros e serviços relacionados": 2732,
+        "Atividades imobiliárias": 6376,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 20121,
+        "Outros serviços": 7425
+      }
+    },
+    "RR": {
+      "industry": {
+        "Indústrias extrativas": 18,
+        "Indústrias de transformação": 334,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 829,
+        "Construção": 1052
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 3293,
+        "Transporte, armazenagem e correio": 504,
+        "Informação e comunicação": 205,
+        "Atividades financeiras, de seguros e serviços relacionados": 675,
+        "Atividades imobiliárias": 1997,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 11535,
+        "Outros serviços": 1997
+      }
+    },
+    "RS": {
+      "industry": {
+        "Indústrias extrativas": 691,
+        "Indústrias de transformação": 111588,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 12504,
+        "Construção": 21270
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 79514,
+        "Transporte, armazenagem e correio": 18198,
+        "Informação e comunicação": 16896,
+        "Atividades financeiras, de seguros e serviços relacionados": 36382,
+        "Atividades imobiliárias": 48250,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 86747,
+        "Outros serviços": 113258
+      }
+    },
+    "SC": {
+      "industry": {
+        "Indústrias extrativas": 1239,
+        "Indústrias de transformação": 101291,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 6296,
+        "Construção": 22090
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 73861,
+        "Transporte, armazenagem e correio": 14266,
+        "Informação e comunicação": 17079,
+        "Atividades financeiras, de seguros e serviços relacionados": 15454,
+        "Atividades imobiliárias": 48790,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 58299,
+        "Outros serviços": 81961
+      }
+    },
+    "SE": {
+      "industry": {
+        "Indústrias extrativas": 1237,
+        "Indústrias de transformação": 4180,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 4535,
+        "Construção": 1941
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 6681,
+        "Transporte, armazenagem e correio": 1056,
+        "Informação e comunicação": 1256,
+        "Atividades financeiras, de seguros e serviços relacionados": 2756,
+        "Atividades imobiliárias": 5033,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 18142,
+        "Outros serviços": 8907
+      }
+    },
+    "SP": {
+      "industry": {
+        "Indústrias extrativas": 23733,
+        "Indústrias de transformação": 529435,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 55206,
+        "Construção": 88349
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 408840,
+        "Transporte, armazenagem e correio": 139051,
+        "Informação e comunicação": 185181,
+        "Atividades financeiras, de seguros e serviços relacionados": 381228,
+        "Atividades imobiliárias": 294315,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 266866,
+        "Outros serviços": 623666
+      }
+    },
+    "TO": {
+      "industry": {
+        "Indústrias extrativas": 391,
+        "Indústrias de transformação": 3219,
+        "Eletricidade e gás, água, esgoto, atividades de gestão de resíduos e descontaminação": 2051,
+        "Construção": 2512
+      },
+      "services": {
+        "Comércio e reparação de veículos automotores e motocicletas": 8996,
+        "Transporte, armazenagem e correio": 726,
+        "Informação e comunicação": 612,
+        "Atividades financeiras, de seguros e serviços relacionados": 2613,
+        "Atividades imobiliárias": 4224,
+        "Administração, defesa, educação e saúde públicas e seguridade social": 18071,
+        "Outros serviços": 5845
+      }
+    }
+  },
+  "growth": {
+    "AC": 4.91,
+    "AL": 2.95,
+    "AM": 5.59,
+    "AP": 6.08,
+    "BA": 3.89,
+    "BR": 3.42,
+    "CE": 5.37,
+    "DF": 2.92,
+    "ES": 2.51,
+    "GO": 3.29,
+    "MA": 4.17,
+    "MG": 3.33,
+    "MS": -4.37,
+    "MT": -2.84,
+    "PA": 4.14,
+    "PB": 6.51,
+    "PE": 5.27,
+    "PI": 3.34,
+    "PR": 3.42,
+    "RJ": 3.18,
+    "RN": 5.96,
+    "RO": 3.04,
+    "RR": 4.84,
+    "RS": 4.59,
+    "SC": 5.27,
+    "SE": 4.22,
+    "SP": 3.33,
+    "TO": 3.92
+  },
+  "method": {
+    "release": "2026-11-16",
+    "growth": "Variação em volume do PIB em % entre 2023 e 2024, calculada pela razão dos índices encadeados da Tabela 3, menos um, multiplicada por 100 e arredondada a duas casas.",
+    "sourceFiles": [
+      {
+        "url": "https://ftp.ibge.gov.br/Contas_Regionais/2024/xls/Especiais_2010_2024_xls.zip",
+        "sha256": "e394719b48a2f43c5dfec4fed085d13158efea06e5bc0bab3e8d25ef2d5dcefc"
+      },
+      {
+        "url": "https://ftp.ibge.gov.br/Contas_Regionais/2024/xls/Conta_da_Producao_2010_2024_xls.zip",
+        "sha256": "3fc75aeee7807942ca598f743d83cfdd9b64e828c9dfb08cfdff83db3d70d717"
+      }
+    ],
+    "tables": "Especiais, coluna P de tab01.xls (PIB) e tab04.xls (VAB), colunas O e P de tab03.xls (volume). Conta da Produção, arquivo TabelaN.xls, célula F63 das abas N.2 (agropecuária), N.3 a N.6 (indústria) e N.7 a N.13 (serviços). Conferência com tab07.xls das tabelas especiais e com a soma das 27 UFs antes de arredondar.",
+    "tableNumbers": {
+      "AC": 3,
+      "AL": 16,
+      "AM": 4,
+      "AP": 7,
+      "BA": 18,
+      "BR": 33,
+      "CE": 12,
+      "DF": 32,
+      "ES": 21,
+      "GO": 31,
+      "MA": 10,
+      "MG": 20,
+      "MS": 29,
+      "MT": 30,
+      "PA": 6,
+      "PB": 14,
+      "PE": 15,
+      "PI": 11,
+      "PR": 25,
+      "RJ": 22,
+      "RN": 13,
+      "RO": 2,
+      "RR": 5,
+      "RS": 27,
+      "SC": 26,
+      "SE": 17,
+      "SP": 23,
+      "TO": 8
+    }
+  }
+}

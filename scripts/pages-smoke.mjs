@@ -15,7 +15,7 @@ try{
     await page.goto(base);
     await page.getByText("Orçamento federal",{exact:true}).first().waitFor();
     await page.getByText("R$ 6.344.324.749.874,00",{exact:false}).first().waitFor({timeout:60000});
-    if((await topics.allTextContents()).join("|")!=="Receitas|Despesas|Reservas|Dívida")throw Error("Menu por assunto incorreto");
+    if((await topics.allTextContents()).join("|")!=="Receitas|Despesas|PIB|Reservas|Dívida")throw Error("Menu por assunto incorreto");
     await page.getByRole("button",{name:"Saúde",exact:true}).click();
     await page.getByRole("link",{name:"Comparar 2026 e 2027"}).click();
     await page.getByLabel("Função / área",{exact:true}).waitFor();
@@ -99,6 +99,39 @@ try{
     else await page.getByRole("link",{name:"Histórico",exact:true}).click();
     await page.getByRole("heading",{name:"Evolução da DPF",exact:true}).waitFor();
     await checkWidth();
+    await page.getByRole("link",{name:"PIB",exact:true}).click();
+    await page.getByText("R$ 3.453.734 milhões",{exact:true}).waitFor();
+    const query=async label=>{
+      if(await select.isVisible())await select.selectOption({label});
+      else await page.getByRole("link",{name:label,exact:true}).click();
+    };
+    await page.getByRole("button",{name:"Indústria",exact:true}).click();
+    await page.getByText("Indústrias de transformação",{exact:true}).waitFor();
+    await page.getByRole("button",{name:"Serviços",exact:true}).click();
+    await page.getByText("Comércio",{exact:true}).waitFor();
+    await checkWidth();
+    await query("Despesa");
+    await page.getByText("Importações (dedução)",{exact:true}).waitFor();
+    await page.getByLabel("Período do PIB",{exact:true}).selectOption("2026-YTD");
+    await page.reload();
+    await page.getByText("R$ 10.176.150 milhões",{exact:true}).waitFor();
+    await checkWidth();
+    await query("Renda · 2021");
+    await page.getByText("R$ 9.012.142 milhões",{exact:true}).waitFor();
+    await page.getByRole("link",{name:"Estados e DF",exact:true}).click();
+    await page.getByLabel("Unidade federativa",{exact:true}).selectOption("PR");
+    await page.getByText("R$ 549.973 milhões",{exact:true}).waitFor();
+    await query("Produção");
+    await page.getByText("R$ 726.629 milhões",{exact:true}).waitFor();
+    await query("Comparar UFs");
+    await page.getByLabel("Indicador",{exact:true}).selectOption("industry");
+    if(await page.getByRole("table",{name:"PIB das 27 UFs"}).locator("tbody tr").count()!==27)throw Error("Cobertura de PIB incompleta");
+    await checkWidth();
+    await page.getByRole("button",{name:"Bahia",exact:true}).click();
+    await page.reload();
+    await page.getByText("PIB · Bahia",{exact:true}).waitFor();
+    await page.getByRole("link",{name:"Reservas",exact:true}).click();
+    if(await page.getByLabel("Unidade federativa",{exact:true}).inputValue()!=="BA")throw Error("UF perdida ao sair do PIB");
     if(errors.length)throw Error(errors.join("; "));
     }catch(error){console.error("Screen at failure:",(await page.locator("body").innerText()).slice(0,3000));throw error;}
     await page.close();

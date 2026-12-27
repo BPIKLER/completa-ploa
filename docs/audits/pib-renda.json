@@ -1,0 +1,26 @@
+{
+  "year": 2021,
+  "unit": "R$ milhões",
+  "source": "https://anuario.ibge.gov.br/images/aeb/2024/s7/2_pdf/s7t5101.pdf#page=1",
+  "notes": "IBGE, Anuário Estatístico do Brasil 2024, tabela 7.5.1.1, parte C. Valores correntes de 2021. Em R$ milhões, a remuneração reúne 2.795.014 em salários, 639.009 em contribuições sociais efetivas e 100.625 em contribuições imputadas. Os impostos líquidos correspondem a 1.413.401 em impostos menos 14.296 em subsídios.",
+  "gdp": 9012142,
+  "rows": [
+    {
+      "label": "Remuneração dos empregados",
+      "value": 3534648
+    },
+    {
+      "label": "Rendimento misto bruto",
+      "value": 701521
+    },
+    {
+      "label": "Excedente operacional bruto",
+      "value": 3376868
+    },
+    {
+      "label": "Impostos sobre a produção e a importação, líquidos de subsídios",
+      "value": 1399105
+    }
+  ],
+  "sha256": "9e60021639645e6b9635bcc428829c36479cbf76d12193c9dfb5b66308c7c7fb"
+}
