@@ -72,10 +72,10 @@ describe("navegação federativa",()=>{
   it("preserva exercício e bimestre no diretório, sem herdar versão de outra UF",()=>{
     const detail=readSelection("?view=state&year=2025&uf=PR&period=3&version=pr-v&account=A&page=2");
     const directory=changeSelection(detail,{view:"states"});
-    expect(selectionSearch(directory)).toBe("?view=states&year=2025&period=3");
+    expect(selectionSearch(directory)).toBe("?view=states&year=2025&period=3&uf=PR");
     expect(readSelection(selectionSearch(directory))).toMatchObject({view:"states",year:2025,period:3,version:"",account:"",page:0});
     expect(changeSelection(directory,{view:"state",uf:"SP"})).toMatchObject({year:2025,period:3,uf:"SP",version:"",page:0});
-    expect(selectionIssue("?view=states&year=2025&period=3")).toBeNull();
+    expect(selectionIssue("?view=states&year=2025&period=3&uf=PR")).toBeNull();
   });
   it("recusa cobertura incompleta, duplicada ou sintética na interface pública",()=>{
     const items=Object.keys(STATES).map(uf=>({uf,status:"unavailable",version:null,row_count:null,published_at:null,synthetic:null}));

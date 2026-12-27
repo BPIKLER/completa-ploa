@@ -1,6 +1,6 @@
 """Build the static fiscal snapshot from archived official files (AGPL-3.0-only).
 
-Usage: python -m ploa.fiscal_snapshot --cache DIR --catalog ZIP --output FILE
+Usage: python -m ploa.fiscal_snapshot --cache DIR --catalog ZIP --output FILE --captured-at 2026-12-26
 The input directory must contain vol26.pdf, vol27.pdf, rtn.xlsx, debt.csv,
 bcb-{4573,4606,4639,13761,13762,4478,4513}.json, and {UF}-{rreo,rgf}.json. See source URLs in output.
 No live network calls in this command. Missing accounts remain null.
@@ -27,15 +27,15 @@ def reconcile(a,b,tol=D(".01")):
     if a is None or b is None:return None
     return abs(a-b)<=tol
 REVENUE={
- "total":"ReceitasExcetoIntraOrcamentarias","current":"ReceitasCorrentes","tax":"ReceitaTributaria","taxes":"Impostos","fees":"Taxas","contrib":"ReceitaDeContribuicoes","patrimonial":"ReceitaPatrimonial","agro":"ReceitaAgropecuaria","industrial":"ReceitaIndustrial","services":"ReceitaDeServicos","transfers":"TransferenciasCorrentes","other":"OutrasReceitasCorrentes","capital":"ReceitasDeCapital","credit":"ReceitasDeOperacoesDeCredito","sales":"AlienacaoDeBens","loans":"AmortizacoesDeEmprestimos","capitalTransfers":"TransferenciasDeCapital","capitalOther":"OutrasReceitasDeCapital"}
+ "total":"ReceitasExcetoIntraOrcamentarias","current":"ReceitasCorrentes","tax":"ReceitaTributaria","taxes":"Impostos","fees":"Taxas","improvement":"ContribuicaoDeMelhoria","contrib":"ReceitaDeContribuicoes","patrimonial":"ReceitaPatrimonial","agro":"ReceitaAgropecuaria","industrial":"ReceitaIndustrial","services":"ReceitaDeServicos","transfers":"TransferenciasCorrentes","other":"OutrasReceitasCorrentes","capital":"ReceitasDeCapital","credit":"ReceitasDeOperacoesDeCredito","sales":"AlienacaoDeBens","loans":"AmortizacoesDeEmprestimos","capitalTransfers":"TransferenciasDeCapital","capitalOther":"OutrasReceitasDeCapital"}
 CURRENT=["tax","contrib","patrimonial","agro","industrial","services","transfers","other"]
 CAPITAL=["credit","sales","loans","capitalTransfers","capitalOther"]
 FISCAL={"primary":"ResultadoPrimarioSemRPPSAcimaDaLinha","nominal":"ResultadoNominalAcimaDaLinhaSemRPPS","primaryRPPS":"ResultadoPrimarioComRPPSAcimaDaLinha","nominalBelow":"ResultadoNominalAbaixoDaLinhaSemRPPSAjustado"}
 DEBTS={"gross":"DividaConsolidada","deductions":"DeducoesDaDividaConsolidada","net":"DividaConsolidadaLiquida","rcl":"ReceitaCorrenteLiquidaAjustadaParaCalculoDosLimitesDeEndividamento","ratio":"PercentualDaDCLSobreARCL","limit":"LimiteDefinidoPorResolucaoDoSenadoFederal"}
 REV_PREFIX=dict(zip(["current",*CURRENT,"capital",*CAPITAL,"subtotal","refinancing","total"],["1. RECEITAS CORRENTES","Impostos, Taxas e Contribuições de Melhoria","Contribuições (1)","Receita Patrimonial","Receita Agropecuária","Receita Industrial","Receita de Serviços","Transferências Correntes","Outras Receitas Correntes","2. RECEITAS DE CAPITAL","Operações de Crédito","Alienação de Bens","Amortização de Empréstimos","Transferências de Capital","Outras Receitas de Capital","SUBTOTAL (1+2)","3. REFINANCIAMENTO DA DÍVIDA PÚBLICA FEDERAL","TOTAL (1+2+3)"]))
-FISC_PREFIX={"grossRevenue":"I. RECEITA TOTAL","netRevenue":"III. RECEITA LÍQUIDA","primaryExpense":"IV. DESPESAS","primary":"V. PRIMÁRIO GOVERNO CENTRAL","primaryBelow":"VII. PRIMÁRIO ABAIXO DA LINHA","target":"VIII. META OFS","adjusted":"X. RESULTADO PRIMÁRIO APÓS COMPENSAÇÃO","interest":"XII. JUROS NOMINAIS POR COMPETÊNCIA","nominal":"XIII. RESULTADO NOMINAL","financialExpense":"XV. DESPESAS FINANCEIRAS","budgetInterest":"XV.1. Juros e Encargos","amortization":"XV.2. Amortização"}
+FISC_PREFIX={"grossRevenue":"I. RECEITA TOTAL","netRevenue":"III. RECEITA LÍQUIDA","primaryExpense":"IV. DESPESAS","primary":"V. PRIMÁRIO GOVERNO CENTRAL","primaryBelow":"VII. PRIMÁRIO ABAIXO DA LINHA","target":"VIII. META OFS","compensation":"IX.","adjusted":"X. RESULTADO PRIMÁRIO APÓS COMPENSAÇÃO","interest":"XII. JUROS NOMINAIS POR COMPETÊNCIA","nominal":"XIII. RESULTADO NOMINAL","financialExpense":"XV. DESPESAS FINANCEIRAS","budgetInterest":"XV.1. Juros e Encargos","amortization":"XV.2. Amortização"}
 TAX_LABELS={"import":"Imposto de Importação","ipi":"IPI","ir":"Imposto sobre a Renda","iof":"IOF","selective":"Imposto Seletivo","cbs":"CBS","cofins":"COFINS","pis":"PIS/PASEP","csll":"CSLL","cide":"CIDE - Combustíveis","otherRfb":"Outras Administradas pela RFB"}
-RTN_ROWS={"grossRevenue":6,"rfb":7,"import":8,"ipi":9,"ir":10,"iof":11,"cofins":12,"pis":13,"csll":14,"cide":16,"otherRfb":17,"incentives":18,"rgps":19,"otherRevenue":20,"concessions":21,"dividends":22,"server":23,"resources":24,"own":25,"education":26,"otherNonRfb":28,"transfers":29,"netRevenue":38,"primaryExpense":39,"primary":66}
+RTN_ROWS={"grossRevenue":6,"rfb":7,"import":8,"ipi":9,"ir":10,"iof":11,"cofins":12,"pis":13,"csll":14,"cide":16,"otherRfb":17,"incentives":18,"rgps":19,"otherRevenue":20,"concessions":21,"dividends":22,"server":23,"resources":24,"own":25,"education":26,"fgts":27,"otherNonRfb":28,"transfers":29,"netRevenue":38,"primaryExpense":39,"primary":66}
 def line(page,prefix):
     found=[l.strip() for l in page.splitlines() if l.strip().startswith(prefix) and re.search(r"\d",l)]
     if len(found)!=1:raise ValueError((prefix,found))
@@ -72,11 +72,11 @@ def rtn(cache):
     rows=list(openpyxl.load_workbook(p,read_only=True,data_only=True)["1.1"].values)
     out={}
     for i,d in enumerate(rows[4]):
-        if not isinstance(d,datetime) or d.year not in (2025,2026) or d.month>10:continue
+        if not isinstance(d,datetime) or d.year not in (2025,2026) or (d.year==2026 and d.month>10):continue
         row={k:D(str(rows[n-1][i]))*1000000 if rows[n-1][i] is not None else None for k,n in RTN_ROWS.items()}
         assert reconcile(row["netRevenue"]-row["primaryExpense"],row["primary"],D("1"))
         out[d.strftime("%Y-%m")]=values(row)
-    assert len(out)==20
+    assert len(out)==22
     return dict(months=out,source=meta(raw,RTN,sheet="1.1"))
 def central(cache):
     out={}; sources=[]
@@ -128,7 +128,10 @@ def state_data(cache,catalog,approved):
         for uf in sorted(STATES):
             a=next(a for a in audit["results"] if a.get("uf")==uf and a.get("annex")=="RREO-Anexo 01")
             capture=a["captures"][0]
-            raw=z.read("catalog/"+a["version"]+"/"+capture["filename"])
+            suffix=a["version"]+"/"+capture["filename"]
+            path=next((prefix+suffix for prefix in ("catalog/","originais/") if prefix+suffix in z.namelist()),None)
+            if path is None:raise ValueError(f"Captura não encontrada: {suffix}")
+            raw=z.read(path)
             assert hashlib.sha256(raw).hexdigest()==capture["sha256"]
             get=cells(raw,uf,5,"RREO-Anexo 01")
             rev={k:{label:money(get(code,col)) for label,col in [("initial","PREVISÃO INICIAL"),("updated","PREVISÃO ATUALIZADA (a)"),("actual","Até o Bimestre (c)")]} for k,code in REVENUE.items()}
@@ -147,8 +150,8 @@ def state_data(cache,catalog,approved):
             out[uf]=dict(revenue=rev,fiscal=values(f),debt=debts,debtReconciled=quality,sources=sources)
     return out
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--cache",type=Path,required=True);p.add_argument("--catalog",type=Path,required=True);p.add_argument("--output",type=Path,required=True);p.add_argument("--approved",type=Path,default=Path("docs/audits/classifications-2026-b5.json"))
-    a=p.parse_args();result=dict(schema=1,date="2026-12-26",proposals=proposals(a.cache),rtn=rtn(a.cache),central=central(a.cache),debt=debt(a.cache),macroDebt=macro_debt(a.cache),states=state_data(a.cache,a.catalog,a.approved))
+    p=argparse.ArgumentParser();p.add_argument("--cache",type=Path,required=True);p.add_argument("--catalog",type=Path,required=True);p.add_argument("--output",type=Path,required=True);p.add_argument("--captured-at",required=True,help="Data ISO da fotografia dos arquivos originais");p.add_argument("--approved",type=Path,default=Path("docs/audits/classifications-2026-b5.json"))
+    a=p.parse_args();result=dict(schema=1,date=datetime.fromisoformat(a.captured_at).date().isoformat(),proposals=proposals(a.cache),rtn=rtn(a.cache),central=central(a.cache),debt=debt(a.cache),macroDebt=macro_debt(a.cache),states=state_data(a.cache,a.catalog,a.approved))
     a.output.write_text(json.dumps(result,ensure_ascii=False,separators=(",",":"))+"\n")
     print("Fiscal snapshot:",a.output.stat().st_size,"bytes;",len(result["states"]),"UFs;",len(result["debt"]["months"]),"DPF months")
 if __name__=="__main__":main()

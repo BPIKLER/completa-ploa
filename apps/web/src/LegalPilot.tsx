@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {optionState,type Selection} from "./selection";
 import audit from "../../../docs/audits/pr-2026-legal-reconciliation.json";
 import {barWidth,formatBRL,formatCount,formatDate,percent} from "./domain";
 
@@ -21,15 +21,15 @@ const executionOptions={
 const officialAudit="https://github.com/BPIKLER/completa-ploa/blob/main/docs/audits/pr-2026-legal-reconciliation.json";
 const labels={PLOA:"Proposta orçamentária",LOA:"Lei nº 22.952/2025",RREO:"RREO · 5º bimestre"} as const;
 
-export function LegalPilot(){
-  const [side,setSide]=useState<Side>("expense");
-  const [scope,setScope]=useState<Scope>("consolidated");
+export function LegalPilot({selection,go}:{selection:Selection;go:(p:Partial<Selection>)=>void}){
+  const [sideValue,setSide]=optionState(selection,go,"legal_side","expense"),side=sideValue as Side;
+  const [scopeValue,setScope]=optionState(selection,go,"legal_scope","consolidated"),scope=scopeValue as Scope;
   const proposed=comparison.proposed_brl[scope][side],approved=comparison.approved_brl[scope][side],delta=comparison.difference_brl[scope][side];
   const updated=side==="expense"?executionMetrics.expense_updated.value:executionMetrics.revenue_updated.value;
   const realized=side==="expense"?executionMetrics.expense_paid.value:executionMetrics.revenue_realized.value;
   const ratio=percent(realized,updated);
   return <section className="legal-pilot" aria-label="Prévia documental Paraná 2026">
-    <div className="pilot-context"><div><span className="status-tag pilot-tag">Prévia documental · não publicada</span><h2>Paraná <span>· 2026</span></h2><p>Valores extraídos dos documentos oficiais em 26/12/2026. Amostra fixa, não atualizada automaticamente.</p></div><a className="button secondary" href={officialAudit} target="_blank" rel="noreferrer">Recibos da auditoria ↗</a></div>
+    <div className="pilot-context"><div><span className="status-tag pilot-tag">Prévia documental · revisada no aplicativo</span><h2>Paraná <span>· 2026</span></h2><p>Valores extraídos dos documentos oficiais em 26/12/2026. Amostra fixa, não atualizada automaticamente.</p></div><a className="button secondary" href={officialAudit} target="_blank" rel="noreferrer">Recibos da auditoria ↗</a></div>
     <div className="local-filters pilot-filters">
       <fieldset className="segmented-field"><legend>Tipo de orçamento</legend><div className="segmented-options"><button type="button" aria-pressed={side==="expense"} onClick={()=>setSide("expense")}>Despesas</button><button type="button" aria-pressed={side==="revenue"} onClick={()=>setSide("revenue")}>Receitas</button></div></fieldset>
       <label className="field"><span>Recorte legal dos cartões</span><select value={scope} onChange={e=>setScope(e.target.value as Scope)}>{scopes.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>

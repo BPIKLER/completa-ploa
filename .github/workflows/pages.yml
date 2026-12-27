@@ -9,6 +9,8 @@ on:
       - 'backend/ploa/pages_snapshot.py'
       - 'backend/ploa/proposal2027.py'
       - 'backend/ploa/fiscal_snapshot.py'
+      - 'backend/ploa/fiscal_evidence.py'
+      - 'docs/audits/fiscal-quality-2026.json'
       - 'docs/audits/fiscal-2026-2027.json'
       - 'docs/audits/classifications-2026-b5.json'
       - '.github/workflows/pages.yml'
@@ -23,7 +25,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -49,7 +51,13 @@ jobs:
           python -m pip install openpyxl==3.1.5
           python -m ploa.proposal2027 --cache "$RUNNER_TEMP/ploa-2027-sources" --output "$RUNNER_TEMP/ploa-data"
       - name: Include audited fiscal snapshot (no visitor-side source calls)
-        run: cp docs/audits/fiscal-2026-2027.json "$RUNNER_TEMP/ploa-data/fiscal.json"
+        run: |
+          cp docs/audits/fiscal-2026-2027.json "$RUNNER_TEMP/ploa-data/fiscal.json"
+          cp docs/audits/fiscal-quality-2026.json "$RUNNER_TEMP/ploa-data/fiscal-quality-2026.json"
+      - name: Recover byte-identical fiscal originals (record unavailable revisions)
+        env:
+          PYTHONPATH: backend
+        run: python -m ploa.fiscal_evidence --snapshot docs/audits/fiscal-2026-2027.json --cache "$RUNNER_TEMP/fiscal-evidence" --output "$RUNNER_TEMP/ploa-data"
       - name: Verify exact browser query parity and build
         working-directory: apps/web
         env:

@@ -16,7 +16,7 @@ test("versão sintética federal fixada, filtro, história e proveniência",asyn
   await expect(page.getByText("fixture:synthetic",{exact:true})).toBeVisible();
   await page.getByRole("button",{name:"Fechar evidências"}).click();
   await page.getByLabel("Função / área",{exact:true}).selectOption({index:1});
-  await page.getByRole("button",{name:"Aplicar filtros"}).click();
+  await page.getByRole("button",{name:"Aplicar e ver resultados"}).click();
   await expect(page).toHaveURL(/function=\d{2}/);
   await page.goBack();
   await expect(page).not.toHaveURL(/function=/);
@@ -46,7 +46,7 @@ test("catálogo, versão histórica e consulta sem publicação",async({page})=>
   await expect(page.getByText("Histórica",{exact:true})).toBeVisible();
   await page.getByRole("link",{name:"Consultar versão histórica"}).click();
   await expect(page.getByRole("heading",{name:"Orçamento federal"})).toBeVisible();
-  await expect(page.getByText("40.000 registros")).toBeVisible();
+  await expect(page.getByText("40.000 linhas técnicas")).toBeVisible();
   await page.goto("?view=federal&year=2027");
   await expect(page.getByRole("heading",{name:"Sem publicação para esta consulta"})).toBeVisible();
   await expect(page.getByTestId("amount-paid")).toHaveCount(0);

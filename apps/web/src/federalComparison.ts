@@ -22,11 +22,23 @@ const delta=(a:bigint|null,b:bigint|null)=>a===null||b===null?null:b-a;
 function rate(a:bigint|null,b:bigint|null):string|null{
   if(a===null||b===null||a<=0n)return null;
   const change=b-a,abs=change<0n?-change:change,n=(abs*10000n+a/2n)/a;
+  if(n===0n&&change!==0n)return change<0n?"Queda inferior a 0,01%":"Alta inferior a 0,01%";
   return (change<0n?"−":change>0n?"+":"")+n/100n+","+String(n%100n).padStart(2,"0")+"%";
 }
 type Side={count:number;sum:bigint|null;labels:Set<string>};
+const normalized=(v:string)=>v.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+function different(a:string,b:string){return !!a&&!!b&&normalized(a)!==normalized(b);}
+export function comparisonStatus(row:FederalChange,stage:string):string|null{
+  if(row.classificationWarning)return row.classificationWarning;
+  if(row.base===null&&row.target===null)return "Nenhum valor informado nos dois exercícios";
+  if(row.base===null)return "Sem registro ou valor informado em 2026";
+  if(row.target===null)return "Sem registro ou valor informado em 2027";
+  if(stage!=="proposed")return "Etapas ou períodos distintos; não é crescimento anual";
+  if(row.base==="0.00")return "Base zero; taxa não calculável";
+  return null;
+}
 type Option={code:string;label:string};
-export interface FederalChange {code:string;baseLabel:string;targetLabel:string;base:Money;target:Money;delta:Money;percent:string|null;adjustedBase:Money;realDelta:Money;realPercent:string|null}
+export interface FederalChange {code:string;baseLabel:string;targetLabel:string;base:Money;target:Money;delta:Money;percent:string|null;adjustedBase:Money;realDelta:Money;realPercent:string|null;classificationWarning?:string}
 export interface FederalComparisonResult {total:FederalChange;groups:FederalChange[];facets:Record<Dimension,Option[]>;baseRows:number;targetRows:number}
 const empty=():Side=>({count:0,sum:0n,labels:new Set()});
 function value(s:Side|undefined){return s?.count?s.sum:null}
@@ -35,7 +47,7 @@ function change(code:string,a:Side|undefined,b:Side|undefined,correct:boolean):F
   const x=value(a),y=value(b),adjusted=correct?adjust(x):null;
   return {code,baseLabel:label(a),targetLabel:label(b),base:money(x),target:money(y),
     delta:money(delta(x,y)),percent:rate(x,y),adjustedBase:money(adjusted),
-    realDelta:money(delta(adjusted,y)),realPercent:rate(adjusted,y)};
+    realDelta:money(delta(adjusted,y)),realPercent:rate(adjusted,y),...(different(label(a),label(b))?{classificationWarning:"Descrição mudou entre exercícios; equivalência não verificada."}:{})};
 }
 function accumulate(s:Side,raw:string|number|null|undefined,description?:string){
   s.count++;s.sum=s.sum===null||raw==null?null:s.sum+BigInt(raw);
@@ -50,6 +62,7 @@ export function compareFederal(base:FederalSnapshot,target:FederalSnapshot,p:URL
   const facets=dims.map(()=>new Map<string,Set<string>>());
   function collect(s:FederalSnapshot,stage:string){
     if(s.dimensions.join()!==dims.join()||s.stages.join()!==stages.join())throw Error("Snapshot incompatível.");
+    const selectedLabels=dims.map(()=>new Set<string>());
     const total=empty(),groups=new Map<string,Side>(),stageIdx=dims.length+stages.indexOf(stage);
     for(const row of s.rows){
       const pairs=dims.map((_,i)=>s.dictionaries[i]![row[i] as number]!);
@@ -62,21 +75,24 @@ export function compareFederal(base:FederalSnapshot,target:FederalSnapshot,p:URL
         const name=desc||s.labels[dims[i]!]?.[code];if(name)f.get(code)!.add(name);
       });
       if(mismatch)continue;
+      pairs.forEach(([code,desc],i)=>{if(filters[i])selectedLabels[i]!.add(desc||s.labels[dims[i]!]?.[code]||"");});
       const [code,desc]=pairs[groupIdx]!;
       if(!groups.has(code))groups.set(code,empty());
       accumulate(groups.get(code)!,row[stageIdx],desc||s.labels[group]?.[code]);
       accumulate(total,row[stageIdx]);
     }
-    return {total,groups};
+    return {total,groups,selectedLabels};
   }
   const a=collect(base,stage),b=collect(target,"proposed");
+  const changedSelection=dims.flatMap((d,i)=>{const x=[...a.selectedLabels[i]!].sort().join(" / "),y=[...b.selectedLabels[i]!].sort().join(" / ");return different(x,y)?[d+" "+filters[i]+": 2026 — "+x+"; 2027 — "+y]:[]});
+  const guarded=(r:FederalChange)=>changedSelection.length?{...r,classificationWarning:"Equivalência não verificada. "+changedSelection.join(" | ")}:r;
   const codes=new Set([...a.groups.keys(),...b.groups.keys()]);
-  const groups=[...codes].map(code=>change(code,a.groups.get(code),b.groups.get(code),stage==="proposed"));
+  const groups=[...codes].map(code=>guarded(change(code,a.groups.get(code),b.groups.get(code),stage==="proposed")));
   groups.sort((x,y)=>{
     const ax=value(a.groups.get(x.code)),ay=value(a.groups.get(y.code)),bx=value(b.groups.get(x.code)),by=value(b.groups.get(y.code));
     const vx=bx??ax??0n,vy=by??ay??0n;
     return vx===vy?x.code.localeCompare(y.code):vx>vy?-1:1;
   });
-  return {total:change("total",a.total,b.total,stage==="proposed"),groups,baseRows:a.total.count,targetRows:b.total.count,
+  return {total:guarded(change("total",a.total,b.total,stage==="proposed")),groups,baseRows:a.total.count,targetRows:b.total.count,
     facets:Object.fromEntries(dims.map((d,i)=>[d,[...facets[i]!].sort(([a],[b])=>a.localeCompare(b)).map(([code,labels])=>({code,label:[...labels].sort().join(" / ")}))])) as FederalComparisonResult["facets"]};
 }

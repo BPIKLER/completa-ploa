@@ -575,3 +575,17 @@ tbody tr:hover{background:#f6faf9}
 .fiscal-panel .number-cell{font-variant-numeric:tabular-nums;white-space:normal;}
 .fiscal-panel td .cell-value{overflow-wrap:anywhere;}
 @media(max-width:700px){.fiscal-controls .field{max-width:none;flex-basis:100%;}.fiscal-controls p{flex-basis:100%;}.fiscal-metrics .amount{font-size:1.12rem;}}
+
+/* Auditoria: manter valores inteiros legíveis, hierarquia e área de toque. */
+.quality-note{display:block;color:#794411;font-size:.88rem;white-space:normal;margin-top:.4rem}
+.citizen-shortcuts{margin-bottom:16px}
+.citizen-shortcuts h2{margin-bottom:10px}
+.number-cell .cell-value,.stage-amount,.amount{font-variant-numeric:tabular-nums;overflow-wrap:normal;word-break:normal}
+.table-wrap{overflow-x:auto}
+.field,.footnote,.metric p,.responsive-table .mobile-label{font-size:.88rem}
+@media(max-width:700px){
+  .mast-inner nav{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:6px}
+  .mast-inner nav a{flex:0 0 auto;font-size:.85rem;padding:9px 12px}
+  .responsive-table tbody td .cell-value{overflow-wrap:normal;word-break:normal;max-width:100%}
+  .metric .amount,.year-comparison-metrics .amount,.fiscal-metrics .amount{font-size:clamp(1rem,4.5vw,1.35rem);overflow-wrap:normal}
+}

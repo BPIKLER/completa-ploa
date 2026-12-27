@@ -1,0 +1,380 @@
+{
+  "date": "2026-12-26",
+  "FGTS": {
+    "2025-01": "1189.41",
+    "2025-02": "1408.99",
+    "2025-03": "10424026.57",
+    "2025-04": "0.00",
+    "2025-05": "0.00",
+    "2025-06": "18004205.80",
+    "2025-07": "0.00",
+    "2025-08": "0.00",
+    "2025-09": "546.19",
+    "2025-10": "116681228.34",
+    "2026-01": "0.00",
+    "2026-02": "0.00",
+    "2026-03": "12740463.30",
+    "2026-04": "15676943.83",
+    "2026-05": "4934383.61",
+    "2026-06": "5789056.77",
+    "2026-07": "2346782.50",
+    "2026-08": "2552668.09",
+    "2026-09": "0.00",
+    "2026-10": "0.00"
+  },
+  "contributions": {
+    "AC": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "AL": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "AM": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "AP": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "BA": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "CE": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "DF": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "ES": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "GO": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "MA": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "MG": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "MS": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "MT": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "PA": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "PB": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "PE": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "PI": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "PR": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "RJ": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "RN": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "RO": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "RR": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "RS": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "SC": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "SE": {
+      "initial": null,
+      "updated": null,
+      "actual": null
+    },
+    "SP": {
+      "initial": "192.00",
+      "updated": "192.00",
+      "actual": "0.02"
+    },
+    "TO": {
+      "initial": null,
+      "updated": null,
+      "actual": "383.90"
+    }
+  },
+  "annexBridge": {
+    "AL": {
+      "approved": {
+        "a01": "20183592785.00",
+        "a02": "20183604218.00",
+        "difference": "11433.00",
+        "reason": "Sem explicação comprovada"
+      },
+      "authorized": {
+        "a01": "22221467373.00",
+        "a02": "22221478806.00",
+        "difference": "11433.00",
+        "reason": "Sem explicação comprovada"
+      }
+    },
+    "AP": {
+      "approved": {
+        "a01": "10912121968.00",
+        "a02": "12030859062.00",
+        "difference": "1118737094.00",
+        "reason": "Reserva do RPPS"
+      },
+      "authorized": {
+        "a01": "11980945082.00",
+        "a02": "13099682176.00",
+        "difference": "1118737094.00",
+        "reason": "Reserva do RPPS"
+      }
+    },
+    "ES": {
+      "approved": {
+        "a01": "30603336113.00",
+        "a02": "30718170124.00",
+        "difference": "114834011.00",
+        "reason": "Refinanciamento"
+      },
+      "authorized": {
+        "a01": "35083060463.80",
+        "a02": "35197894474.80",
+        "difference": "114834011.00",
+        "reason": "Refinanciamento"
+      },
+      "committed": {
+        "a01": "30371730561.05",
+        "a02": "30465587622.97",
+        "difference": "93857061.92",
+        "reason": "Refinanciamento"
+      },
+      "liquidated": {
+        "a01": "24946288892.80",
+        "a02": "25040145954.72",
+        "difference": "93857061.92",
+        "reason": "Refinanciamento"
+      }
+    },
+    "MA": {
+      "committed": {
+        "a01": "33672615443.07",
+        "a02": "33797211021.68",
+        "difference": "124595578.61",
+        "reason": "Refinanciamento"
+      },
+      "liquidated": {
+        "a01": "32014554924.59",
+        "a02": "32139150503.20",
+        "difference": "124595578.61",
+        "reason": "Refinanciamento"
+      }
+    },
+    "PE": {
+      "approved": {
+        "a01": "56741067900.00",
+        "a02": "56974719300.00",
+        "difference": "233651400.00",
+        "reason": "Refinanciamento"
+      },
+      "authorized": {
+        "a01": "61100041764.09",
+        "a02": "62667010568.44",
+        "difference": "1566968804.35",
+        "reason": "Refinanciamento"
+      },
+      "committed": {
+        "a01": "53533581574.44",
+        "a02": "55100124077.70",
+        "difference": "1566542503.26",
+        "reason": "Refinanciamento"
+      },
+      "liquidated": {
+        "a01": "43869015742.36",
+        "a02": "45402368016.49",
+        "difference": "1533352274.13",
+        "reason": "Refinanciamento"
+      }
+    },
+    "PI": {
+      "approved": {
+        "a01": "23874642811.00",
+        "a02": "26640688671.00",
+        "difference": "2766045860.00",
+        "reason": "Refinanciamento"
+      },
+      "authorized": {
+        "a01": "27897732701.79",
+        "a02": "30355489358.27",
+        "difference": "2457756656.48",
+        "reason": "Refinanciamento"
+      },
+      "committed": {
+        "a01": "22514022096.00",
+        "a02": "24512851472.61",
+        "difference": "1998829376.61",
+        "reason": "Refinanciamento"
+      },
+      "liquidated": {
+        "a01": "21446206474.23",
+        "a02": "23445035850.84",
+        "difference": "1998829376.61",
+        "reason": "Refinanciamento"
+      }
+    },
+    "PR": {
+      "approved": {
+        "a01": "72604749806.00",
+        "a02": "72845545564.00",
+        "difference": "240795758.00",
+        "reason": "Refinanciamento"
+      },
+      "authorized": {
+        "a01": "80032674573.00",
+        "a02": "80410658977.00",
+        "difference": "377984404.00",
+        "reason": "Refinanciamento"
+      },
+      "committed": {
+        "a01": "67752212089.07",
+        "a02": "68130196492.53",
+        "difference": "377984403.46",
+        "reason": "Refinanciamento"
+      },
+      "liquidated": {
+        "a01": "62742797997.39",
+        "a02": "63048155143.13",
+        "difference": "305357145.74",
+        "reason": "Refinanciamento"
+      }
+    },
+    "RJ": {
+      "approved": {
+        "a01": "113533443323.00",
+        "a02": "118116451099.00",
+        "difference": "4583007776.00",
+        "reason": "Refinanciamento"
+      },
+      "authorized": {
+        "a01": "127981150165.41",
+        "a02": "132564157941.41",
+        "difference": "4583007776.00",
+        "reason": "Refinanciamento"
+      },
+      "committed": {
+        "a01": "90966035170.72",
+        "a02": "92378577668.95",
+        "difference": "1412542498.23",
+        "reason": "Refinanciamento"
+      },
+      "liquidated": {
+        "a01": "84524729079.69",
+        "a02": "85937271577.92",
+        "difference": "1412542498.23",
+        "reason": "Refinanciamento"
+      }
+    },
+    "RO": {
+      "approved": {
+        "a01": "16686229403.00",
+        "a02": "16778163228.00",
+        "difference": "91933825.00",
+        "reason": "Refinanciamento"
+      },
+      "authorized": {
+        "a01": "18445364051.42",
+        "a02": "18555925698.92",
+        "difference": "110561647.50",
+        "reason": "Refinanciamento"
+      },
+      "committed": {
+        "a01": "13850905183.61",
+        "a02": "13921495593.86",
+        "difference": "70590410.25",
+        "reason": "Refinanciamento"
+      },
+      "liquidated": {
+        "a01": "12621164128.83",
+        "a02": "12691754539.08",
+        "difference": "70590410.25",
+        "reason": "Refinanciamento"
+      }
+    },
+    "SE": {
+      "approved": {
+        "a01": "18284313710.00",
+        "a02": "18284413710.00",
+        "difference": "100000.00",
+        "reason": "Refinanciamento"
+      },
+      "authorized": {
+        "a01": "20435908280.08",
+        "a02": "20436008280.08",
+        "difference": "100000.00",
+        "reason": "Refinanciamento"
+      }
+    }
+  },
+  "adjustments": {
+    "2026": "57836100000.00",
+    "2027": "64735600000.00"
+  }
+}
