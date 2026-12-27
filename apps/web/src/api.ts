@@ -1,3 +1,4 @@
+import {staticRequest} from "./pagesTransport";
 import {isMoney,isUF,STAGES,STATES,type Amounts,type Money,type UF} from "./domain";
 import {validIndicators,validCompactIndicators,isReportValue,supportedYears,type StateIndicators,type CompactIndicators} from "./stateIndicators";
 import {isDimension,isCode,DIMENSIONS,type Dimension,type Classifications} from "./classifications";
@@ -162,7 +163,6 @@ function url(path:string,params:Record<string,string>={}) {
 }
 async function get<T>(path:string,decoder:(data:unknown)=>T,signal:AbortSignal) {
   if(import.meta.env.VITE_STATIC_SNAPSHOT==="1"){
-    const {staticRequest}=await import("./pagesTransport");
     let data:unknown;
     try{data=await staticRequest(path,signal);}
     catch(error){if(error instanceof DOMException&&error.name==="AbortError")throw error;

@@ -1,3 +1,4 @@
+import {closingMonth,reprice} from "./monthlyIpca";
 import quality from "../../../docs/audits/fiscal-quality-2026.json";
 import {api,ApiError,type StateStage} from "./api";
 import {useRemote} from "./hooks";
@@ -16,6 +17,9 @@ export function StateBreakdown({selection:s,onChange,onEvidence}:{selection:Sele
   const [functional,retryFunction]=useRemote(tab==="function"?JSON.stringify([s.uf,s.year,s.period,s.functionVersion]):null,signal=>api.stateFunctions(s,signal));
   const [nature,retryNature]=useRemote(tab==="nature"?JSON.stringify([s.uf,s.year,s.period,s.version]):null,signal=>api.stateNature(s,signal));
   const activeStage=tab==="function"&&stage==="paid"?"liquidated":stage;
+  const month=closingMonth(s.year,s.period);
+  const adjusted=month&&s.options?.prices==="real"&&activeStage==="authorized";
+  const display=(amount:Money)=>formatBRL(adjusted?reprice(amount,month!):amount);
   const active=tab==="function"?functional:nature;
   const rows=tab==="function"?(functional.kind==="ready"?functional.data.functions:[]):(nature.kind==="ready"?nature.data.groups:[]);
   const normalize=(v:string)=>v.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase();
@@ -36,21 +40,22 @@ export function StateBreakdown({selection:s,onChange,onEvidence}:{selection:Sele
       <label className="field search-field"><span>Buscar classificação</span><input type="search" value={filter} onChange={e=>setFilter(e.target.value)} placeholder={tab==="function"?"Ex.: Saúde, Educação":"Ex.: Investimentos"}/></label>
       <label className="field"><span>Etapa da despesa</span><select value={activeStage} onChange={e=>setStage(e.target.value as StateStage|"paid")}>{[...FUNCTION_STAGES,...(tab==="nature"?["paid" as const]:[])].map(key=><option key={key} value={key}>{stageLabel(key)}</option>)}</select></label>
     </div>
+    <p className="footnote">{adjusted?"Dotação atualizada a preços de agosto de 2026. O arredondamento de cada linha pode gerar diferenças de centavos.":"Valores nominais."}</p>
     {active.kind==="loading"&&<p className="notice" role="status">Consultando classificação…</p>}
     {active.kind==="error"&&<ErrorNotice error={active.error} retry={tab==="function"?retryFunction:retryNature}/>}
     {active.kind==="ready"&&<>
       <div className="classification-source"><span>{tab==="function"?"Anexo 02":"Anexo 01"} · {s.year} · {s.period}º bimestre {active.data.synthetic?"· Sintético":""}</span>
         <button className="text-button" onClick={()=>onEvidence(active.data.version)}>Evidências</button>
         {tab==="function"&&<button className="text-button" onClick={()=>onChange({functionVersion:s.functionVersion?"":active.data.version})}>{s.functionVersion?"Consultar versão ativa":"Fixar esta versão"}</button>}</div>
-      {tab==="function"&&functional.kind==="ready"&&<div className="classification-total"><span>Total declarado · {stageLabel(activeStage)}</span><strong>{formatBRL(functional.data.totals_brl[activeStage as StateStage])}</strong></div>}
-      {import.meta.env.VITE_STATIC_SNAPSHOT==="1"&&s.year===2026&&s.period===5&&bridge&&<p className="notice">Comparação dos anexos na etapa: Anexo 01 {formatBRL(bridge.a01)} · Anexo 02 {formatBRL(bridge.a02)} · diferença {formatBRL(bridge.difference)}. {bridge.reason==="Sem explicação comprovada"?"Diferença sem explicação comprovada; aguardando revisão.":"Coincide com "+bridge.reason.toLowerCase()+"; verificação de composição, não causa comprovada."}</p>}
+      {tab==="function"&&functional.kind==="ready"&&<div className="classification-total"><span>Total declarado · {stageLabel(activeStage)}</span><strong>{display(functional.data.totals_brl[activeStage as StateStage])}</strong></div>}
+      {import.meta.env.VITE_STATIC_SNAPSHOT==="1"&&s.year===2026&&s.period===5&&bridge&&<p className="notice">Conferência em valores nominais · Anexo 01 {formatBRL(bridge.a01)} · Anexo 02 {formatBRL(bridge.a02)} · diferença {formatBRL(bridge.difference)}. {bridge.reason==="Sem explicação comprovada"?"Diferença sem explicação comprovada; aguardando revisão.":"Coincide com "+bridge.reason.toLowerCase()+"; verificação de composição, não causa comprovada."}</p>}
       {import.meta.env.VITE_STATIC_SNAPSHOT==="1"&&s.uf==="PR"&&s.year===2026&&s.period===5&&<details className="notice"><summary>Da lei à execução: por que o total muda?</summary><p>Lei consolidada R$ 81.565.933.314 − estatais R$ 2.689.028.924 − reserva RPPS R$ 1.309.787.373 − intraorçamentárias R$ 4.721.571.453 = Anexo 02 R$ 72.845.545.564. Menos refinanciamento R$ 240.795.758 = Anexo 01 R$ 72.604.749.806. Não representa corte na lei.</p></details>}
-      {filter&&<p role="status">Subtotal das linhas informadas: {known.length?formatBRL(subtotal):"Não disponível"} · {filtered.length} classificações · {vals.length-known.length} valores não informados; total geral acima não muda.</p>}
+      {filter&&<p role="status">Subtotal das linhas informadas: {known.length?display(subtotal):"Não disponível"} · {filtered.length} classificações · {vals.length-known.length} valores não informados; total geral acima não muda.</p>}
       {!filtered.length?<p className="notice">Nenhuma classificação disponível nesse recorte.</p>:<div className="classification-results">
         {filtered.map(r=><article key={r.code} className="classification-result">
-          <div className="classification-result-head"><strong>{r.code} · {r.label}</strong><strong>{formatBRL(value(r))}</strong></div>
+          <div className="classification-result-head"><strong>{r.code} · {r.label}</strong><strong>{display(value(r))}</strong></div>
           <div className="function-bar" aria-hidden="true"><span style={{width:barWidth(value(r),max)+"%"}}/></div>
-          {"subfunctions" in r&&<details><summary>Subfunções</summary>{r.subfunctions_reconciled[activeStage as StateStage]?<ul>{r.subfunctions.filter(sub=>sub.amounts_brl[activeStage as StateStage]!==null).map(sub=><li key={sub.label}><span>{sub.label}</span><strong>{formatBRL(sub.amounts_brl[activeStage as StateStage])}</strong></li>)}</ul>:<p>Detalhamento não conciliado ou não informado nesta etapa.</p>}</details>}
+          {"subfunctions" in r&&<details><summary>Subfunções</summary>{r.subfunctions_reconciled[activeStage as StateStage]?<ul>{r.subfunctions.filter(sub=>sub.amounts_brl[activeStage as StateStage]!==null).map(sub=><li key={sub.label}><span>{sub.label}</span><strong>{display(sub.amounts_brl[activeStage as StateStage])}</strong></li>)}</ul>:<p>Detalhamento não conciliado ou não informado nesta etapa.</p>}</details>}
         </article>)}
       </div>}
       <p className="footnote">Não some funções com suas subfunções. Ausência não equivale a zero. Barras usam a referência do conjunto completo, não apenas a busca.</p>

@@ -19,7 +19,7 @@ async function openFilters(page:Page){
 }
 async function touchTargets(page:Page){
   // Primary controls, not inline links/copy inside prose.
-  const bad=await page.locator('.mast-inner nav a, .filter-toggle, .button:not([disabled]), .field select, .field input, .state-tile').evaluateAll(nodes=>nodes.filter(node=>{
+  const bad=await page.locator('.budget-header nav a, .subnav-select select, .filter-toggle, .button:not([disabled]), .field select, .field input, .state-tile').evaluateAll(nodes=>nodes.filter(node=>{
     const s=getComputedStyle(node);
     const box=node.getBoundingClientRect();
     return box.width>0&&box.height>0&&s.visibility!=="hidden"&&(box.width<43.5||box.height<43.5);
@@ -164,7 +164,9 @@ test("catálogo de publicações e versão histórica em qualquer dispositivo",a
 
 test("comparação e evolução: zero, ausência e versão reproduzível",async({page})=>{
   await page.goto("?view=states&year=2025&period=5");
-  await page.getByRole("link",{name:"Comparar UFs"}).click();
+  const submenu=page.getByLabel("Consulta",{exact:true});
+  if(await submenu.isVisible())await submenu.selectOption({label:"Comparar UFs"});
+  else await page.getByRole("link",{name:"Comparar UFs"}).click();
   await expect(page.getByRole("heading",{name:"Comparar estados"})).toBeFocused();
   const compare=page.getByRole("region",{name:"Comparação por unidade federativa"});
   await expect(compare.getByRole("row")).toHaveCount(28);

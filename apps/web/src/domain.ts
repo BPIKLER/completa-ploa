@@ -57,3 +57,16 @@ export function formatDate(s:string | null | undefined) {
   const d=new Date(s);
   return Number.isNaN(d.getTime())?"Não disponível":new Intl.DateTimeFormat("pt-BR",{dateStyle:"medium",timeStyle:"short",timeZone:"America/Sao_Paulo"}).format(d)+" (Brasília)";
 }
+
+// Short scale is a reading aid only. Original cents stay visible on the card.
+export function shortBRL(value:Money){
+  const cents=parseCents(value);
+  if(cents===null)return null;
+  const magnitude=cents<0n?-cents:cents;
+  for(const [scale,name] of [[1000000000000n,"tri"],[1000000000n,"bi"],[1000000n,"mi"]] as const){
+    if(magnitude<scale*100n)continue;
+    const rounded=(magnitude+scale/2n)/scale;
+    return (cents<0n?"−":"")+"R$ "+number.format(rounded/100n)+","+String(rounded%100n).padStart(2,"0")+" "+name;
+  }
+  return null;
+}
